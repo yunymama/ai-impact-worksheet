@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>활동지 결과 모아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--tint:light-dark(#eef2f9,#1f2a52);--soft:light-dark(#FFF1E6,#3a2a1e);
+--ok:#1f9d63;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:22px max(4vw,14px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+h1{font:400 clamp(26px,3.4vw,36px)/1.15 Jua,sans-serif;margin:0;flex:1 1 300px}
+h1 small{display:block;font:400 15px "Noto Sans KR",sans-serif;color:#c9d2e8;margin-top:4px}
+.who{font-size:14px;color:#c9d2e8}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;background:var(--tint);color:var(--ink)}
+.btn.pri{background:var(--orange);color:#fff}.btn.light{background:#ffffff22;color:#fff}.btn.danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+main.wrap{padding:20px max(4vw,14px) 60px;width:100%}
+.panel{background:var(--paper);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.center{text-align:center;padding:48px 20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools label{font-weight:600;font-size:15px}
+select{font:16px "Noto Sans KR",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat b{display:block;font:400 34px Jua,sans-serif;color:var(--navy)}
+:root .stat b{color:light-dark(#1E2D5A,#ffd9bf)}
+.stat span{color:var(--muted);font-size:14px}
+.vbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--tint);margin-top:8px}
+.vbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--tint)}
+.v-찬성{background:#d9f2e5;color:#14653f}.v-반대{background:#fbdede;color:#8f2525}.v-조건부{background:#ffe3cf;color:#8a3d0c}
+.prog{display:flex;align-items:center;gap:6px;white-space:nowrap}.prog .t{width:60px;height:8px;border-radius:9px;background:var(--tint);overflow:hidden}.prog .t i{display:block;height:100%;background:var(--orange)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.msg{font-size:14px;font-weight:600;color:var(--ok)}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+.dh{background:var(--navy);color:#fff;padding:18px 22px}
+.dh h2{font:400 26px Jua,sans-serif;margin:0}.dh p{margin:2px 0 0;color:#c9d2e8;font-size:14px}
+.db{padding:18px 22px;max-height:70vh;overflow:auto}
+.db dl{display:grid;grid-template-columns:8em 1fr;gap:8px 12px;margin:0 0 16px}
+.db dt{font-weight:800;color:var(--orange)}.db dd{margin:0;white-space:pre-wrap}
+.qa{border-left:4px solid var(--line);padding:4px 0 4px 12px;margin-bottom:12px}
+.qa b{display:block}.qa p{margin:2px 0 0;white-space:pre-wrap}.qa small{color:var(--muted)}
+.df{display:flex;justify-content:space-between;gap:10px;padding:14px 22px;border-top:1px solid var(--line)}
+@media(max-width:720px){.stats{grid-template-columns:minmax(0,1fr)}.hide-sm{display:none}.db dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>활동지 결과 모아보기<small>AI 의사결정의 영향 · 모둠 활동지 (교사용)</small></h1>
+  <span class="who" id="who"></span>
+  <button class="btn light" id="logout" hidden>로그아웃</button>
+</div></header>
+<main class="wrap" id="main">
+  <div class="panel center" id="gate"><p id="gateMsg">교사용 Google 계정으로 로그인해 주세요.</p><button class="btn pri" id="login">Google로 로그인</button></div>
+  <div id="app" hidden>
+    <div class="panel tools">
+      <label for="cls">수업 코드</label><select id="cls"></select>
+      <button class="btn" id="copyLink">학생용 링크 복사</button>
+      <button class="btn" id="csv">CSV 내려받기</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+    <div class="panel stats" id="stats"></div>
+    <div class="panel"><table><thead><tr><th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</main>
+<dialog id="detail"><div class="dh"><h2 id="dTitle"></h2><p id="dSub"></p></div><div class="db" id="dBody"></div>
+  <div class="df"><button class="btn danger" id="dDel">이 활동지 삭제</button><button class="btn pri" id="dClose">닫기</button></div></dialog>
+<dialog id="confirm"><div class="db"><h2 style="font:400 24px Jua,sans-serif;margin:0 0 8px">삭제할까요?</h2><p id="cText"></p></div><div class="df"><button class="btn" id="cNo">취소</button><button class="btn danger" id="cYes">삭제</button></div></dialog>
+<script type="module">
+import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QT=["Q1. 누구에게 이익이 되는가? (편리함)","Q2. 누구에게 불리할 수 있는가? (공정성)","Q3. 판단 근거를 설명할 수 있는가? (투명성)","Q4. 오류가 발생하면 누가 책임지는가? (책임성)"];
+const CHECKS=["데이터와 역할을 말할 수 있다","이익·불리한 사람을 모두 찾았다","판단 근거의 중요성을 말할 수 있다","책임에 대한 모둠 의견을 정했다","모두 한 가지 이상 의견을 냈다"];
+const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+if(!ready){$("#gateMsg").textContent="firebase-config.js에 Firebase 설정값을 먼저 넣어 주세요. (README 참고)";$("#login").hidden=true}
+let all=[],unsub=null,cur=null;
+const fmt=ts=>ts&&ts.toDate?ts.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const vClass=v=>v==="찬성"?"v-찬성":v==="반대"?"v-반대":v?"v-조건부":"";
+function classes(){return [...new Set(all.map(d=>d.classCode||"(코드 없음)"))].sort()}
+function filtered(){const c=$("#cls").value;return all.filter(d=>!c||(d.classCode||"(코드 없음)")===c).sort((a,b)=>String(a.group).localeCompare(String(b.group),"ko",{numeric:true}))}
+function render(){
+  const cur=$("#cls").value,cs=classes();
+  $("#cls").innerHTML=`<option value="">전체 (${all.length})</option>`+cs.map(c=>`<option ${c===cur?"selected":""} value="${esc(c)}">${esc(c)} (${all.filter(d=>(d.classCode||"(코드 없음)")===c).length})</option>`).join("");
+  const list=filtered(),n=list.length;
+  const avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0;
+  const cnt=v=>list.filter(d=>d.verdict===v).length,c1=cnt("찬성"),c2=cnt("조건부 찬성"),c3=cnt("반대");
+  const pct=x=>n?(x/n*100)+"%":"0";
+  $("#stats").innerHTML=`<div class="stat"><b>${n}</b><span>제출한 모둠</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>
+   <div class="stat"><span>모둠 결론</span><div class="vbar"><i style="width:${pct(c1)};background:var(--ok)"></i><i style="width:${pct(c2)};background:var(--orange)"></i><i style="width:${pct(c3)};background:var(--bad)"></i></div>
+   <div class="legend"><span><i style="background:var(--ok)"></i>찬성 ${c1}</span><span><i style="background:var(--orange)"></i>조건부 찬성 ${c2}</span><span><i style="background:var(--bad)"></i>반대 ${c3}</span><span>미정 ${n-c1-c2-c3}</span></div></div>`;
+  $("#rows").innerHTML=n?list.map(d=>`<tr data-id="${esc(d.id)}" tabindex="0"><td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small></td><td>${esc(d.cardName)||"-"}</td><td class="hide-sm">${esc(d.cat)} · ${esc(d.role)}</td><td>${d.verdict?`<span class="pill ${vClass(d.verdict)}">${esc(d.verdict)}</span>`:"-"}</td><td class="hide-sm"><span class="prog"><span class="t"><i style="width:${(d.progress||0)*10}%"></i></span>${d.progress||0}/10</span></td><td class="hide-sm">${fmt(d.updatedAt)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">아직 제출한 활동지가 없어요. ‘학생용 링크 복사’로 링크를 나눠 주세요.</td></tr>`;
+}
+function show(id){
+  const d=all.find(x=>x.id===id);if(!d)return;cur=d;
+  $("#dTitle").textContent=`${d.group||"(이름 없음)"} · ${d.cardName||"사례 미선택"}`;
+  $("#dSub").textContent=`수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 제출 ${fmt(d.updatedAt)}`;
+  $("#dBody").innerHTML=`<dl><dt>분야</dt><dd>${esc(d.cat)||"-"}</dd><dt>AI의 역할</dt><dd>${esc(d.role)||"-"}</dd><dt>활용 데이터</dt><dd>${esc(d.data)||"-"}</dd></dl>`+
+   QT.map((t,i)=>`<div class="qa"><b>${t}</b><p>${esc((d.q||[])[i])||"<span style='color:var(--muted)'>(비어 있음)</span>"}</p>${(d.qw||[])[i]?`<small>맡은 사람: ${esc(d.qw[i])}</small>`:""}</div>`).join("")+
+   `<dl><dt>결론</dt><dd>${esc(d.verdict)||"-"}</dd><dt>이유</dt><dd>${esc(d.why)||"-"}</dd><dt>필요한 규칙</dt><dd>${esc(d.rule)||"-"}</dd><dt>스스로 점검</dt><dd>${CHECKS.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`;
+  openD($("#detail"));
+}
+$("#rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)});
+$("#rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)}});
+$("#cls").addEventListener("change",render);
+$("#dClose").addEventListener("click",()=>closeD($("#detail")));
+$("#dDel").addEventListener("click",()=>{$("#cText").textContent=`‘${cur.group||"이름 없는 모둠"}’의 활동지를 지우면 되돌릴 수 없어요.`;openD($("#confirm"))});
+$("#cNo").addEventListener("click",()=>closeD($("#confirm")));
+$("#copyLink").addEventListener("click",async()=>{
+  const c=$("#cls").value,u=new URL("index.html",location.href);if(c&&c!=="(코드 없음)")u.searchParams.set("class",c);
+  try{await navigator.clipboard.writeText(u.href);$("#msg").textContent="복사했어요: "+u.href}catch(e){$("#msg").textContent=u.href}
+});
+$("#csv").addEventListener("click",()=>{
+  const head=["수업 코드","모둠","모둠원","사례 카드","분야","AI 역할","활용 데이터","Q1 이익","Q2 불리","Q3 근거","Q4 책임","결론","이유","필요한 규칙","진행(/10)","제출 시각"];
+  const cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+  const rows=filtered().map(d=>[d.classCode,d.group,d.members,d.cardName,d.cat,d.role,d.data,...[0,1,2,3].map(i=>(d.q||[])[i]),d.verdict,d.why,d.rule,d.progress,fmt(d.updatedAt)]);
+  const csv="﻿"+[head,...rows].map(r=>r.map(cell).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`활동지결과_${$("#cls").value||"전체"}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+if(ready)(async()=>{
+  let A,U,F;
+  try{[A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
+  catch(err){console.error(err);$("#gateMsg").textContent="Firebase에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.";$("#login").hidden=true;return}
+  const {initializeApp}=A,{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=U,{getFirestore,collection,onSnapshot,doc,deleteDoc}=F;
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+  $("#login").addEventListener("click",()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(err=>{console.error(err);$("#gateMsg").textContent="로그인하지 못했어요: "+(err.code||"")}));
+  $("#logout").addEventListener("click",()=>signOut(auth));
+  $("#cYes").addEventListener("click",async()=>{closeD($("#confirm"));try{await deleteDoc(doc(db,"worksheets",cur.id));closeD($("#detail"));$("#msg").textContent="삭제했어요."}catch(err){$("#msg").textContent="삭제하지 못했어요: "+(err.code||"")}});
+  onAuthStateChanged(auth,u=>{
+    if(unsub){unsub();unsub=null}
+    const ok=u&&!u.isAnonymous&&TEACHER_EMAILS.map(x=>x.toLowerCase()).includes(String(u.email).toLowerCase());
+    $("#who").textContent=u&&!u.isAnonymous?u.email:"";$("#logout").hidden=!(u&&!u.isAnonymous);
+    $("#gate").hidden=!!ok;$("#app").hidden=!ok;
+    if(u&&!u.isAnonymous&&!ok)$("#gateMsg").textContent=`${u.email} 계정은 교사 목록에 없어요. firebase-config.js와 firestore.rules의 이메일을 확인해 주세요.`;
+    if(!ok)return;
+    unsub=onSnapshot(collection(db,"worksheets"),snap=>{all=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render()},
+      err=>{console.error(err);$("#msg").textContent="결과를 불러오지 못했어요: "+(err.code||"")+" (firestore.rules의 교사 이메일을 확인하세요)"});
+  });
+})();
+}
+</script>
+</body>
+</html>

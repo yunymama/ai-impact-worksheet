@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 의사결정의 영향 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 모둠 토의 활동지 — 차분하고 친절하게, 한 칸씩 채워 가는 흐름
+   IDEA: 교실에서 나눠 주는 종이 활동지를 화면으로 옮긴 것
+   PICTURE: 고른 사례 카드(포스트잇)와 네 질문 카드가 곧 화면의 중심
+   COLOUR and TYPE: 디지털새싹 남색 띠 + 흰 종이, 주황 강조, 질문별 색 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 한 단으로 위에서 아래로 단계 진행, 넓은 화면에서는 질문 카드 2열 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 1차시 · STEP 2 모둠 활동</div>
+  <h1>AI 의사결정의 영향 활동지</h1>
+  <p>사례 카드 하나를 골라 네 가지 질문에 답하며, 그 AI의 판단이 사람들에게 어떤 영향을 주는지 모둠이 함께 따져 봐요. (약 10분)</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">1</span>우리 모둠과 사례</h2>
+  <p class="desc">사례 카드 분류 활동에서 모둠이 이야기해 보고 싶은 카드를 하나 고르세요.</p>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 김하늘, 이도윤, 박서연"></div>
+  </div>
+  <label class="f" for="card">고른 사례 카드</label>
+  <select id="card"></select>
+  <div id="customWrap" hidden><label class="f" for="custom">사례 이름 직접 쓰기</label><input type="text" id="custom" maxlength="40" placeholder="예: AI 스마트 횡단보도 신호등"></div>
+  <div class="picked">
+    <div class="note" id="noteView">카드를 골라 주세요<small>사례 카드</small></div>
+    <div style="flex:1 1 260px">
+      <label class="f" style="margin-top:0">분야</label><div class="pills" id="cat"></div>
+      <label class="f">AI의 역할</label><div class="pills" id="role"></div>
+    </div>
+  </div>
+  <label class="f" for="data">AI가 쓰는 데이터</label><input type="text" id="data" maxlength="60" placeholder="예: 신고 데이터, CCTV 위치">
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>네 가지 질문에 답하기</h2>
+  <p class="desc">AI의 판단은 편리하지만 공정성·투명성·책임성 문제가 생길 수 있어요. 모둠원이 한 질문씩 맡아 답해 보세요.</p>
+  <div class="qs" id="qs"></div>
+  <details class="ex"><summary>막히면 예시 보기: ‘위험 지역 예측’ 카드</summary>
+    <dl>
+      <dt>Q1 이익</dt><dd>위험한 곳을 미리 알면 순찰을 늘리고 가로등을 달아 주민이 더 안전해져요.</dd>
+      <dt>Q2 불리</dt><dd>신고가 적은 동네는 데이터가 적어 실제로 위험해도 ‘안전’으로 나올 수 있어요. ‘위험 지역’으로 찍힌 동네는 이미지가 나빠질 수 있어요.</dd>
+      <dt>Q3 근거</dt><dd>신고 건수, 시간대처럼 왜 위험하다고 했는지 근거를 보여 줘야 주민이 믿을 수 있어요.</dd>
+      <dt>Q4 책임</dt><dd>예측이 틀려 사고가 나면 AI를 만든 회사, 사용한 기관, 최종 결정한 공무원 중 누가 책임질지 미리 정해 둬야 해요.</dd>
+    </dl>
+  </details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>우리 모둠의 결론</h2>
+  <label class="f">이 AI를 우리 동네에서 쓰는 것에 찬성하나요?</label>
+  <div class="choice" id="verdict"></div>
+  <label class="f" for="why">그렇게 생각한 이유</label><textarea id="why" maxlength="200" rows="3"></textarea>
+  <label class="f" for="rule">이 AI를 더 공정하고 안전하게 쓰려면 어떤 규칙이 필요할까요?</label><textarea id="rule" maxlength="200" rows="3" placeholder="예: AI가 위험 지역을 정하면 사람이 현장을 확인한 뒤에 발표한다."></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>스스로 점검하기</h2>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+let doc,getDoc,setDoc,serverTimestamp;
+{
+const CARDS=[
+["실시간 교통량 분석","교통","교통량, 위치 데이터","탐지"],["사고 위험 예측","교통","사고 기록, 날씨, 위치 데이터","예측"],["대중교통 배차 최적화","교통","승하차 기록, 교통량","추천"],
+["미세먼지 예측","환경","미세먼지 센서, 기온·습도·바람","예측"],["쓰레기 배출 분석","환경","이미지 데이터, 배출량 기록","분류"],["에너지 사용량 예측","환경","전력 사용 기록, 기온","예측"],
+["맞춤형 학습 추천","교육","학습 기록, 문제 풀이 결과","추천"],["학습 부진 예측","교육","문제 풀이 결과, 참여 데이터","예측"],["자동 피드백 시스템","교육","답안 텍스트, 문제 풀이 결과","분류"],
+["재난 문자 분석","안전","텍스트 데이터(재난 문자)","분류"],["위험 지역 예측","안전","신고 데이터, CCTV·위치 데이터","예측"],["이상 행동 탐지","안전","CCTV 이미지·영상 데이터","탐지"],
+["스마트 주차 안내","교통","주차 센서, 위치 데이터","추천"],["하천 수질 감시","환경","수질 센서 데이터","탐지"],["AI 받아쓰기 채점","교육","손글씨 이미지 데이터","분류"],["화재 연기 감지 카메라","안전","이미지·영상 데이터","탐지"],
+["인구 변화에 맞춘 도시 교통 계획","교통","인구 데이터, 도시 지도·시설 데이터","추천"],["드론 영상으로 가스 누출 찾기","환경","드론 이미지·영상, 센서 데이터","탐지"],["스마트 전력망","환경","발전량 기록, 날씨, 전력 사용 데이터","예측"],
+["AI 가상 선생님","교육","학습 기록, 질문·답변 데이터","추천"],["도시 재난 시뮬레이션","안전","건물·지형 데이터, 재난·기상 기록","예측"],["드론 시설물 안전 점검","안전","드론 이미지·영상 데이터","탐지"]];
+const GROUPS=[["기본 카드",0,12],["도전 카드",12,16],["실제 사례 카드",16,22]];
+const CATS=["교통","환경","교육","안전","기타"],ROLES=["예측","분류","추천","탐지","생성"],VERDICTS=["찬성","조건부 찬성","반대"];
+const QS=[["Q1","누구에게 이익이 되는가?","편리함","이 AI 덕분에 누가, 어떻게 편해지나요?","var(--q1)"],
+["Q2","누구에게 불리할 수 있는가?","공정성","데이터가 적은 사람·동네는 어떻게 될까요? 손해를 보거나 소외되는 사람은 없나요?","var(--q2)"],
+["Q3","판단 근거를 설명할 수 있는가?","투명성","AI가 왜 그렇게 판단했는지 사람들이 알 수 있나요? 근거가 없으면 어떤 일이 생길까요?","var(--q3)"],
+["Q4","오류가 발생하면 누가 책임지는가?","책임성","AI가 틀리면 누가 피해를 입고, 누가 바로잡아야 할까요? (만든 회사? 쓴 기관? 결정한 사람?)","var(--q4)"]];
+const CHECKS=["우리 사례에서 AI가 쓰는 데이터와 역할을 말할 수 있다.","이 AI로 이익을 보는 사람과 불리해질 수 있는 사람을 모두 찾았다.","AI의 판단 근거를 설명하는 것이 왜 중요한지 말할 수 있다.","AI가 틀렸을 때 책임을 누가 져야 하는지 모둠 의견을 정했다.","모둠원 모두가 한 가지 이상 의견을 냈다."];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S={classCode:"",group:"",members:"",card:"",custom:"",cat:"",role:"",data:"",q:["","","",""],qw:["","","",""],verdict:"",why:"",rule:"",checks:[false,false,false,false,false]};
+const KEY="ai-impact-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+$("#card").innerHTML=`<option value="">— 카드를 골라 주세요 —</option>`+GROUPS.map(([g,a,b])=>`<optgroup label="${g}">`+CARDS.slice(a,b).map((c,i)=>`<option value="${a+i}">${esc(c[0])} (${c[1]})</option>`).join("")+`</optgroup>`).join("")+`<option value="custom">직접 쓰기 (내가 찾은 사례)</option>`;
+const pills=(el,list,key)=>{$(el).innerHTML=list.map(v=>`<button type="button" class="pill" data-k="${key}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")};
+pills("#cat",CATS,"cat");pills("#role",ROLES,"role");pills("#verdict",VERDICTS,"verdict");
+$("#qs").innerHTML=QS.map(([k,t,c,tip,col],i)=>`<div class="q" style="border-color:${col}"><div class="qt"><b style="background:${col}">${k}</b>${t}</div><div class="tip">(${c}) ${tip}</div><label class="f" for="q${i}" style="position:absolute;left:-9999px">${k} 답</label><textarea id="q${i}" maxlength="200" rows="3"></textarea><div class="who">맡은 사람 <input type="text" id="w${i}" maxlength="10"></div></div>`).join("");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+const cardName=()=>S.card==="custom"?S.custom.trim():S.card!==""?CARDS[+S.card][0]:"";
+function paint(){
+  $("#classCode").value=S.classCode;$("#group").value=S.group;$("#members").value=S.members;$("#card").value=S.card;$("#custom").value=S.custom;$("#data").value=S.data;
+  $("#customWrap").hidden=S.card!=="custom";
+  S.q.forEach((v,i)=>{$("#q"+i).value=v;$("#w"+i).value=S.qw[i]});$("#why").value=S.why;$("#rule").value=S.rule;
+  S.checks.forEach((v,i)=>$("#c"+i).checked=v);
+  document.querySelectorAll(".pill").forEach(p=>p.setAttribute("aria-pressed",String(S[p.dataset.k]===p.dataset.v)));
+  note();progress();
+}
+function note(){
+  const n=cardName();
+  $("#noteView").innerHTML=n?`${esc(n)}<small>${esc(S.cat||"분야를 골라요")} · ${esc(S.role||"역할을 골라요")}</small>`:`카드를 골라 주세요<small>사례 카드</small>`;
+}
+function progress(){
+  const done=[S.group.trim(),cardName(),S.cat,S.role,...S.q.map(x=>x.trim()),S.verdict,S.why.trim()].filter(Boolean).length;
+  $("#progTxt").textContent=`${done} / 10 완료`;$("#progFill").style.width=done*10+"%";
+}
+const bind=(id,key)=>$("#"+id).addEventListener("input",e=>{S[key]=e.target.value;save();note();progress()});
+bind("classCode","classCode");bind("group","group");bind("members","members");bind("custom","custom");bind("data","data");bind("why","why");bind("rule","rule");
+for(let i=0;i<4;i++){$("#q"+i).addEventListener("input",e=>{S.q[i]=e.target.value;save();progress()});$("#w"+i).addEventListener("input",e=>{S.qw[i]=e.target.value;save()})}
+for(let i=0;i<5;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
+$("#card").addEventListener("change",e=>{
+  S.card=e.target.value;
+  if(S.card!==""&&S.card!=="custom"){const c=CARDS[+S.card];S.cat=c[1];S.role=c[3];S.data=c[2]}
+  else if(S.card==="custom"){S.cat="";S.role="";S.data=""}
+  save();paint();if(S.card==="custom")$("#custom").focus();
+});
+document.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const k=p.dataset.k;S[k]=S[k]===p.dataset.v?"":p.dataset.v;save();paint()});
+const dlg=$("#confirm");
+$("#reset").addEventListener("click",()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}});
+$("#cNo").addEventListener("click",()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}});
+$("#cYes").addEventListener("click",()=>{S={classCode:S.classCode,group:"",members:"",card:"",custom:"",cat:"",role:"",data:"",q:["","","",""],qw:["","","",""],verdict:"",why:"",rule:"",checks:[false,false,false,false,false]};save();paint();try{dlg.close()}catch(e){dlg.removeAttribute("open")};$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+
+// ---------- 수업 코드: 주소의 ?class= 값으로 미리 채우기 ----------
+try{const c=new URLSearchParams(location.search).get("class");if(c&&!S.classCode){S.classCode=c.slice(0,30);save();paint()}}catch(e){}
+
+// ---------- Firebase 제출 ----------
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+let db=null,user=null,lastSent=null;
+const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
+const payload=()=>({classCode:S.classCode.trim(),group:S.group.trim(),members:S.members.trim(),card:S.card,custom:S.custom.trim(),cardName:cardName(),
+  cat:S.cat,role:S.role,data:S.data.trim(),q:S.q.map(x=>x.trim()),qw:S.qw.map(x=>x.trim()),verdict:S.verdict,why:S.why.trim(),rule:S.rule.trim(),checks:S.checks.slice(),
+  progress:[S.group.trim(),cardName(),S.cat,S.role,...S.q.map(x=>x.trim()),S.verdict,S.why.trim()].filter(Boolean).length});
+const dirtyNote=()=>{if(lastSent&&JSON.stringify(payload())!==lastSent)$("#msg").textContent="제출한 뒤 바뀐 내용이 있어요. 다시 ‘제출하기’를 눌러 주세요."};
+document.addEventListener("input",dirtyNote);document.addEventListener("click",e=>{if(e.target.closest(".pill"))dirtyNote()});
+if(!ready){banner("선생님이 아직 Firebase 설정을 마치지 않았어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+else (async()=>{
+  try{
+    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+    const {initializeApp}=A,{getAuth,signInAnonymously,onAuthStateChanged}=U,{getFirestore}=F;({doc,getDoc,setDoc,serverTimestamp}=F);
+    const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
+    onAuthStateChanged(auth,async u=>{
+      if(!u){signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.")});return}
+      user=u;
+      try{const snap=await getDoc(doc(db,"worksheets",u.uid));
+        if(snap.exists()){const d=snap.data();
+          const empty=!S.group&&!S.q.some(Boolean)&&!S.why;
+          if(empty){Object.assign(S,{classCode:d.classCode||"",group:d.group||"",members:d.members||"",card:d.card||"",custom:d.custom||"",cat:d.cat||"",role:d.role||"",data:d.data||"",q:d.q||["","","",""],qw:d.qw||["","","",""],verdict:d.verdict||"",why:d.why||"",rule:d.rule||"",checks:d.checks||[false,false,false,false,false]});save();paint()}
+          lastSent=JSON.stringify(payload());
+          if(d.updatedAt&&d.updatedAt.toDate)$("#msg").textContent=`이 기기에서 ${d.updatedAt.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}에 제출한 활동지가 있어요. 고친 뒤 다시 제출하면 덮어써요.`;
+        }}catch(err){console.error(err)}
+    });
+  }catch(err){console.error(err);banner("서버(Firebase)에 연결하지 못했어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+})();
+$("#submit").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!S.classCode.trim()){msg.textContent="수업 코드를 먼저 써 주세요.";$("#classCode").focus();return}
+  if(!S.group.trim()){msg.textContent="모둠 이름을 써 주세요.";$("#group").focus();return}
+  if(!db||!user){msg.textContent="서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#submit").disabled=true;msg.textContent="제출하는 중이에요…";
+  try{
+    const ref=doc(db,"worksheets",user.uid),p=payload(),old=await getDoc(ref);
+    await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
+    lastSent=JSON.stringify(p);
+    msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
+  }catch(err){console.error(err);msg.textContent=err&&err.code==="permission-denied"?"제출이 거절됐어요. 글자 수가 너무 길거나 서버 규칙 설정을 확인해야 해요.":"제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+  finally{$("#submit").disabled=false}
+});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 1차시 · STEP 2 모둠 활동",M,62);
+      x.fillStyle="#fff";x.font=`800 44px ${F}`;x.fillText("AI 의사결정의 영향 활동지",M,118);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=220}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(70);x.fillStyle="#1E2D5A";x.font=`800 30px ${F}`;x.fillText(t,M,y+30);y+=56};
+  const para=(t,o={})=>{x.font=`${o.w||400} ${o.s||22}px ${F}`;const ls=wrap(x,t||"(비어 있음)",o.mw||CW);const lh=(o.s||22)*1.55;need(ls.length*lh);x.fillStyle=t?(o.c||"#22283a"):"#9aa1ad";ls.forEach(l=>{x.fillText(l,o.x||M,y+(o.s||22));y+=lh})};
+  newPage();
+  heading("1. 우리 모둠과 사례");
+  const rows=[["모둠원",S.members],["사례 카드",cardName()],["분야",S.cat],["AI의 역할",S.role],["AI가 쓰는 데이터",S.data]];
+  for(const [k,v] of rows){x.font=`400 22px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-220);const h=Math.max(1,ls.length)*34+18;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 21px ${F}`;x.fillText(k,M+20,y+36);
+    x.font=`400 22px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+220,y+36+i*34));y+=h+10}
+  y+=10;heading("2. 네 가지 질문");
+  const cols=["#1f9d63","#d64545","#3b7dd8","#8b5cf6"];
+  QS.forEach(([k,t,c],i)=>{x.font=`400 22px ${F}`;const ls=wrap(x,S.q[i].trim()||"(비어 있음)",CW-40);const h=70+ls.length*34+16;need(h);
+    x.strokeStyle=cols[i];x.lineWidth=3;rr(x,M,y,CW,h,12);x.stroke();
+    x.fillStyle=cols[i];rr(x,M+20,y+18,52,34,8);x.fill();x.fillStyle="#fff";x.font=`800 20px ${F}`;x.textAlign="center";x.fillText(k,M+46,y+42);x.textAlign="left";
+    x.fillStyle="#1E2D5A";x.font=`800 23px ${F}`;x.fillText(`${t} (${c})`,M+86,y+43);
+    if(S.qw[i].trim()){x.textAlign="right";x.fillStyle="#6b7280";x.font=`400 18px ${F}`;x.fillText("맡은 사람: "+S.qw[i].trim(),W-M-20,y+43);x.textAlign="left"}
+    x.font=`400 22px ${F}`;x.fillStyle=S.q[i].trim()?"#22283a":"#9aa1ad";ls.forEach((l,j)=>x.fillText(l,M+20,y+92+j*34));y+=h+14});
+  y+=10;heading("3. 우리 모둠의 결론");
+  need(60);x.fillStyle="#22283a";x.font=`800 24px ${F}`;x.fillText("이 AI를 우리 동네에서 쓰는 것: ",M,y+26);const vw=x.measureText("이 AI를 우리 동네에서 쓰는 것: ").width;
+  x.fillStyle=S.verdict==="찬성"?"#1f9d63":S.verdict==="반대"?"#d64545":"#EC6C1F";x.fillText(S.verdict||"(고르지 않음)",M+vw,y+26);y+=50;
+  para("이유",{w:800,c:"#EC6C1F"});para(S.why.trim());y+=10;
+  para("필요한 규칙",{w:800,c:"#EC6C1F"});para(S.rule.trim());y+=20;
+  need(56+CHECKS.length*40+20);heading("4. 스스로 점검하기");
+  CHECKS.forEach((c,i)=>{need(40);x.strokeStyle="#9aa1ad";x.lineWidth=2;x.strokeRect(M,y+4,24,24);if(S.checks[i]){x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("✓",M+3,y+25)}
+    x.fillStyle="#22283a";x.font=`400 21px ${F}`;x.fillText(c,M+40,y+24);y+=40});
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 1차시 · AI 의사결정의 영향 활동지",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{
+    const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    const name=("AI의사결정활동지_"+(S.group.trim()||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf";
+    pdf.save(name);
+    msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>

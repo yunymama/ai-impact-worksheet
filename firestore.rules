@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// AI 의사결정의 영향 활동지 – Firestore 보안 규칙
+// - 학생: 익명 로그인 후 '자기 기기'의 활동지 1개만 쓰고 읽을 수 있어요.
+// - 교사: 아래 목록의 Google 계정만 모든 활동지를 읽고 지울 수 있어요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isTeacher() {
+      return request.auth != null
+        && ('email' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'teacher@example.com'   // ← firebase-config.js의 TEACHER_EMAILS와 같게 바꾸세요
+        ];
+    }
+
+    function shortText(v, n) { return v is string && v.size() <= n; }
+
+    function validWorksheet(d) {
+      return d.keys().hasOnly(['classCode','group','members','card','custom','cardName','cat','role','data',
+                               'q','qw','verdict','why','rule','checks','progress','createdAt','updatedAt'])
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && shortText(d.members, 60) && shortText(d.card, 10) && shortText(d.custom, 40) && shortText(d.cardName, 60)
+        && shortText(d.cat, 10) && shortText(d.role, 10) && shortText(d.data, 60)
+        && d.q is list && d.q.size() == 4
+        && shortText(d.q[0], 200) && shortText(d.q[1], 200) && shortText(d.q[2], 200) && shortText(d.q[3], 200)
+        && d.qw is list && d.qw.size() == 4
+        && shortText(d.qw[0], 10) && shortText(d.qw[1], 10) && shortText(d.qw[2], 10) && shortText(d.qw[3], 10)
+        && shortText(d.verdict, 10) && shortText(d.why, 200) && shortText(d.rule, 200)
+        && d.checks is list && d.checks.size() == 5
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /worksheets/{uid} {
+      allow read: if isTeacher() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validWorksheet(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validWorksheet(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+    }
+
+    // 그 밖의 모든 경로는 막아 둬요.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
