@@ -142,7 +142,19 @@ const ACTS={
       (d.ds||[]).map((x,i)=>`<div class="qa"><b>데이터 ${i+1}. ${E(x.name)}</b><p>${E(x.org)} · ${E(x.fmt)} · 수정일 ${E(x.date)}${x.url&&/^https?:\/\//.test(x.url)?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</p><p>${E(x.use)}</p><small>점검: ${["관련성","최신성","분석 가능한 형식","측정 항목"].filter((c,j)=>(x.crit||[])[j]).join(", ")||"-"}</small></div>`).join("")+
       dl([["열어 본 데이터",((d.ds||[])[+d.pick||0]||{}).name],["행의 의미",d.rowMean],["열(항목)",d.cols],["기간·단위",d.meta],["설명할 문제",d.explain],["더 필요한 데이터",d.more]])+checks(d,["관심 영역을 골랐다","키워드로 검색했다","데이터 정보를 기록했다","설명할 문제를 작성했다"]),
     csvHead:["수업 코드","모둠","모둠원","관심 영역","궁금한 문제","키워드",...[1,2,3].flatMap(n=>[`데이터${n} 이름`,`데이터${n} 기관`,`데이터${n} 형식`,`데이터${n} 수정일`,`데이터${n} 주소`,`데이터${n} 활용 가능성`]),"행의 의미","열(항목)","기간·단위","설명할 문제","더 필요한 데이터","진행(/10)","제출 시각"],
-    csvRow:d=>[d.classCode,d.group,d.members,d.area,d.topic,(d.keywords||[]).join(" / "),...[0,1,2].flatMap(i=>{const x=(d.ds||[])[i]||{};return [x.name,x.org,x.fmt,x.date,x.url,x.use]}),d.rowMean,d.cols,d.meta,d.explain,d.more,d.progress,fmt(d.updatedAt)]}
+    csvRow:d=>[d.classCode,d.group,d.members,d.area,d.topic,(d.keywords||[]).join(" / "),...[0,1,2].flatMap(i=>{const x=(d.ds||[])[i]||{};return [x.name,x.org,x.fmt,x.date,x.url,x.use]}),d.rowMean,d.cols,d.meta,d.explain,d.more,d.progress,fmt(d.updatedAt)]},
+  measure:{name:"정리 틀 · 프롬프트",col:"measures",page:"measure.html",
+    head:`<th>모둠</th><th>우리 문제</th><th class="hide-sm">확인할 지표</th><th>프롬프트</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td>${E(d.problem)}</td><td class="hide-sm">${E(d.indicator)}</td><td>${d.prompt?esc(d.prompt.slice(0,60))+(d.prompt.length>60?"…":""):"-"}${d.edited?' <span class="pill">직접 고침</span>':""}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const kinds=["숫자","빈도","위치","시간","변화량"].map(t=>[t,list.filter(d=>(d.kinds||[]).includes(t)).length]);
+      const tools=["ChatGPT","Gemini","뤼튼","Claude","기타"].map(t=>[t,list.filter(d=>d.tool===t).length]);
+      return statN(list)+`<div class="stat"><span>문제를 나타낼 방법</span><div class="tags">${kinds.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">사용한 AI</span><div class="tags">${tools.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
+    title:d=>`${d.group||"(이름 없음)"} · ${d.problem||"문제 미입력"}`,
+    detail:d=>dl([["우리 문제",d.problem],["나타낼 방법",(d.kinds||[]).join(", ")],["보완 질문",d.fix],["사용 데이터",d.data],["확인할 지표",d.indicator],["요청할 분석",d.request],["결과 형식",(d.formats||[]).join(", ")]])+
+      `<div class="qa"><b>우리 팀 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
+      dl([["사용한 AI",d.tool],["핵심 패턴",d.patterns],["추가로 볼 데이터",d.aiMore],["의심스러운 점",d.verify]])+checks(d,["숫자·빈도·위치·시간·변화량으로 표현 확인","관련 데이터를 찾을 수 있는지 검토","의견뿐인 부분은 보완 질문 작성","정리 틀로 프롬프트 작성"]),
+    csvHead:["수업 코드","모둠","모둠원","우리 문제","나타낼 방법","보완 질문","사용 데이터","확인할 지표","요청할 분석","결과 형식","프롬프트","사용한 AI","핵심 패턴","추가로 볼 데이터","의심스러운 점","진행(/10)","제출 시각"],
+    csvRow:d=>[d.classCode,d.group,d.members,d.problem,(d.kinds||[]).join(" / "),d.fix,d.data,d.indicator,d.request,(d.formats||[]).join(" / "),d.prompt,d.tool,d.patterns,d.aiMore,d.verify,d.progress,fmt(d.updatedAt)]}
 };
 function checks(d,labels){return `<dl><dt>스스로 점검</dt><dd>${labels.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`}
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";

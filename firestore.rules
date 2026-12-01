@@ -118,6 +118,35 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 2차시: 데이터로 측정 가능한 문제인가? (우리 팀 정리 틀 · 프롬프트)
+    function validMeasure(d) {
+      return d.keys().hasOnly(['classCode','group','members','problem','kinds','fix','data','indicator','request',
+                               'formats','prompt','edited','tool','patterns','aiMore','verify','checks','progress','createdAt','updatedAt'])
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'problem',100) && sText(d,'fix',150)
+        && sText(d,'data',150) && sText(d,'indicator',150) && sText(d,'request',200)
+        && sText(d,'prompt',1000) && sText(d,'tool',10)
+        && sText(d,'patterns',400) && sText(d,'aiMore',200) && sText(d,'verify',200)
+        && d.kinds is list && d.kinds.size() <= 5
+        && d.formats is list && d.formats.size() <= 5
+        && d.edited is bool
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /measures/{docId} {
+      allow read: if isTeacher() || isOwner(docId);
+      allow create: if isOwner(docId)
+        && validMeasure(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(docId)
+        && validMeasure(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+    }
+
     // 그 밖의 모든 경로는 막아 둬요.
     match /{document=**} {
       allow read, write: if false;

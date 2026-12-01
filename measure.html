@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 팀 정리 틀 · 프롬프트 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+<style>
+.pills.multi .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.frame{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 14px;align-items:start;margin-top:6px}
+.frame label{font-weight:800;color:var(--navy);padding-top:10px}
+:root .frame label{color:light-dark(#1E2D5A,#ffd9bf)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prompt{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.prompt .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .h b{color:var(--orange);font-size:16px}
+.prompt textarea{background:#ffffff14;color:#fff;border-color:#ffffff33;min-height:280px}
+.prompt .btn{min-height:40px;font-size:14px}
+.prompt .note2{color:#c9d2e8;font-size:13.5px;margin:8px 0 0}
+.imp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr)}.frame label{padding-top:4px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 2차시 · 데이터로 측정 가능한 문제인가?</div>
+  <h1>우리 팀 정리 틀 · 프롬프트 활동지</h1>
+  <p>우리 문제를 데이터로 측정할 수 있는지 점검하고, 정리 틀을 채워 생성형 AI에게 보낼 분석 프롬프트를 만들어요.</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>우리 모둠</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 1번, 7번, 15번"></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>측정 가능한 문제인지 점검하기</h2>
+  <p class="desc">데이터로 측정할 수 있어야 AI가 분석하고 해결 방향을 제안할 수 있어요.</p>
+  <div class="imp" id="impBox" hidden><button type="button" class="btn ghost" id="imp">데이터 검색 실습 활동지에서 불러오기</button><span class="hint2" style="margin:0">이 기기에서 쓴 문제와 데이터 이름을 가져와요.</span></div>
+  <label class="f" for="problem">우리 문제</label>
+  <input type="text" id="problem" maxlength="100" placeholder="예: 우리 학교 통학로는 교통사고 위험이 큰 곳일까?">
+  <label class="f">이 문제를 무엇으로 나타낼 수 있나요? <span style="font-weight:400;color:var(--muted)">(해당하는 것을 모두 골라요)</span></label>
+  <div class="pills multi" id="kinds"></div>
+  <label class="f" for="fix">느낌이나 의견뿐인 부분이 있다면, 보완 질문으로 바꿔 보세요 (선택)</label>
+  <input type="text" id="fix" maxlength="150" placeholder="예: ‘통학로가 위험한 것 같다’ → 통학 시간대 학교 반경 500m 안 사고는 몇 건일까?">
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>우리 팀 정리 틀</h2>
+  <p class="desc">정리 틀을 먼저 채우면 AI에게 무엇을 부탁할지 분명해져요.</p>
+  <div class="frame">
+    <label for="problem2">우리 문제<small>1번에서 쓴 내용</small></label><input type="text" id="problem2" maxlength="100" placeholder="1번의 ‘우리 문제’와 같이 바뀌어요">
+    <label for="data">사용 데이터<small>찾은 데이터 이름</small></label><textarea id="data" maxlength="150" rows="2" placeholder="예: 경찰청_어린이보호구역 지정 건수 현황, ○○시 교통사고 현황"></textarea>
+    <label for="indicator">확인할 지표<small>숫자로 볼 항목</small></label><textarea id="indicator" maxlength="150" rows="2" placeholder="예: 연도별 사고 건수, 시간대별 사고 비율, 보호구역 수"></textarea>
+    <label for="request">AI에게 요청할 분석<small>무엇을 알고 싶나요?</small></label><textarea id="request" maxlength="200" rows="2" placeholder="예: 사고가 늘고 있는지, 등하교 시간에 많은지 비교해 줘"></textarea>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>프롬프트 만들기</h2>
+  <p class="desc">정리 틀을 바탕으로 프롬프트가 자동으로 만들어져요. 결과를 받고 싶은 모양을 고르고, 필요하면 직접 고쳐요.</p>
+  <label class="f" style="margin-top:0">결과 형식</label>
+  <div class="pills multi" id="formats"></div>
+  <div class="prompt">
+    <div class="h"><b>우리 팀 프롬프트</b><span><button type="button" class="btn ghost" id="regen">정리 틀로 다시 만들기</button> <button type="button" class="btn pri" id="copy">복사하기</button></span></div>
+    <textarea id="prompt" maxlength="1000" aria-label="우리 팀 프롬프트"></textarea>
+    <p class="note2">생성형 AI에 붙여 넣을 때 내려받은 데이터 파일을 함께 올리거나, 표의 일부를 복사해 같이 넣어 주세요. 개인정보는 넣지 않아요.</p>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>AI 답변 정리하기</h2>
+  <p class="desc">AI의 답을 그대로 믿지 말고, 데이터에서 확인할 수 있는지 함께 살펴봐요.</p>
+  <label class="f" style="margin-top:0">사용한 AI</label>
+  <div class="pills" id="tool"></div>
+  <label class="f" for="patterns">AI가 찾은 핵심 패턴 (3가지)</label>
+  <textarea id="patterns" maxlength="400" rows="4" placeholder="1. &#10;2. &#10;3. "></textarea>
+  <label class="f" for="aiMore">추가로 확인해야 할 데이터</label>
+  <input type="text" id="aiMore" maxlength="200" placeholder="예: 학교 주변 시간대별 교통량, 보행자 수">
+  <label class="f" for="verify">데이터로 확인해 보니 맞지 않거나 의심스러운 점</label>
+  <textarea id="verify" maxlength="200" rows="2" placeholder="예: AI는 사고가 늘었다고 했지만, 데이터에는 2023년만 늘고 2024년은 줄었다."></textarea>
+  <details class="ex"><summary>프롬프트 예시 (장표)</summary>
+    <p style="margin:4px 0 14px;font-size:15px">“데이터를 바탕으로 우리 동네 문제와 관련된 핵심 패턴 3가지를 찾고, 추가로 확인해야 할 데이터 2가지를 제안해 주세요. 출력은 표와 5문장 요약으로 정리해 주세요.”</p>
+  </details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>스스로 점검하기</h2>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+let doc,getDoc,setDoc,serverTimestamp;
+{
+const KINDS=["숫자","빈도","위치","시간","변화량"],FORMATS=["표","5문장 요약","그래프 제안","쉬운 설명"],TOOLS=["ChatGPT","Gemini","뤼튼","Claude","기타"];
+const CHECKS=["문제를 숫자, 빈도, 위치, 시간, 변화량 등으로 표현할 수 있는지 확인했다.","관련 데이터를 공공데이터포털이나 학교 자료에서 찾을 수 있는지 검토했다.","느낌이나 의견뿐인 부분은 보완 질문을 만들었다.","정리 틀을 채우고, 그 내용으로 프롬프트를 만들었다."];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=code=>({classCode:code||"",group:"",members:"",problem:"",kinds:[],fix:"",data:"",indicator:"",request:"",formats:["표","5문장 요약"],prompt:"",edited:false,tool:"",patterns:"",aiMore:"",verify:"",checks:[false,false,false,false]});
+let S=blank("");
+const KEY="ai-measure-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","members","problem","fix","data","indicator","request","prompt","patterns","aiMore","verify"];
+const pills=(el,list,key)=>{$(el).innerHTML=list.map(v=>`<button type="button" class="pill" data-k="${key}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")};
+pills("#kinds",KINDS,"kinds");pills("#formats",FORMATS,"formats");pills("#tool",TOOLS,"tool");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+
+function build(){
+  const t=v=>v.trim(),L=[];
+  L.push(t(S.problem)?`우리 모둠은 ‘${t(S.problem)}’라는 우리 동네 문제를 조사하고 있어요.`:"우리 모둠은 우리 동네 문제를 조사하고 있어요.");
+  if(t(S.data))L.push(`사용 데이터: ${t(S.data)}`);
+  if(t(S.indicator))L.push(`확인할 지표: ${t(S.indicator)}`);
+  if(t(S.request))L.push(`알고 싶은 점: ${t(S.request)}`);
+  L.push("");
+  L.push("데이터를 바탕으로 우리 동네 문제와 관련된 핵심 패턴 3가지를 찾고, 추가로 확인해야 할 데이터 2가지를 제안해 주세요.");
+  const f=FORMATS.filter(x=>S.formats.includes(x));
+  if(f.length){const o=f.filter(x=>x!=="쉬운 설명"),parts=o.map(x=>x==="그래프 제안"?"어울리는 그래프 제안":x);
+    if(parts.length)L.push(`결과는 ${parts.join(", ")} 형식으로 정리해 주세요.`);
+    if(f.includes("쉬운 설명"))L.push("중학생이 이해할 수 있도록 쉬운 말로 설명해 주세요.");}
+  L.push("데이터에서 확인할 수 없는 내용은 ‘추측’이라고 표시해 주세요.");
+  return L.join("\n").slice(0,1000);
+}
+function syncPrompt(){if(!S.edited){S.prompt=build();$("#prompt").value=S.prompt}}
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]});$("#problem2").value=S.problem;
+  S.checks.forEach((v,i)=>$("#c"+i).checked=v);
+  document.querySelectorAll(".pill").forEach(p=>{const k=p.dataset.k,v=p.dataset.v;p.setAttribute("aria-pressed",String(Array.isArray(S[k])?S[k].includes(v):S[k]===v))});
+  syncPrompt();$("#regen").hidden=!S.edited;progress();
+}
+const done=()=>[S.group.trim(),S.problem.trim(),S.kinds.length?"y":"",S.data.trim(),S.indicator.trim(),S.request.trim(),S.prompt.trim(),S.patterns.trim(),S.aiMore.trim(),S.verify.trim()].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 10 완료`;$("#progFill").style.width=n*10+"%"}
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;
+  if(k==="prompt"){S.edited=true;$("#regen").hidden=false}
+  else if(["problem","data","indicator","request"].includes(k)){if(k==="problem")$("#problem2").value=S.problem;syncPrompt()}
+  save();progress()}));
+$("#problem2").addEventListener("input",e=>{S.problem=e.target.value;$("#problem").value=S.problem;syncPrompt();save();progress()});
+for(let i=0;i<4;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
+document.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const k=p.dataset.k,v=p.dataset.v;
+  if(Array.isArray(S[k]))S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];else S[k]=S[k]===v?"":v;save();paint();dirty()});
+$("#regen").addEventListener("click",()=>{S.edited=false;syncPrompt();$("#regen").hidden=true;save();progress();dirty()});
+$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.prompt);$("#msg").textContent="프롬프트를 복사했어요. 생성형 AI 입력창에 붙여 넣으세요."}catch(e){$("#prompt").select();$("#msg").textContent="프롬프트를 선택했어요. Ctrl+C로 복사하세요."}});
+// 같은 기기의 '데이터 검색 실습' 활동지에서 불러오기
+let prev=null;try{prev=JSON.parse(localStorage.getItem("ai-datasearch-worksheet-v1")||"null")}catch(e){}
+const prevNames=prev&&Array.isArray(prev.ds)?prev.ds.map(d=>(d.name||"").trim()).filter(Boolean):[];
+if(prev&&(prev.topic||prevNames.length))$("#impBox").hidden=false;
+$("#imp").addEventListener("click",()=>{if(prev.topic&&!S.problem.trim())S.problem=String(prev.topic).slice(0,100);
+  if(prevNames.length&&!S.data.trim())S.data=prevNames.join(", ").slice(0,150);
+  if(!S.group.trim()&&prev.group)S.group=prev.group;if(!S.members.trim()&&prev.members)S.members=prev.members;
+  save();paint();$("#msg").textContent="데이터 검색 실습 활동지의 내용을 불러왔어요. (이미 쓴 칸은 그대로 두었어요)"});
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+
+const hasWork=()=>S.group||S.problem||S.data||S.patterns;
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+const docId=(uid,code)=>uid+"__"+encodeURIComponent(code.trim()).slice(0,300);
+
+// ---------- Firebase 제출 ----------
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+let db=null,user=null,lastSent=null;
+const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=S[k].trim());
+  return Object.assign(o,{kinds:S.kinds.slice(0,5),formats:S.formats.slice(0,5),edited:!!S.edited,tool:S.tool,checks:S.checks.slice(),progress:done()})};
+function dirty(){if(lastSent&&JSON.stringify(payload())!==lastSent)$("#msg").textContent="제출한 뒤 바뀐 내용이 있어요. 다시 ‘제출하기’를 눌러 주세요."}
+document.addEventListener("input",dirty);
+if(!ready){banner("선생님이 아직 Firebase 설정을 마치지 않았어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+else (async()=>{
+  try{
+    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+    const {initializeApp}=A,{getAuth,signInAnonymously,onAuthStateChanged}=U,{getFirestore}=F;({doc,getDoc,setDoc,serverTimestamp}=F);
+    const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
+    onAuthStateChanged(auth,async u=>{
+      if(!u){signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.")});return}
+      user=u;
+      try{if(!S.classCode.trim())return;
+        const snap=await getDoc(doc(db,"measures",docId(u.uid,S.classCode)));
+        if(snap.exists()){const d=snap.data();
+          if(!hasWork()){const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});S=n;save();paint()}
+          lastSent=JSON.stringify(payload());
+          if(d.updatedAt&&d.updatedAt.toDate)$("#msg").textContent=`이 기기에서 ${d.updatedAt.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}에 제출한 활동지가 있어요. 고친 뒤 다시 제출하면 덮어써요.`;
+        }}catch(err){console.error(err)}
+    });
+  }catch(err){console.error(err);banner("서버(Firebase)에 연결하지 못했어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+})();
+$("#submit").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!S.classCode.trim()){msg.textContent="수업 코드를 먼저 써 주세요.";$("#classCode").focus();return}
+  if(!S.group.trim()){msg.textContent="모둠 이름을 써 주세요.";$("#group").focus();return}
+  if(!db||!user){msg.textContent="서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#submit").disabled=true;msg.textContent="제출하는 중이에요…";
+  try{
+    const ref=doc(db,"measures",docId(user.uid,S.classCode)),p=payload(),old=await getDoc(ref);
+    await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
+    lastSent=JSON.stringify(p);
+    msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
+  }catch(err){console.error(err);msg.textContent=err&&err.code==="permission-denied"?"제출이 거절됐어요. 글자 수가 너무 길거나 서버 규칙 설정을 확인해야 해요.":"제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+  finally{$("#submit").disabled=false}
+});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 2차시 · 데이터로 측정 가능한 문제인가?",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("우리 팀 정리 틀 · 프롬프트 활동지",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=240)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  const block=(text)=>{x.font=`400 21px ${F}`;const ls=wrap(x,text||"(비어 있음)",CW-48);for(let i=0;i<ls.length;){const room=Math.max(1,Math.floor((H-70-y-32)/32));if(room<2&&i<ls.length){newPage();continue}
+    const part=ls.slice(i,i+room),h=part.length*32+28;x.fillStyle="#1E2D5A";rr(x,M,y,CW,h,14);x.fill();x.fillStyle="#fff";x.font=`400 21px ${F}`;part.forEach((l,j)=>x.fillText(l,M+24,y+38+j*32));y+=h+10;i+=part.length;if(i<ls.length)newPage()}};
+  newPage();
+  rows([["모둠원",S.members.trim()]]);y+=10;
+  heading("1. 측정 가능한 문제인지 점검");rows([["우리 문제",S.problem.trim()],["나타낼 방법",S.kinds.join(", ")],["보완 질문",S.fix.trim()]]);y+=10;
+  heading("2. 우리 팀 정리 틀");rows([["사용 데이터",S.data.trim()],["확인할 지표",S.indicator.trim()],["요청할 분석",S.request.trim()]]);y+=10;
+  heading("3. 우리 팀 프롬프트");block(S.prompt.trim());y+=4;
+  heading("4. AI 답변 정리");rows([["사용한 AI",S.tool],["핵심 패턴",S.patterns.trim()],["추가로 볼 데이터",S.aiMore.trim()],["의심스러운 점",S.verify.trim()]]);y+=10;
+  need(56+CHECKS.length*40+10);heading("5. 스스로 점검하기");
+  CHECKS.forEach((c,i)=>{x.font=`400 20px ${F}`;const ls=wrap(x,c,CW-40);need(ls.length*30+12);x.strokeStyle="#9aa1ad";x.lineWidth=2;x.strokeRect(M,y+4,24,24);if(S.checks[i]){x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("✓",M+3,y+25)}
+    x.fillStyle="#22283a";x.font=`400 20px ${F}`;ls.forEach((l,j)=>x.fillText(l,M+40,y+24+j*30));y+=ls.length*30+12});
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 2차시 · 우리 팀 정리 틀 · 프롬프트 활동지",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("정리틀프롬프트활동지_"+(S.group.trim()||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>
