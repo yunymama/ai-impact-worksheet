@@ -19,6 +19,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 h1{font:400 clamp(26px,3.4vw,36px)/1.15 Jua,sans-serif;margin:0;flex:1 1 300px}
 h1 small{display:block;font:400 15px "Noto Sans KR",sans-serif;color:#c9d2e8;margin-top:4px}
 .who{font-size:14px;color:#c9d2e8}
+.tnav{display:flex;gap:4px;background:#ffffff1a;border-radius:12px;padding:4px}
+.tnav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.tnav a[aria-current=page]{background:#fff;color:var(--navy)}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;background:var(--tint);color:var(--ink)}
 .btn.pri{background:var(--orange);color:#fff}.btn.light{background:#ffffff22;color:#fff}.btn.danger{background:var(--bad);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
@@ -66,6 +69,7 @@ dialog::backdrop{background:#0b1433aa}
 <body>
 <header class="top"><div class="wrap">
   <h1>활동지 결과 모아보기<small>AI 라이프 해커스 · 모둠 활동지 (교사용)</small></h1>
+  <nav class="tnav" aria-label="교사용 메뉴"><a href="teacher.html" aria-current="page">📋 활동지 결과</a><a href="groups.html">👥 모둠 관리</a></nav>
   <span class="who" id="who"></span>
   <button class="btn light" id="logout" hidden>로그아웃</button>
 </div></header>

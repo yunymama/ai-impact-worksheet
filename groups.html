@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모둠 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* 교사용 모둠 관리: 수업 코드별 모둠 이름·비밀번호 명단, 제출 현황, 비밀번호 카드 인쇄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--tint:light-dark(#eef2f9,#1f2a52);--soft:light-dark(#FFF1E6,#3a2a1e);--ok:#1f9d63;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:22px max(4vw,14px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+h1{font:400 clamp(26px,3.4vw,36px)/1.15 Jua,sans-serif;margin:0;flex:1 1 300px}
+h1 small{display:block;font:400 15px "Noto Sans KR",sans-serif;color:#c9d2e8;margin-top:4px}
+.tnav{display:flex;gap:4px;background:#ffffff1a;border-radius:12px;padding:4px}
+.tnav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.tnav a[aria-current=page]{background:#fff;color:var(--navy)}
+.who{font-size:14px;color:#c9d2e8}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;background:var(--tint);color:var(--ink)}
+.btn.pri{background:var(--orange);color:#fff}.btn.light{background:#ffffff22;color:#fff}.btn.danger{background:var(--bad);color:#fff}.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+main.wrap{padding:20px max(4vw,14px) 60px;width:100%}
+.panel{background:var(--paper);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.panel h2{font:400 22px Jua,sans-serif;margin:0 0 10px}
+.center{text-align:center;padding:48px 20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools label{font-weight:600;font-size:15px}
+select,input[type=text]{font:16px "Noto Sans KR",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px}
+input.pin{width:6.5em;font-weight:800;letter-spacing:.2em;text-align:center}
+input.name{width:11em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.pinv{font:800 20px "Noto Sans KR",sans-serif;letter-spacing:.15em}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.acts span{font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--tint);color:var(--muted)}
+.acts span.on{background:#d9f2e5;color:#14653f}
+.row-act{display:flex;flex-wrap:wrap;gap:6px}
+.msg{font-size:14px;font-weight:600;color:var(--ok)}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.warn{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14.5px}
+.empty{color:var(--muted);text-align:center;padding:24px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(480px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .rowb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+dialog label{display:block;font-weight:600;margin:10px 0 4px}
+#print{display:none}
+@media print{
+  body{background:#fff}body>*:not(#print){display:none!important}
+  #print{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm;padding:8mm}
+  .pc{border:2px dashed #999;border-radius:6mm;padding:7mm;break-inside:avoid;color:#22283a;font-family:"Noto Sans KR",sans-serif}
+  .pc .c{font-size:11pt;color:#EC6C1F;font-weight:800}.pc .g{font:400 26pt Jua,sans-serif;margin:2mm 0}
+  .pc .p{font-size:12pt}.pc .p b{font-size:24pt;letter-spacing:.2em;margin-left:3mm}.pc .u{font-size:9.5pt;color:#555;margin-top:3mm;word-break:break-all}
+}
+@media(max-width:720px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>모둠 관리<small>AI 라이프 해커스 · 수업 코드별 모둠 이름과 모둠 비밀번호 (교사용)</small></h1>
+  <nav class="tnav" aria-label="교사용 메뉴"><a href="teacher.html">📋 활동지 결과</a><a href="groups.html" aria-current="page">👥 모둠 관리</a></nav>
+  <span class="who" id="who"></span>
+  <button class="btn light" id="logout" hidden>로그아웃</button>
+</div></header>
+<main class="wrap">
+  <div class="panel center" id="gate"><p id="gateMsg">교사용 Google 계정으로 로그인해 주세요.</p><button class="btn pri" id="login">Google로 로그인</button></div>
+  <div id="app" hidden>
+    <div class="panel tools">
+      <label for="cls">수업 코드</label><select id="cls"></select>
+      <input type="text" id="newCls" maxlength="30" placeholder="새 수업 코드 (예: 3-1반)" hidden>
+      <button class="btn" id="addCls">+ 새 수업 코드</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+    <div class="panel" id="body"></div>
+  </div>
+</main>
+<div id="print"></div>
+<dialog id="edit"><h3 id="eTitle">모둠 고치기</h3>
+  <label for="eName">모둠 이름</label><input type="text" id="eName" maxlength="20" style="width:100%">
+  <label for="ePin">모둠 비밀번호 (숫자 4자리)</label><input type="text" id="ePin" class="pin" inputmode="numeric" maxlength="4">
+  <p class="hint" id="eNote">이미 제출한 활동지가 있으면 새 이름·비밀번호로 함께 옮겨요. 모둠에게 바뀐 비밀번호를 알려 주세요.</p>
+  <div class="rowb"><button class="btn" id="eNo">취소</button><button class="btn pri" id="eYes">저장</button></div></dialog>
+<dialog id="ask"><h3 id="aTitle"></h3><p id="aText"></p><div class="rowb"><button class="btn" id="aNo">취소</button><button class="btn danger" id="aYes">확인</button></div></dialog>
+<script type="module">
+import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
+import { DETAILS } from "./details.js";
+import { groupKey, classId, pinCheck, norm } from "./group.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ORDER=["impact","compare","search","measure"],SHORT={impact:"1·영향",compare:"1·비교",search:"2·검색",measure:"2·정리 틀"};
+const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+const msg=t=>{$("#msg").textContent=t||""};
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+if(!ready){$("#gateMsg").textContent="firebase-config.js에 Firebase 설정값을 먼저 넣어 주세요.";$("#login").hidden=true}
+const randPin=used=>{for(let i=0;i<50;i++){const p=String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,"0");if(!used.includes(p)&&!/^(\d)\1{3}$/.test(p)&&p!=="1234")return p}return "0000"};
+function ask(title,text,yes="확인"){return new Promise(res=>{$("#aTitle").textContent=title;$("#aText").textContent=text;$("#aYes").textContent=yes;
+  const d=$("#ask");const done=v=>{closeD(d);$("#aYes").onclick=$("#aNo").onclick=null;res(v)};$("#aYes").onclick=()=>done(true);$("#aNo").onclick=()=>done(false);openD(d)})}
+
+let F=null,db=null,rosters=[],cur="",subs=[],unsub=null;   // rosters: [{id,classCode,groups:[{name,pin}]}]
+const R=()=>rosters.find(r=>r.classCode===cur);
+const studentLink=c=>{const u=new URL("my.html",location.href);u.searchParams.set("class",c);return u.href};
+
+async function saveRoster(code,groups){
+  const id=await classId(code);
+  const checks=await Promise.all(groups.map(g=>pinCheck(code,g.name,g.pin)));
+  await F.setDoc(F.doc(db,"rosters",id),{classCode:code,groups,updatedAt:F.serverTimestamp()});
+  await F.setDoc(F.doc(db,"classes",id),{classCode:code,groups:groups.map(g=>g.name),checks,updatedAt:F.serverTimestamp()});
+}
+// 이미 제출한 활동지를 새 이름·비밀번호의 문서로 옮겨요.
+async function migrate(code,from,to){
+  const a=await groupKey(code,from.name,from.pin),b=await groupKey(code,to.name,to.pin);if(a===b)return 0;
+  let n=0;
+  for(const k of ORDER){const col=DETAILS[k].col,os=await F.getDoc(F.doc(db,col,a));if(!os.exists())continue;
+    const ns=await F.getDoc(F.doc(db,col,b));if(ns.exists())throw new Error(`‘${to.name}’ 모둠의 ${DETAILS[k].name} 활동지가 이미 있어서 옮길 수 없어요.`);
+    await F.setDoc(F.doc(db,col,b),Object.assign({},os.data(),{group:to.name,pin:to.pin}));await F.deleteDoc(F.doc(db,col,a));n++}
+  return n;
+}
+// 이 수업 코드의 제출 현황 (모둠 문서만)
+async function loadSubs(){
+  subs=[];if(!cur)return;
+  const all=await Promise.all(ORDER.map(k=>F.getDocs(F.query(F.collection(db,DETAILS[k].col),F.where("classCode","==",cur))).then(s=>s.docs.map(d=>({k,id:d.id,d:d.data()})))));
+  subs=all.flat().filter(x=>x.id.startsWith("g_"));
+}
+function renderSel(){
+  const codes=[...new Set(rosters.map(r=>r.classCode))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
+  if(cur&&!codes.includes(cur))codes.push(cur);
+  if(!cur&&codes.length)cur=codes[0];
+  $("#cls").innerHTML=codes.length?codes.map(c=>`<option ${c===cur?"selected":""} value="${esc(c)}">${esc(c)}</option>`).join(""):`<option value="">(아직 없음)</option>`;
+}
+async function render(){
+  renderSel();
+  const body=$("#body");
+  if(!cur){body.innerHTML=`<p class="empty">‘+ 새 수업 코드’로 반을 만들고 모둠을 등록해 주세요. 예: 3-1반</p>`;return}
+  const r=R()||{classCode:cur,groups:[]},gs=r.groups;
+  try{await loadSubs()}catch(err){console.error(err)}
+  const keys=await Promise.all(gs.map(g=>groupKey(cur,g.name,g.pin)));
+  const rows=gs.map((g,i)=>{const mine=subs.filter(x=>x.id===keys[i]);
+    return `<tr><td><b>${esc(g.name)}</b></td><td><span class="pinv">${esc(g.pin)}</span></td>
+      <td><div class="acts">${ORDER.map(k=>`<span class="${mine.some(x=>x.k===k)?"on":""}" title="${DETAILS[k].name}">${SHORT[k]}</span>`).join("")}</div></td>
+      <td class="hide-sm">${esc((mine[0]||{}).d?.members||"")}</td>
+      <td><div class="row-act"><button class="btn sm" data-edit="${i}">고치기</button><button class="btn sm" data-newpin="${i}">비밀번호 새로</button><button class="btn sm" data-del="${i}">명단에서 빼기</button></div></td></tr>`}).join("");
+  // 명단에 없는데 제출한 모둠 (명단을 만들기 전에 학생들이 직접 정한 모둠)
+  const known=new Set(keys),loose=[];
+  subs.filter(x=>!known.has(x.id)).forEach(x=>{if(!loose.some(l=>l.id===x.id))loose.push({id:x.id,name:x.d.group||"",pin:x.d.pin||"",acts:subs.filter(y=>y.id===x.id).map(y=>y.k)})});
+  body.innerHTML=`<h2>${esc(cur)} 모둠 명단 <small style="font:400 14px 'Noto Sans KR';color:var(--muted)">${gs.length}개 모둠</small></h2>
+    <div class="tools" style="margin-bottom:10px">
+      <input type="text" class="name" id="addName" maxlength="20" placeholder="모둠 이름 (예: 1모둠)"><input type="text" class="pin" id="addPin" inputmode="numeric" maxlength="4" placeholder="자동">
+      <button class="btn pri" id="addOne">모둠 추가</button>
+      <span style="color:var(--muted)">또는</span>
+      <select id="bulkN" aria-label="만들 모둠 수">${[4,5,6,7,8,9,10].map(n=>`<option ${n===6?"selected":""}>${n}</option>`).join("")}</select><button class="btn" id="bulk">개 모둠 한 번에 만들기 (1모둠~)</button>
+    </div>
+    ${gs.length?`<table><thead><tr><th>모둠 이름</th><th>비밀번호</th><th>제출한 활동지</th><th class="hide-sm">모둠원</th><th>관리</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">아직 등록한 모둠이 없어요. 모둠을 등록하면 학생 활동지에 모둠 이름 버튼이 생기고, 비밀번호가 맞아야 제출할 수 있어요.</p>`}
+    ${loose.length?`<div class="warn"><b>명단에 없는 모둠의 제출</b> — 명단을 만들기 전에 학생들이 직접 정한 모둠이에요. ‘명단에 추가’를 누르면 그대로 등록돼요.<table style="margin-top:6px"><tbody>${loose.map((l,i)=>`<tr><td><b>${esc(l.name)}</b></td><td><span class="pinv">${esc(l.pin||"-")}</span></td><td><div class="acts">${ORDER.map(k=>`<span class="${l.acts.includes(k)?"on":""}">${SHORT[k]}</span>`).join("")}</div></td><td>${l.pin?`<button class="btn sm" data-adopt="${i}">명단에 추가</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <div class="tools" style="margin-top:16px">
+      <button class="btn" id="copyLink">학생용 링크 복사</button><button class="btn" id="copyList">명단 복사 (이름·비밀번호)</button><button class="btn" id="print1" ${gs.length?"":"disabled"}>비밀번호 카드 인쇄</button>
+      <button class="btn danger" id="delCls">이 수업 코드 명단 지우기</button>
+    </div>
+    <p class="hint">학생 활동지에서 수업 코드를 쓰면 ‘우리 반 모둠’ 버튼이 나타나요. 모둠 이름을 고르고 비밀번호를 넣어야 제출하고 불러올 수 있어요.</p>`;
+  window.__loose=loose;
+}
+async function update(groups,note){
+  try{await saveRoster(cur,groups);msg(note||"저장했어요.")}catch(err){console.error(err);msg("저장하지 못했어요: "+(err.code||err.message))}
+}
+const dupName=(gs,name,skip=-1)=>gs.some((g,i)=>i!==skip&&norm(g.name)===norm(name));
+$("#body").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const r=R()||{groups:[]},gs=r.groups.map(g=>({...g}));
+  if(b.id==="addOne"){const name=$("#addName").value.trim();let pin=$("#addPin").value.trim();
+    if(!name){msg("모둠 이름을 써 주세요.");$("#addName").focus();return}
+    if(dupName(gs,name)){msg("같은 이름의 모둠이 이미 있어요.");return}
+    if(pin&&!/^\d{4}$/.test(pin)){msg("비밀번호는 숫자 4자리예요.");return}
+    pin=pin||randPin(gs.map(g=>g.pin));gs.push({name,pin});await update(gs,`‘${name}’ 모둠을 추가했어요.`)}
+  else if(b.id==="bulk"){const n=+$("#bulkN").value;let added=0;
+    for(let i=1;i<=n;i++){const name=`${i}모둠`;if(!dupName(gs,name)){gs.push({name,pin:randPin(gs.map(g=>g.pin))});added++}}
+    await update(gs,added?`${added}개 모둠을 만들었어요.`:"이미 모두 있어요.")}
+  else if(b.dataset.edit!==undefined){openEdit(+b.dataset.edit)}
+  else if(b.dataset.newpin!==undefined){const i=+b.dataset.newpin,old={...gs[i]};
+    if(!await ask("비밀번호를 새로 만들까요?",`‘${old.name}’ 모둠의 비밀번호를 바꿔요. 이미 제출한 활동지는 새 비밀번호로 함께 옮겨요.`,"새로 만들기"))return;
+    gs[i].pin=randPin(gs.map(g=>g.pin));await doChange(gs,i,old)}
+  else if(b.dataset.del!==undefined){const i=+b.dataset.del;
+    if(!await ask("명단에서 뺄까요?",`‘${gs[i].name}’ 모둠을 명단에서 빼요. 제출한 활동지는 지워지지 않아요. (활동지 결과 페이지에서 따로 지울 수 있어요)`,"빼기"))return;
+    const name=gs[i].name;gs.splice(i,1);await update(gs,`‘${name}’ 모둠을 명단에서 뺐어요.`)}
+  else if(b.dataset.adopt!==undefined){const l=window.__loose[+b.dataset.adopt];
+    if(dupName(gs,l.name)){msg(`같은 이름 ‘${l.name}’ 모둠이 이미 명단에 있어요. 명단의 모둠을 고친 뒤 다시 해 주세요.`);return}
+    gs.push({name:l.name,pin:l.pin});await update(gs,`‘${l.name}’ 모둠을 명단에 추가했어요.`)}
+  else if(b.id==="copyLink"){const u=studentLink(cur);try{await navigator.clipboard.writeText(u);msg("복사했어요: "+u)}catch(err){msg(u)}}
+  else if(b.id==="copyList"){const t=gs.map(g=>`${g.name}\t${g.pin}`).join("\n");try{await navigator.clipboard.writeText(`수업 코드: ${cur}\n${t}`);msg("명단을 복사했어요. 한글·엑셀에 붙여 넣을 수 있어요.")}catch(err){msg("복사하지 못했어요.")}}
+  else if(b.id==="print1"){const u=studentLink(cur);
+    $("#print").innerHTML=gs.map(g=>`<div class="pc"><div class="c">AI 라이프 해커스 · 수업 코드 ${esc(cur)}</div><div class="g">${esc(g.name)}</div><div class="p">모둠 비밀번호<b>${esc(g.pin)}</b></div><div class="u">우리 모둠 활동지: ${esc(u)}</div></div>`).join("");
+    window.print()}
+  else if(b.id==="delCls"){if(!await ask("명단을 지울까요?",`‘${cur}’의 모둠 명단을 지워요. 제출한 활동지는 지워지지 않지만, 학생 활동지의 모둠 버튼과 비밀번호 확인이 없어져요.`,"지우기"))return;
+    try{const id=await classId(cur);await F.deleteDoc(F.doc(db,"rosters",id));await F.deleteDoc(F.doc(db,"classes",id));msg(`‘${cur}’ 명단을 지웠어요.`);cur=""}catch(err){msg("지우지 못했어요: "+(err.code||""))}}
+});
+async function doChange(gs,i,old){
+  try{const n=await migrate(cur,old,gs[i]);await saveRoster(cur,gs);
+    msg(`‘${gs[i].name}’ 모둠을 저장했어요.${n?` 제출한 활동지 ${n}개도 함께 옮겼어요.`:""} 바뀐 비밀번호를 모둠에 알려 주세요.`)}
+  catch(err){console.error(err);msg("바꾸지 못했어요: "+(err.message||err.code))}
+}
+let editI=-1;
+function openEdit(i){const g=R().groups[i];editI=i;$("#eName").value=g.name;$("#ePin").value=g.pin;openD($("#edit"))}
+$("#ePin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+$("#eNo").addEventListener("click",()=>closeD($("#edit")));
+$("#eYes").addEventListener("click",async()=>{const gs=R().groups.map(g=>({...g})),old={...gs[editI]},name=$("#eName").value.trim(),pin=$("#ePin").value;
+  if(!name){$("#eName").focus();return}if(!/^\d{4}$/.test(pin)){$("#ePin").focus();return}
+  if(dupName(gs,name,editI)){msg("같은 이름의 모둠이 이미 있어요.");return}
+  closeD($("#edit"));gs[editI]={name,pin};await doChange(gs,editI,old)});
+$("#cls").addEventListener("change",e=>{cur=e.target.value;msg("");render()});
+$("#addCls").addEventListener("click",async()=>{const inp=$("#newCls");
+  if(inp.hidden){inp.hidden=false;inp.focus();$("#addCls").textContent="만들기";return}
+  const c=inp.value.trim();if(!c){inp.focus();return}
+  if(rosters.some(r=>norm(r.classCode)===norm(c))){cur=rosters.find(r=>norm(r.classCode)===norm(c)).classCode}
+  else{cur=c;await update([],`‘${c}’ 수업 코드를 만들었어요. 모둠을 등록해 주세요.`)}
+  inp.value="";inp.hidden=true;$("#addCls").textContent="+ 새 수업 코드";render()});
+$("#newCls").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("#addCls").click()});
+
+if(ready)(async()=>{
+  let A,U;
+  try{[A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
+  catch(err){console.error(err);$("#gateMsg").textContent="Firebase에 연결하지 못했어요.";$("#login").hidden=true;return}
+  const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app);db=F.getFirestore(app);
+  $("#login").addEventListener("click",()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(err=>{$("#gateMsg").textContent="로그인하지 못했어요: "+(err.code||"")}));
+  $("#logout").addEventListener("click",()=>U.signOut(auth));
+  U.onAuthStateChanged(auth,u=>{
+    const ok=!!u&&!u.isAnonymous&&TEACHER_EMAILS.map(x=>x.toLowerCase()).includes(String(u.email).toLowerCase());
+    $("#who").textContent=u&&!u.isAnonymous?u.email:"";$("#logout").hidden=!(u&&!u.isAnonymous);
+    $("#gate").hidden=ok;$("#app").hidden=!ok;
+    if(u&&!u.isAnonymous&&!ok)$("#gateMsg").textContent=`${u.email} 계정은 교사 목록에 없어요.`;
+    if(unsub){unsub();unsub=null}
+    if(ok)unsub=F.onSnapshot(F.collection(db,"rosters"),snap=>{rosters=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render()},
+      err=>{console.error(err);msg("명단을 불러오지 못했어요: "+(err.code||"")+" (firestore.rules를 확인하세요)")});
+  });
+})();
+}
+</script>
+</body>
+</html>

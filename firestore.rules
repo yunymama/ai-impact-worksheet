@@ -57,6 +57,7 @@ service cloud.firestore {
         && validWorksheet(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
     // +α 확장 활동: AI 사회 문제 해결 사례 비교·분석 활동지
@@ -90,6 +91,7 @@ service cloud.firestore {
         && validComparison(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
     // 2차시: 공공데이터 검색 실습 활동지
@@ -129,6 +131,7 @@ service cloud.firestore {
         && validSearch(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
     // 2차시: 데이터로 측정 가능한 문제인가? (우리 팀 정리 틀 · 프롬프트)
@@ -160,6 +163,16 @@ service cloud.firestore {
         && validMeasure(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
+    }
+
+    // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
+    match /rosters/{cid} {
+      allow read, write: if isTeacher();
+    }
+    match /classes/{cid} {
+      allow get: if request.auth != null;
+      allow list, write: if isTeacher();
     }
 
     // 그 밖의 모든 경로는 막아 둬요.

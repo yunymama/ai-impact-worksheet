@@ -76,7 +76,7 @@ dialog::backdrop{background:#0b1433aa}
   <div class="df"><a class="btn" id="dEdit" href="#">이어서 고치기</a><button class="btn pri" id="dClose">닫기</button></div></dialog>
 <script type="module">
 import { DETAILS, esc, fmt } from "./details.js";
-import { groupKey, loadGroup, saveGroup, connect, ready, pinOk } from "./group.js";
+import { groupKey, loadGroup, saveGroup, connect, ready, pinOk, classId, pinCheck, norm } from "./group.js";
 import "./nav.js";
 {
 const $=s=>document.querySelector(s);
@@ -113,6 +113,10 @@ async function find(){
   $("#list").innerHTML=`<p class="center">우리 모둠 활동지를 찾고 있어요…</p>`;
   try{
     const {db,F}=await connect(),key=await groupKey(c,gr,pin);
+    const cs=await F.getDoc(F.doc(db,"classes",await classId(c))).catch(()=>null);
+    if(cs&&cs.exists()){const r=cs.data(),i=(r.groups||[]).findIndex(n=>norm(n)===norm(gr));
+      if(i<0){$("#list").innerHTML=`<p class="banner">선생님이 만든 모둠 이름이 아니에요. 우리 반 모둠: ${(r.groups||[]).map(esc).join(", ")}</p>`;return}
+      if(r.checks&&r.checks[i]&&r.checks[i]!==await pinCheck(c,gr,pin)){$("#list").innerHTML=`<p class="banner">모둠 비밀번호가 맞지 않아요. 선생님께 확인해 주세요.</p>`;return}}
     const found=await Promise.all(ORDER.map(k=>F.getDoc(F.doc(db,DETAILS[k].col,key)).then(s=>s.exists()?{k,d:s.data()}:null).catch(err=>{console.error(err);return null})));
     items=found.filter(Boolean);who={classCode:c,group:gr};saveGroup({classCode:c,group:gr,pin});banner("");
     render();

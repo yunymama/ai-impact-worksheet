@@ -4,7 +4,11 @@
 import { firebaseConfig } from "./firebase-config.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 const GKEY="ai-my-group";
-const norm=s=>String(s||"").normalize("NFC").replace(/\s+/g,"").toLowerCase();
+export const norm=s=>String(s||"").normalize("NFC").replace(/\s+/g,"").toLowerCase();
+const hex=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+// 선생님이 만든 모둠 명단: classes/{classId}에는 모둠 이름과 비밀번호 확인값만, 비밀번호 자체는 교사 전용 rosters/{classId}에 있어요.
+export const classId=async c=>"c_"+(await hex(norm(c))).slice(0,40);
+export const pinCheck=async(c,g,p)=>(await hex(`${norm(c)}|${norm(g)}|${p}|check`)).slice(0,12);
 export const pinOk=p=>/^\d{4}$/.test(String(p||""));
 export async function groupKey(classCode,group,pin){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${norm(classCode)}|${norm(group)}|${pin}`));
@@ -34,6 +38,9 @@ const CSS=`.gbox{margin-top:12px;padding:14px 16px;border-radius:14px;background
 .gbox .hint{font-size:14px;color:var(--muted);margin:8px 0 0}.gbox label{margin-top:0}
 dialog.gdlg{border:0;border-radius:18px;padding:22px;max-width:min(460px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
 dialog.gdlg::backdrop{background:#0b1433aa}dialog.gdlg h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}
+.gchip{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 12px;min-height:36px;font:600 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.gchip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 dialog.gdlg .rowb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}`;
 
 // 페이지의 버튼이 2~3개인 확인 창. 고른 버튼의 값을 돌려줘요.
@@ -62,6 +69,32 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
     <p class="hint" id="gHint">수업 코드·모둠 이름·비밀번호가 같으면 다른 기기에서도 우리 모둠 활동지를 불러와 함께 고칠 수 있어요. 처음 제출할 때 정한 비밀번호를 모둠원 모두 기억해 두세요.</p>`;
   anchor.after(box);
   const pinEl=$("#pin");
+  // 선생님이 모둠 명단을 만들었으면 모둠 이름 버튼을 보여 주고, 비밀번호를 미리 확인해요.
+  const chips=document.createElement("div");chips.className="gchips";chips.hidden=true;$("#group").after(chips);
+  let roster=null,rosterFor=null;
+  async function loadRoster(){
+    const c=state().classCode.trim();if(!ready||!c){roster=null;chips.hidden=true;return}
+    if(rosterFor===norm(c))return;rosterFor=norm(c);
+    try{const {db,F}=await connect(),snap=await F.getDoc(F.doc(db,"classes",await classId(c)));
+      if(rosterFor!==norm(c))return;
+      roster=snap.exists()?snap.data():null;
+    }catch(err){console.error(err);roster=null}
+    paintChips();
+  }
+  function paintChips(){
+    if(!roster||!(roster.groups||[]).length){chips.hidden=true;chips.innerHTML="";return}
+    const cur=norm(state().group);chips.hidden=false;
+    chips.innerHTML=`<span>우리 반 모둠:</span>`+roster.groups.map((n,i)=>`<button type="button" class="gchip" data-i="${i}" aria-pressed="${norm(n)===cur}">${String(n).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}</button>`).join("");
+  }
+  chips.addEventListener("click",e=>{const b=e.target.closest(".gchip");if(!b)return;setField("group",roster.groups[+b.dataset.i]);paintChips();remember();pinEl.focus()});
+  $("#group").addEventListener("input",paintChips);
+  $("#classCode").addEventListener("change",loadRoster);
+  async function rosterOk(){
+    await loadRoster();if(!roster)return true;
+    const S=state(),i=(roster.groups||[]).findIndex(n=>norm(n)===norm(S.group));
+    if(i<0){msg("선생님이 만든 모둠 이름 중에서 골라 주세요.");$("#group").focus();return false}
+    if(roster.checks&&roster.checks[i]&&roster.checks[i]!==await pinCheck(S.classCode,S.group,pinEl.value)){msg("모둠 비밀번호가 맞지 않아요. 선생님께 확인해 주세요.");pinEl.focus();return false}
+    return true}
   const saved=loadGroup();
   const S0=state();
   // 이 기기에서 쓰던 모둠 정보로 빈칸 채우기 (수업 코드가 같을 때만)
@@ -85,6 +118,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
 
   async function load({quiet=false}={}){
     if(!need())return;
+    if(!await rosterOk()){if(quiet)msg("");return}
     msg("모둠 활동지를 찾고 있어요…");
     try{
       const {db,F}=await connect(),snap=await F.getDoc(F.doc(db,col,await key()));
@@ -102,6 +136,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
 
   async function submit(){
     if(!need())return;
+    if(!await rosterOk())return;
     const btn=$("#submit");btn.disabled=true;msg("제출하는 중이에요…");
     try{
       const {db,F}=await connect(),ref=F.doc(db,col,await key());
@@ -125,6 +160,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
 
   if(!ready){banner("선생님이 아직 Firebase 설정을 마치지 않았어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true;$("#gLoad").disabled=true;return}
   connect().then(()=>{
+    loadRoster();
     // 링크에 load=1이 있거나, 아직 쓴 내용이 없으면 모둠 활동지를 자동으로 불러와요.
     const S=state(),auto=new URLSearchParams(location.search).get("load")==="1";
     if(S.classCode.trim()&&S.group.trim()&&pinOk(pinEl.value)&&(auto||!hasWork()))load({quiet:!auto||!hasWork()});
