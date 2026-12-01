@@ -309,7 +309,7 @@ function refreshDlg(openIt) {
   if (openSub == null) return; const s = subs.find(x => x.id === openSub), m = (race.missions || [])[openI]; if (!s || !m) return;
   const a = (s.answers || {})[openI], on = !!(s.marks || {})[openI];
   $("aTitle").textContent = `${s.name} · 미션 ${openI + 1}`; $("aTask").textContent = m.task;
-  $("aBody").innerHTML = a ? `<dt>답</dt><dd>${esc(a.a)}</dd><dt>출처</dt><dd>${esc(a.s)}</dd><dt>제출 시각</dt><dd style="font-size:14px">${a.at?.toDate ? a.at.toDate().toLocaleTimeString("ko-KR") : "-"}</dd>` : `<dd style="color:var(--muted)">아직 답을 내지 않았어요.</dd>`;
+  $("aBody").innerHTML = a ? `<dt>답</dt><dd>${esc(a.a)}</dd><dt>출처</dt><dd>${esc(a.s)}</dd><dt>출처 링크</dt><dd style="font-size:14px">${a.u && /^https?:\/\//i.test(a.u) ? `<a href="${esc(a.u)}" target="_blank" rel="noopener noreferrer" style="color:#3B5BA9;font-weight:700;word-break:break-all">${esc(a.u)} ↗</a>` : `<span style="color:var(--muted)">없음</span>`}</dd><dt>제출 시각</dt><dd style="font-size:14px">${a.at?.toDate ? a.at.toDate().toLocaleTimeString("ko-KR") : "-"}</dd>` : `<dd style="color:var(--muted)">아직 답을 내지 않았어요.</dd>`;
   $("aKey").innerHTML = `<b>채점 참고</b> ${esc(keys[openI] || "-")}`;
   $("aYes").classList.toggle("hidden", on); $("aNo").classList.toggle("hidden", !on);
   if (openIt) { $("ansDlg").classList.add("show"); (on ? $("aNo") : $("aYes")).focus(); }
