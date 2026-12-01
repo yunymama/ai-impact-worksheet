@@ -45,6 +45,10 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}
 .v-찬성{background:#d9f2e5;color:#14653f}.v-반대{background:#fbdede;color:#8f2525}.v-조건부{background:#ffe3cf;color:#8a3d0c}
 .prog{display:flex;align-items:center;gap:6px;white-space:nowrap}.prog .t{width:60px;height:8px;border-radius:9px;background:var(--tint);overflow:hidden}.prog .t i{display:block;height:100%;background:var(--orange)}
 .empty{color:var(--muted);text-align:center;padding:30px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--tint);border-radius:14px;padding:4px;margin-right:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--navy);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{font-size:13px;background:var(--soft);border-radius:99px;padding:1px 10px;font-weight:600}
 .msg{font-size:14px;font-weight:600;color:var(--ok)}
 dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:#0b1433aa}
@@ -61,7 +65,7 @@ dialog::backdrop{background:#0b1433aa}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>활동지 결과 모아보기<small>AI 의사결정의 영향 · 모둠 활동지 (교사용)</small></h1>
+  <h1>활동지 결과 모아보기<small>AI 라이프 해커스 1차시 · 모둠 활동지 (교사용)</small></h1>
   <span class="who" id="who"></span>
   <button class="btn light" id="logout" hidden>로그아웃</button>
 </div></header>
@@ -69,13 +73,14 @@ dialog::backdrop{background:#0b1433aa}
   <div class="panel center" id="gate"><p id="gateMsg">교사용 Google 계정으로 로그인해 주세요.</p><button class="btn pri" id="login">Google로 로그인</button></div>
   <div id="app" hidden>
     <div class="panel tools">
+      <div class="seg" id="acts" role="tablist" aria-label="활동지 선택"></div>
       <label for="cls">수업 코드</label><select id="cls"></select>
       <button class="btn" id="copyLink">학생용 링크 복사</button>
       <button class="btn" id="csv">CSV 내려받기</button>
       <span class="msg" id="msg" role="status"></span>
     </div>
     <div class="panel stats" id="stats"></div>
-    <div class="panel"><table><thead><tr><th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="panel"><table><thead><tr id="thead"></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </main>
 <dialog id="detail"><div class="dh"><h2 id="dTitle"></h2><p id="dSub"></p></div><div class="db" id="dBody"></div>
@@ -88,53 +93,82 @@ const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QT=["Q1. 누구에게 이익이 되는가? (편리함)","Q2. 누구에게 불리할 수 있는가? (공정성)","Q3. 판단 근거를 설명할 수 있는가? (투명성)","Q4. 오류가 발생하면 누가 책임지는가? (책임성)"];
-const CHECKS=["데이터와 역할을 말할 수 있다","이익·불리한 사람을 모두 찾았다","판단 근거의 중요성을 말할 수 있다","책임에 대한 모둠 의견을 정했다","모두 한 가지 이상 의견을 냈다"];
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
 if(!ready){$("#gateMsg").textContent="firebase-config.js에 Firebase 설정값을 먼저 넣어 주세요. (README 참고)";$("#login").hidden=true}
-let all=[],unsub=null,cur=null;
+let all=[],cur=null,unsub=null;
 const fmt=ts=>ts&&ts.toDate?ts.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const vClass=v=>v==="찬성"?"v-찬성":v==="반대"?"v-반대":v?"v-조건부":"";
+const E=v=>esc(v)||"<span style='color:var(--muted)'>-</span>";
+const dl=pairs=>`<dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join("")}</dl>`;
+const progCell=d=>`<td class="hide-sm"><span class="prog"><span class="t"><i style="width:${(d.progress||0)*10}%"></i></span>${d.progress||0}/10</span></td>`;
+const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small></td>`;
+const pct=(x,n)=>n?(x/n*100)+"%":"0";
+const statN=(list)=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0;return `<div class="stat"><b>${n}</b><span>제출한 모둠</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
+const ACTS={
+  impact:{name:"AI 의사결정의 영향",col:"worksheets",page:"index.html",
+    head:`<th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td>${E(d.cardName)}</td><td class="hide-sm">${esc(d.cat)} · ${esc(d.role)}</td><td>${d.verdict?`<span class="pill ${vClass(d.verdict)}">${esc(d.verdict)}</span>`:"-"}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const n=list.length,cnt=v=>list.filter(d=>d.verdict===v).length,c1=cnt("찬성"),c2=cnt("조건부 찬성"),c3=cnt("반대");
+      return statN(list)+`<div class="stat"><span>모둠 결론</span><div class="vbar"><i style="width:${pct(c1,n)};background:var(--ok)"></i><i style="width:${pct(c2,n)};background:var(--orange)"></i><i style="width:${pct(c3,n)};background:var(--bad)"></i></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>찬성 ${c1}</span><span><i style="background:var(--orange)"></i>조건부 찬성 ${c2}</span><span><i style="background:var(--bad)"></i>반대 ${c3}</span><span>미정 ${n-c1-c2-c3}</span></div></div>`},
+    title:d=>`${d.group||"(이름 없음)"} · ${d.cardName||"사례 미선택"}`,
+    detail:d=>dl([["분야",d.cat],["AI의 역할",d.role],["활용 데이터",d.data]])+
+      QT.map((t,i)=>`<div class="qa"><b>${t}</b><p>${E((d.q||[])[i])}</p>${(d.qw||[])[i]?`<small>맡은 사람: ${esc(d.qw[i])}</small>`:""}</div>`).join("")+
+      dl([["결론",d.verdict],["이유",d.why],["필요한 규칙",d.rule]])+checks(d,["데이터와 역할을 말할 수 있다","이익·불리한 사람을 모두 찾았다","판단 근거의 중요성을 말할 수 있다","책임에 대한 모둠 의견을 정했다","모두 한 가지 이상 의견을 냈다"]),
+    csvHead:["수업 코드","모둠","모둠원","사례 카드","분야","AI 역할","활용 데이터","Q1 이익","Q2 불리","Q3 근거","Q4 책임","결론","이유","필요한 규칙","진행(/10)","제출 시각"],
+    csvRow:d=>[d.classCode,d.group,d.members,d.cardName,d.cat,d.role,d.data,...[0,1,2,3].map(i=>(d.q||[])[i]),d.verdict,d.why,d.rule,d.progress,fmt(d.updatedAt)]},
+  compare:{name:"사례 비교·분석",col:"comparisons",page:"compare.html",
+    head:`<th>모둠</th><th>찾은 사례</th><th class="hide-sm">분야</th><th>비교한 기존 사례</th><th class="hide-sm">윤리 문제</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td>${E(d.newName)}</td><td class="hide-sm">${E(d.cat)}</td><td>${E(d.baseName)}</td><td class="hide-sm">${(d.ethics||[]).map(esc).join(", ")||"-"}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const n=list.length,tags=["편향","프라이버시","책임성","투명성","기타"].map(t=>[t,list.filter(d=>(d.ethics||[]).includes(t)).length]);
+      const cats=["교통","환경","교육","안전","기타"].map(t=>[t,list.filter(d=>d.cat===t).length]);
+      return statN(list)+`<div class="stat"><span>찾은 사례 분야</span><div class="tags">${cats.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">제시한 윤리 문제</span><div class="tags">${tags.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
+    title:d=>`${d.group||"(이름 없음)"} · ${d.newName||"사례 미입력"}`,
+    detail:d=>dl([["찾은 사례",d.newName],["찾은 곳",d.newSource],["문제와 해결",d.newDesc],["분야",d.cat],["분류 이유",d.catWhy]])+
+      `<table style="margin:4px 0 16px"><thead><tr><th></th><th>기존: ${E(d.baseName)}</th><th>새: ${E(d.newName)}</th></tr></thead><tbody>
+       <tr><th>활용 데이터</th><td>${E(d.baseData)}</td><td>${E(d.newData)}</td></tr><tr><th>AI의 역할</th><td>${E(d.baseRole)}</td><td>${E(d.newRole)}</td></tr><tr><th>사회적 효과</th><td>${E(d.baseEffect)}</td><td>${E(d.newEffect)}</td></tr></tbody></table>`+
+      dl([["공통점",d.same],["차이점",d.diff],["윤리 문제",(d.ethics||[]).join(", ")],["설명",d.ethicsWhy],["줄이는 방법",d.fix],["알게 된 점",d.learned]])+checks(d,["사례를 1개 더 찾았다","분야를 이유와 함께 분류했다","데이터·역할·효과를 비교했다","윤리 문제를 1가지 이상 제시했다"]),
+    csvHead:["수업 코드","모둠","모둠원","찾은 사례","찾은 곳","문제와 해결","분야","분류 이유","기존 사례","기존 데이터","기존 역할","기존 효과","새 데이터","새 역할","새 효과","공통점","차이점","윤리 문제","윤리 설명","줄이는 방법","알게 된 점","진행(/10)","제출 시각"],
+    csvRow:d=>[d.classCode,d.group,d.members,d.newName,d.newSource,d.newDesc,d.cat,d.catWhy,d.baseName,d.baseData,d.baseRole,d.baseEffect,d.newData,d.newRole,d.newEffect,d.same,d.diff,(d.ethics||[]).join(" / "),d.ethicsWhy,d.fix,d.learned,d.progress,fmt(d.updatedAt)]}
+};
+function checks(d,labels){return `<dl><dt>스스로 점검</dt><dd>${labels.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`}
+let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";
+$("#acts").innerHTML=Object.entries(ACTS).map(([k,a])=>`<button type="button" role="tab" data-act="${k}" aria-selected="${k===act}">${a.name}</button>`).join("");
 function classes(){return [...new Set(all.map(d=>d.classCode||"(코드 없음)"))].sort()}
-function filtered(){const c=$("#cls").value;return all.filter(d=>!c||(d.classCode||"(코드 없음)")===c).sort((a,b)=>String(a.group).localeCompare(String(b.group),"ko",{numeric:true}))}
+function filtered(){const c=$("#cls").value;return all.filter(d=>!c||(d.classCode||"(코드 없음)")===c).sort((a,b)=>String(a.classCode).localeCompare(String(b.classCode),"ko",{numeric:true})||String(a.group).localeCompare(String(b.group),"ko",{numeric:true}))}
 function render(){
-  const cur=$("#cls").value,cs=classes();
-  $("#cls").innerHTML=`<option value="">전체 (${all.length})</option>`+cs.map(c=>`<option ${c===cur?"selected":""} value="${esc(c)}">${esc(c)} (${all.filter(d=>(d.classCode||"(코드 없음)")===c).length})</option>`).join("");
-  const list=filtered(),n=list.length;
-  const avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0;
-  const cnt=v=>list.filter(d=>d.verdict===v).length,c1=cnt("찬성"),c2=cnt("조건부 찬성"),c3=cnt("반대");
-  const pct=x=>n?(x/n*100)+"%":"0";
-  $("#stats").innerHTML=`<div class="stat"><b>${n}</b><span>제출한 모둠</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>
-   <div class="stat"><span>모둠 결론</span><div class="vbar"><i style="width:${pct(c1)};background:var(--ok)"></i><i style="width:${pct(c2)};background:var(--orange)"></i><i style="width:${pct(c3)};background:var(--bad)"></i></div>
-   <div class="legend"><span><i style="background:var(--ok)"></i>찬성 ${c1}</span><span><i style="background:var(--orange)"></i>조건부 찬성 ${c2}</span><span><i style="background:var(--bad)"></i>반대 ${c3}</span><span>미정 ${n-c1-c2-c3}</span></div></div>`;
-  $("#rows").innerHTML=n?list.map(d=>`<tr data-id="${esc(d.id)}" tabindex="0"><td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small></td><td>${esc(d.cardName)||"-"}</td><td class="hide-sm">${esc(d.cat)} · ${esc(d.role)}</td><td>${d.verdict?`<span class="pill ${vClass(d.verdict)}">${esc(d.verdict)}</span>`:"-"}</td><td class="hide-sm"><span class="prog"><span class="t"><i style="width:${(d.progress||0)*10}%"></i></span>${d.progress||0}/10</span></td><td class="hide-sm">${fmt(d.updatedAt)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">아직 제출한 활동지가 없어요. ‘학생용 링크 복사’로 링크를 나눠 주세요.</td></tr>`;
+  const A=ACTS[act],sel=$("#cls").value,cs=classes();
+  $("#cls").innerHTML=`<option value="">전체 (${all.length})</option>`+cs.map(c=>`<option ${c===sel?"selected":""} value="${esc(c)}">${esc(c)} (${all.filter(d=>(d.classCode||"(코드 없음)")===c).length})</option>`).join("");
+  const list=filtered(),cols=(A.head.match(/<th/g)||[]).length;
+  $("#thead").innerHTML=A.head;$("#stats").innerHTML=A.stats(list);
+  $("#rows").innerHTML=list.length?list.map(d=>`<tr data-id="${esc(d.id)}" tabindex="0">${A.row(d)}</tr>`).join(""):`<tr><td colspan="${cols}" class="empty">아직 제출한 ‘${A.name}’ 활동지가 없어요. ‘학생용 링크 복사’로 링크를 나눠 주세요.</td></tr>`;
 }
 function show(id){
-  const d=all.find(x=>x.id===id);if(!d)return;cur=d;
-  $("#dTitle").textContent=`${d.group||"(이름 없음)"} · ${d.cardName||"사례 미선택"}`;
-  $("#dSub").textContent=`수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 제출 ${fmt(d.updatedAt)}`;
-  $("#dBody").innerHTML=`<dl><dt>분야</dt><dd>${esc(d.cat)||"-"}</dd><dt>AI의 역할</dt><dd>${esc(d.role)||"-"}</dd><dt>활용 데이터</dt><dd>${esc(d.data)||"-"}</dd></dl>`+
-   QT.map((t,i)=>`<div class="qa"><b>${t}</b><p>${esc((d.q||[])[i])||"<span style='color:var(--muted)'>(비어 있음)</span>"}</p>${(d.qw||[])[i]?`<small>맡은 사람: ${esc(d.qw[i])}</small>`:""}</div>`).join("")+
-   `<dl><dt>결론</dt><dd>${esc(d.verdict)||"-"}</dd><dt>이유</dt><dd>${esc(d.why)||"-"}</dd><dt>필요한 규칙</dt><dd>${esc(d.rule)||"-"}</dd><dt>스스로 점검</dt><dd>${CHECKS.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`;
-  openD($("#detail"));
+  const A=ACTS[act],d=all.find(x=>x.id===id);if(!d)return;cur=d;
+  $("#dTitle").textContent=A.title(d);
+  $("#dSub").textContent=`${A.name} · 수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 제출 ${fmt(d.updatedAt)}`;
+  $("#dBody").innerHTML=A.detail(d);openD($("#detail"));
 }
 $("#rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)});
 $("#rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)}});
 $("#cls").addEventListener("change",render);
 $("#dClose").addEventListener("click",()=>closeD($("#detail")));
-$("#dDel").addEventListener("click",()=>{$("#cText").textContent=`‘${cur.group||"이름 없는 모둠"}’의 활동지를 지우면 되돌릴 수 없어요.`;openD($("#confirm"))});
+$("#dDel").addEventListener("click",()=>{$("#cText").textContent=`‘${cur.group||"이름 없는 모둠"}’의 ${ACTS[act].name} 활동지를 지우면 되돌릴 수 없어요.`;openD($("#confirm"))});
 $("#cNo").addEventListener("click",()=>closeD($("#confirm")));
 $("#copyLink").addEventListener("click",async()=>{
-  const c=$("#cls").value,u=new URL("index.html",location.href);if(c&&c!=="(코드 없음)")u.searchParams.set("class",c);
+  const c=$("#cls").value,u=new URL(ACTS[act].page,location.href);if(c&&c!=="(코드 없음)")u.searchParams.set("class",c);
   try{await navigator.clipboard.writeText(u.href);$("#msg").textContent="복사했어요: "+u.href}catch(e){$("#msg").textContent=u.href}
 });
 $("#csv").addEventListener("click",()=>{
-  const head=["수업 코드","모둠","모둠원","사례 카드","분야","AI 역할","활용 데이터","Q1 이익","Q2 불리","Q3 근거","Q4 책임","결론","이유","필요한 규칙","진행(/10)","제출 시각"];
-  const cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  const rows=filtered().map(d=>[d.classCode,d.group,d.members,d.cardName,d.cat,d.role,d.data,...[0,1,2,3].map(i=>(d.q||[])[i]),d.verdict,d.why,d.rule,d.progress,fmt(d.updatedAt)]);
-  const csv="﻿"+[head,...rows].map(r=>r.map(cell).join(",")).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`활동지결과_${$("#cls").value||"전체"}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const A=ACTS[act],cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+  const csv="﻿"+[A.csvHead,...filtered().map(A.csvRow)].map(r=>r.map(cell).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`${A.name}_${$("#cls").value||"전체"}.csv`.replace(/[\\/:*?"<>|·]/g,"_");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
+let subscribe=()=>{};
+render();
+$("#acts").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.act===act)return;act=b.dataset.act;try{localStorage.setItem("teacher-act",act)}catch(e){}
+  document.querySelectorAll("#acts [data-act]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.act===act)));all=[];$("#cls").value="";$("#msg").textContent="";render();subscribe()});
 if(ready)(async()=>{
   let A,U,F;
   try{[A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
@@ -143,16 +177,17 @@ if(ready)(async()=>{
   const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
   $("#login").addEventListener("click",()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(err=>{console.error(err);$("#gateMsg").textContent="로그인하지 못했어요: "+(err.code||"")}));
   $("#logout").addEventListener("click",()=>signOut(auth));
-  $("#cYes").addEventListener("click",async()=>{closeD($("#confirm"));try{await deleteDoc(doc(db,"worksheets",cur.id));closeD($("#detail"));$("#msg").textContent="삭제했어요."}catch(err){$("#msg").textContent="삭제하지 못했어요: "+(err.code||"")}});
+  $("#cYes").addEventListener("click",async()=>{closeD($("#confirm"));try{await deleteDoc(doc(db,ACTS[act].col,cur.id));closeD($("#detail"));$("#msg").textContent="삭제했어요."}catch(err){$("#msg").textContent="삭제하지 못했어요: "+(err.code||"")}});
+  let ok=false;
+  subscribe=()=>{if(unsub){unsub();unsub=null}if(!ok)return;
+    unsub=onSnapshot(collection(db,ACTS[act].col),snap=>{all=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render()},
+      err=>{console.error(err);$("#msg").textContent="결과를 불러오지 못했어요: "+(err.code||"")+" (firestore.rules를 확인하세요)"})};
   onAuthStateChanged(auth,u=>{
-    if(unsub){unsub();unsub=null}
-    const ok=u&&!u.isAnonymous&&TEACHER_EMAILS.map(x=>x.toLowerCase()).includes(String(u.email).toLowerCase());
+    ok=!!u&&!u.isAnonymous&&TEACHER_EMAILS.map(x=>x.toLowerCase()).includes(String(u.email).toLowerCase());
     $("#who").textContent=u&&!u.isAnonymous?u.email:"";$("#logout").hidden=!(u&&!u.isAnonymous);
     $("#gate").hidden=!!ok;$("#app").hidden=!ok;
     if(u&&!u.isAnonymous&&!ok)$("#gateMsg").textContent=`${u.email} 계정은 교사 목록에 없어요. firebase-config.js와 firestore.rules의 이메일을 확인해 주세요.`;
-    if(!ok)return;
-    unsub=onSnapshot(collection(db,"worksheets"),snap=>{all=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render()},
-      err=>{console.error(err);$("#msg").textContent="결과를 불러오지 못했어요: "+(err.code||"")+" (firestore.rules의 교사 이메일을 확인하세요)"});
+    subscribe();
   });
 })();
 }

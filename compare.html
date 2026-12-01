@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 사례 비교·분석 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 모둠 토의 활동지 — 차분하고 친절하게, 한 칸씩 채워 가는 흐름
+   IDEA: 교실에서 나눠 주는 종이 활동지를 화면으로 옮긴 것
+   PICTURE: 고른 사례 카드(포스트잇)와 네 질문 카드가 곧 화면의 중심
+   COLOUR and TYPE: 디지털새싹 남색 띠 + 흰 종이, 주황 강조, 질문별 색 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 한 단으로 위에서 아래로 단계 진행, 넓은 화면에서는 질문 카드 2열 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 1차시 · STEP 2 +α 확장 활동</div>
+  <h1>AI 사회 문제 해결 사례 비교·분석 활동지</h1>
+  <p>새로운 AI 사례를 하나 더 찾아 기존 사례와 비교하고, 생길 수 있는 윤리 문제까지 모둠이 함께 정리해요. (약 15분)</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>우리 모둠</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 1번, 7번, 15번"></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>새 사례 찾기</h2>
+  <p class="desc">인터넷 검색이나 선생님이 준 자료에서 AI로 사회 문제를 해결한 사례를 1개 더 찾아요.</p>
+  <div class="links">
+    <a href="https://www.deloitte.com/content/dam/assets-zone1/kr/ko/docs/industries/technology-media-telecommunications/2026/2026-deloitte-ai-dossier-r.pdf" target="_blank" rel="noopener">딜로이트 「AI 활용서」 원문 ↗</a>
+  </div>
+  <label class="f" for="newName">찾은 사례 이름</label><input type="text" id="newName" maxlength="40" placeholder="예: AI 스마트 횡단보도 신호등">
+  <label class="f" for="newSource">어디서 찾았나요? (자료 이름이나 주소)</label><input type="text" id="newSource" maxlength="120" placeholder="예: 딜로이트 AI 활용서 50번 / 뉴스 기사 주소">
+  <label class="f" for="newDesc">어떤 문제를, 어떻게 해결하나요? (한두 문장)</label><textarea id="newDesc" maxlength="200" rows="3"></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>분야 분류하기</h2>
+  <p class="desc">찾은 사례는 교통, 환경, 교육, 안전 중 어느 분야에 가장 가까운가요?</p>
+  <div class="pills" id="cat"></div>
+  <label class="f" for="catWhy">그렇게 분류한 이유</label><input type="text" id="catWhy" maxlength="150" placeholder="예: 보행자 사고를 줄이는 것이 목적이라서">
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>기존 사례와 비교하기</h2>
+  <p class="desc">사례 카드 분류 활동에서 본 카드 하나를 골라 새 사례와 나란히 비교해요.</p>
+  <label class="f" for="baseCard">비교할 기존 사례 카드</label><select id="baseCard"></select>
+  <table class="cmp">
+    <thead><tr><th></th><th id="hBase">기존 사례</th><th id="hNew">새 사례</th></tr></thead>
+    <tbody>
+      <tr><th>활용 데이터</th><td data-l="기존 사례"><input type="text" id="baseData" maxlength="60"></td><td data-l="새 사례"><input type="text" id="newData" maxlength="60" placeholder="예: 보행자 영상, 신호 기록"></td></tr>
+      <tr><th>AI의 역할</th><td data-l="기존 사례"><div class="pills" id="baseRole"></div></td><td data-l="새 사례"><div class="pills" id="newRole"></div></td></tr>
+      <tr><th>사회적 효과</th><td data-l="기존 사례"><textarea id="baseEffect" maxlength="150" rows="2" placeholder="예: 순찰을 늘려 주민이 안전해져요"></textarea></td><td data-l="새 사례"><textarea id="newEffect" maxlength="150" rows="2" placeholder="예: 노인·어린이의 횡단 사고가 줄어요"></textarea></td></tr>
+    </tbody>
+  </table>
+  <div class="grid2">
+    <div><label class="f" for="same">공통점</label><textarea id="same" maxlength="200" rows="3"></textarea></div>
+    <div><label class="f" for="diff">차이점</label><textarea id="diff" maxlength="200" rows="3"></textarea></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>윤리 문제 찾기</h2>
+  <p class="desc">새 사례에서 생길 수 있는 윤리 문제를 1가지 이상 골라 설명하고 이야기해 봐요. (여러 개 골라도 돼요)</p>
+  <div class="pills" id="ethics"></div>
+  <label class="f" for="ethicsWhy">어떤 문제가 생길 수 있나요?</label><textarea id="ethicsWhy" maxlength="200" rows="3" placeholder="예: 횡단보도 카메라가 사람 얼굴을 계속 찍으면 개인정보가 과도하게 모일 수 있어요."></textarea>
+  <label class="f" for="fix">어떻게 하면 줄일 수 있을까요? (선택)</label><textarea id="fix" maxlength="200" rows="2"></textarea>
+  <label class="f" for="learned">비교·분석으로 알게 된 점 한 줄</label><input type="text" id="learned" maxlength="150">
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>스스로 점검하기</h2>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+let doc,getDoc,setDoc,serverTimestamp;
+{
+const CARDS=[
+["실시간 교통량 분석","교통","교통량, 위치 데이터","탐지"],["사고 위험 예측","교통","사고 기록, 날씨, 위치 데이터","예측"],["대중교통 배차 최적화","교통","승하차 기록, 교통량","추천"],
+["미세먼지 예측","환경","미세먼지 센서, 기온·습도·바람","예측"],["쓰레기 배출 분석","환경","이미지 데이터, 배출량 기록","분류"],["에너지 사용량 예측","환경","전력 사용 기록, 기온","예측"],
+["맞춤형 학습 추천","교육","학습 기록, 문제 풀이 결과","추천"],["학습 부진 예측","교육","문제 풀이 결과, 참여 데이터","예측"],["자동 피드백 시스템","교육","답안 텍스트, 문제 풀이 결과","분류"],
+["재난 문자 분석","안전","텍스트 데이터(재난 문자)","분류"],["위험 지역 예측","안전","신고 데이터, CCTV·위치 데이터","예측"],["이상 행동 탐지","안전","CCTV 이미지·영상 데이터","탐지"],
+["스마트 주차 안내","교통","주차 센서, 위치 데이터","추천"],["하천 수질 감시","환경","수질 센서 데이터","탐지"],["AI 받아쓰기 채점","교육","손글씨 이미지 데이터","분류"],["화재 연기 감지 카메라","안전","이미지·영상 데이터","탐지"],
+["인구 변화에 맞춘 도시 교통 계획","교통","인구 데이터, 도시 지도·시설 데이터","추천"],["드론 영상으로 가스 누출 찾기","환경","드론 이미지·영상, 센서 데이터","탐지"],["스마트 전력망","환경","발전량 기록, 날씨, 전력 사용 데이터","예측"],
+["AI 가상 선생님","교육","학습 기록, 질문·답변 데이터","추천"],["도시 재난 시뮬레이션","안전","건물·지형 데이터, 재난·기상 기록","예측"],["드론 시설물 안전 점검","안전","드론 이미지·영상 데이터","탐지"]];
+const GROUPS=[["기본 카드",0,12],["도전 카드",12,16],["실제 사례 카드",16,22]];
+const CATS=["교통","환경","교육","안전","기타"],ROLES=["예측","분류","추천","탐지","생성"],ETHICS=["편향","프라이버시","책임성","투명성","기타"];
+const CHECKS=["AI 기반 사회 문제 해결 사례를 1개 더 찾았다.","찾은 사례가 어느 분야인지 이유와 함께 분류했다.","기존 사례와 데이터·AI 역할·사회적 효과를 비교했다.","새 사례의 윤리 문제를 1가지 이상 제시하고 이야기했다."];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=code=>({classCode:code||"",group:"",members:"",newName:"",newSource:"",newDesc:"",cat:"",catWhy:"",baseCard:"",baseData:"",baseRole:"",baseEffect:"",newData:"",newRole:"",newEffect:"",same:"",diff:"",ethics:[],ethicsWhy:"",fix:"",learned:"",checks:[false,false,false,false]});
+let S=blank("");
+const KEY="ai-compare-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","members","newName","newSource","newDesc","catWhy","baseData","baseEffect","newData","newEffect","same","diff","ethicsWhy","fix","learned"];
+$("#baseCard").innerHTML=`<option value="">— 기존 사례 카드를 골라 주세요 —</option>`+GROUPS.map(([g,a,b])=>`<optgroup label="${g}">`+CARDS.slice(a,b).map((c,i)=>`<option value="${a+i}">${esc(c[0])} (${c[1]})</option>`).join("")+`</optgroup>`).join("");
+const pills=(el,list,key)=>{$(el).innerHTML=list.map(v=>`<button type="button" class="pill" data-k="${key}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")};
+pills("#cat",CATS,"cat");pills("#baseRole",ROLES,"baseRole");pills("#newRole",ROLES,"newRole");pills("#ethics",ETHICS,"ethics");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+const baseName=()=>S.baseCard!==""?CARDS[+S.baseCard][0]:"";
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]});$("#baseCard").value=S.baseCard;
+  S.checks.forEach((v,i)=>$("#c"+i).checked=v);
+  document.querySelectorAll(".pill").forEach(p=>{const k=p.dataset.k,v=p.dataset.v;p.setAttribute("aria-pressed",String(k==="ethics"?S.ethics.includes(v):S[k]===v))});
+  $("#hBase").textContent=baseName()?"기존: "+baseName():"기존 사례";$("#hNew").textContent=S.newName.trim()?"새: "+S.newName.trim():"새 사례";
+  progress();
+}
+const done=()=>[S.group.trim(),S.newName.trim(),S.newDesc.trim(),S.cat,S.newData.trim(),S.newRole,S.newEffect.trim(),S.diff.trim(),S.ethics.length?"y":"",S.ethicsWhy.trim()].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 10 완료`;$("#progFill").style.width=n*10+"%"}
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;save();if(k==="newName")paint();else progress()}));
+for(let i=0;i<4;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
+$("#baseCard").addEventListener("change",e=>{S.baseCard=e.target.value;if(S.baseCard!==""){const c=CARDS[+S.baseCard];S.baseData=c[2];S.baseRole=c[3]}save();paint()});
+document.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const k=p.dataset.k,v=p.dataset.v;
+  if(k==="ethics"){S.ethics=S.ethics.includes(v)?S.ethics.filter(x=>x!==v):[...S.ethics,v]}else S[k]=S[k]===v?"":v;save();paint()});
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+
+// 링크의 수업 코드가 항상 우선. 다른 수업 코드로 열면 새 활동지로 시작해요.
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){const had=S.group||S.newName||S.newDesc||S.diff;
+    if(had&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+const docId=(uid,code)=>uid+"__"+encodeURIComponent(code.trim()).slice(0,300);
+
+// ---------- Firebase 제출 ----------
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+let db=null,user=null,lastSent=null;
+const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=S[k].trim());
+  return Object.assign(o,{baseCard:S.baseCard,baseName:baseName(),baseRole:S.baseRole,cat:S.cat,newRole:S.newRole,ethics:S.ethics.slice(0,5),checks:S.checks.slice(),progress:done()})};
+const dirty=()=>{if(lastSent&&JSON.stringify(payload())!==lastSent)$("#msg").textContent="제출한 뒤 바뀐 내용이 있어요. 다시 ‘제출하기’를 눌러 주세요."};
+document.addEventListener("input",dirty);document.addEventListener("click",e=>{if(e.target.closest(".pill"))dirty()});
+if(!ready){banner("선생님이 아직 Firebase 설정을 마치지 않았어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+else (async()=>{
+  try{
+    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+    const {initializeApp}=A,{getAuth,signInAnonymously,onAuthStateChanged}=U,{getFirestore}=F;({doc,getDoc,setDoc,serverTimestamp}=F);
+    const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
+    onAuthStateChanged(auth,async u=>{
+      if(!u){signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.")});return}
+      user=u;
+      try{if(!S.classCode.trim())return;
+        const snap=await getDoc(doc(db,"comparisons",docId(u.uid,S.classCode)));
+        if(snap.exists()){const d=snap.data();
+          if(!S.group&&!S.newName&&!S.diff){const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});S=n;save();paint()}
+          lastSent=JSON.stringify(payload());
+          if(d.updatedAt&&d.updatedAt.toDate)$("#msg").textContent=`이 기기에서 ${d.updatedAt.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}에 제출한 활동지가 있어요. 고친 뒤 다시 제출하면 덮어써요.`;
+        }}catch(err){console.error(err)}
+    });
+  }catch(err){console.error(err);banner("서버(Firebase)에 연결하지 못했어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
+})();
+$("#submit").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!S.classCode.trim()){msg.textContent="수업 코드를 먼저 써 주세요.";$("#classCode").focus();return}
+  if(!S.group.trim()){msg.textContent="모둠 이름을 써 주세요.";$("#group").focus();return}
+  if(!db||!user){msg.textContent="서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#submit").disabled=true;msg.textContent="제출하는 중이에요…";
+  try{
+    const ref=doc(db,"comparisons",docId(user.uid,S.classCode)),p=payload(),old=await getDoc(ref);
+    await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
+    lastSent=JSON.stringify(p);
+    msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
+  }catch(err){console.error(err);msg.textContent=err&&err.code==="permission-denied"?"제출이 거절됐어요. 글자 수가 너무 길거나 서버 규칙 설정을 확인해야 해요.":"제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+  finally{$("#submit").disabled=false}
+});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 1차시 · +α 확장 활동",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("AI 사례 비교·분석 활동지",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=220)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  newPage();
+  rows([["모둠원",S.members.trim()]]);y+=10;
+  heading("1. 새 사례");rows([["사례 이름",S.newName.trim()],["찾은 곳",S.newSource.trim()],["문제와 해결",S.newDesc.trim()]]);y+=10;
+  heading("2. 분야 분류");rows([["분야",S.cat],["이유",S.catWhy.trim()]]);y+=10;
+  heading("3. 기존 사례와 비교");
+  const colW=(CW-180)/2;
+  const tr=(k,a,b,head)=>{x.font=`${head?800:400} 20px ${F}`;const la=wrap(x,a||"-",colW-24),lb=wrap(x,b||"-",colW-24);const h=Math.max(la.length,lb.length)*30+18;need(h);
+    x.fillStyle=head?"#eef2f9":"#ffffff";x.fillRect(M,y,CW,h);x.strokeStyle="#e3e6ec";x.lineWidth=1;x.strokeRect(M,y,CW,h);
+    x.fillStyle="#EC6C1F";x.font=`800 19px ${F}`;x.fillText(k,M+14,y+31);
+    x.font=`${head?800:400} 20px ${F}`;x.fillStyle="#22283a";la.forEach((l,i)=>x.fillText(l,M+180,y+31+i*30));lb.forEach((l,i)=>x.fillText(l,M+180+colW,y+31+i*30));y+=h};
+  tr("",`기존: ${baseName()||"-"}`,`새: ${S.newName.trim()||"-"}`,true);tr("활용 데이터",S.baseData.trim(),S.newData.trim());tr("AI의 역할",S.baseRole,S.newRole);tr("사회적 효과",S.baseEffect.trim(),S.newEffect.trim());y+=14;
+  rows([["공통점",S.same.trim()],["차이점",S.diff.trim()]]);y+=10;
+  heading("4. 윤리 문제");rows([["문제 종류",S.ethics.join(", ")],["설명",S.ethicsWhy.trim()],["줄이는 방법",S.fix.trim()],["알게 된 점",S.learned.trim()]]);y+=10;
+  need(56+CHECKS.length*40+10);heading("5. 스스로 점검하기");
+  CHECKS.forEach((c,i)=>{need(40);x.strokeStyle="#9aa1ad";x.lineWidth=2;x.strokeRect(M,y+4,24,24);if(S.checks[i]){x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("✓",M+3,y+25)}
+    x.fillStyle="#22283a";x.font=`400 21px ${F}`;x.fillText(c,M+40,y+24);y+=40});
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 1차시 · AI 사례 비교·분석 활동지",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("AI사례비교활동지_"+(S.group.trim()||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>

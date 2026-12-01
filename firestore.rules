@@ -50,6 +50,37 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // +α 확장 활동: AI 사회 문제 해결 사례 비교·분석 활동지
+    function sText(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+
+    function validComparison(d) {
+      return d.keys().hasOnly(['classCode','group','members','newName','newSource','newDesc','cat','catWhy',
+                               'baseCard','baseName','baseData','baseRole','baseEffect','newData','newRole','newEffect',
+                               'same','diff','ethics','ethicsWhy','fix','learned','checks','progress','createdAt','updatedAt'])
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'newName',40) && sText(d,'newSource',120) && sText(d,'newDesc',200)
+        && sText(d,'cat',10) && sText(d,'catWhy',150)
+        && sText(d,'baseCard',10) && sText(d,'baseName',60) && sText(d,'baseData',60) && sText(d,'baseRole',10) && sText(d,'baseEffect',150)
+        && sText(d,'newData',60) && sText(d,'newRole',10) && sText(d,'newEffect',150)
+        && sText(d,'same',200) && sText(d,'diff',200) && sText(d,'ethicsWhy',200) && sText(d,'fix',200) && sText(d,'learned',150)
+        && d.ethics is list && d.ethics.size() <= 5
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /comparisons/{docId} {
+      allow read: if isTeacher() || isOwner(docId);
+      allow create: if isOwner(docId)
+        && validComparison(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(docId)
+        && validComparison(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+    }
+
     // 그 밖의 모든 경로는 막아 둬요.
     match /{document=**} {
       allow read, write: if false;
