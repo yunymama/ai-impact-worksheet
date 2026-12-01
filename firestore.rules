@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // AI 의사결정의 영향 활동지 – Firestore 보안 규칙
-// - 학생: 익명 로그인 후 '자기 기기'의 활동지 1개만 쓰고 읽을 수 있어요.
+// - 학생: 익명 로그인 후 '자기 기기'의 활동지만 (수업 코드마다 1개씩) 쓰고 읽을 수 있어요.
 // - 교사: 아래 목록의 Google 계정만 모든 활동지를 읽고 지울 수 있어요.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -34,12 +34,17 @@ service cloud.firestore {
         && d.updatedAt == request.time;
     }
 
-    match /worksheets/{uid} {
-      allow read: if isTeacher() || (request.auth != null && request.auth.uid == uid);
-      allow create: if request.auth != null && request.auth.uid == uid
+    // 문서 ID = "익명 사용자 ID__수업 코드" → 같은 기기라도 수업 코드마다 따로 저장돼요.
+    function isOwner(docId) {
+      return request.auth != null && docId.matches(request.auth.uid + '__.+');
+    }
+
+    match /worksheets/{docId} {
+      allow read: if isTeacher() || isOwner(docId);
+      allow create: if isOwner(docId)
         && validWorksheet(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if request.auth != null && request.auth.uid == uid
+      allow update: if isOwner(docId)
         && validWorksheet(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();

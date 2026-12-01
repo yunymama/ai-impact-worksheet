@@ -213,7 +213,16 @@ $("#cYes").addEventListener("click",()=>{S={classCode:S.classCode,group:"",membe
 paint();
 
 // ---------- 수업 코드: 주소의 ?class= 값으로 미리 채우기 ----------
-try{const c=new URLSearchParams(location.search).get("class");if(c&&!S.classCode){S.classCode=c.slice(0,30);save();paint()}}catch(e){}
+// 링크의 수업 코드가 항상 우선. 다른 수업 코드로 열면 새 활동지로 시작해요.
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){
+    const had=S.group||S.q.some(Boolean)||S.why||S.card;
+    if(had&&S.classCode){S={classCode:c,group:"",members:"",card:"",custom:"",cat:"",role:"",data:"",q:["","","",""],qw:["","","",""],verdict:"",why:"",rule:"",checks:[false,false,false,false,false]};$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}
+    else S.classCode=c;
+    save();paint()}
+}catch(e){}
+// 수업 코드마다 따로 저장해요: 문서 ID = 익명 사용자 ID + "__" + 수업 코드
+const docId=(uid,code)=>uid+"__"+encodeURIComponent(code.trim()).slice(0,300);
 
 // ---------- Firebase 제출 ----------
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
@@ -233,7 +242,8 @@ else (async()=>{
     onAuthStateChanged(auth,async u=>{
       if(!u){signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.")});return}
       user=u;
-      try{const snap=await getDoc(doc(db,"worksheets",u.uid));
+      try{if(!S.classCode.trim())return;
+        const snap=await getDoc(doc(db,"worksheets",docId(u.uid,S.classCode)));
         if(snap.exists()){const d=snap.data();
           const empty=!S.group&&!S.q.some(Boolean)&&!S.why;
           if(empty){Object.assign(S,{classCode:d.classCode||"",group:d.group||"",members:d.members||"",card:d.card||"",custom:d.custom||"",cat:d.cat||"",role:d.role||"",data:d.data||"",q:d.q||["","","",""],qw:d.qw||["","","",""],verdict:d.verdict||"",why:d.why||"",rule:d.rule||"",checks:d.checks||[false,false,false,false,false]});save();paint()}
@@ -250,7 +260,7 @@ $("#submit").addEventListener("click",async()=>{
   if(!db||!user){msg.textContent="서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.";return}
   $("#submit").disabled=true;msg.textContent="제출하는 중이에요…";
   try{
-    const ref=doc(db,"worksheets",user.uid),p=payload(),old=await getDoc(ref);
+    const ref=doc(db,"worksheets",docId(user.uid,S.classCode)),p=payload(),old=await getDoc(ref);
     await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
     lastSent=JSON.stringify(p);
     msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
