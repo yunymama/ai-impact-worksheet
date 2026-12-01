@@ -65,7 +65,7 @@ dialog::backdrop{background:#0b1433aa}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>활동지 결과 모아보기<small>AI 라이프 해커스 1차시 · 모둠 활동지 (교사용)</small></h1>
+  <h1>활동지 결과 모아보기<small>AI 라이프 해커스 · 모둠 활동지 (교사용)</small></h1>
   <span class="who" id="who"></span>
   <button class="btn light" id="logout" hidden>로그아웃</button>
 </div></header>
@@ -130,7 +130,19 @@ const ACTS={
        <tr><th>활용 데이터</th><td>${E(d.baseData)}</td><td>${E(d.newData)}</td></tr><tr><th>AI의 역할</th><td>${E(d.baseRole)}</td><td>${E(d.newRole)}</td></tr><tr><th>사회적 효과</th><td>${E(d.baseEffect)}</td><td>${E(d.newEffect)}</td></tr></tbody></table>`+
       dl([["공통점",d.same],["차이점",d.diff],["윤리 문제",(d.ethics||[]).join(", ")],["설명",d.ethicsWhy],["줄이는 방법",d.fix],["알게 된 점",d.learned]])+checks(d,["사례를 1개 더 찾았다","분야를 이유와 함께 분류했다","데이터·역할·효과를 비교했다","윤리 문제를 1가지 이상 제시했다"]),
     csvHead:["수업 코드","모둠","모둠원","찾은 사례","찾은 곳","문제와 해결","분야","분류 이유","기존 사례","기존 데이터","기존 역할","기존 효과","새 데이터","새 역할","새 효과","공통점","차이점","윤리 문제","윤리 설명","줄이는 방법","알게 된 점","진행(/10)","제출 시각"],
-    csvRow:d=>[d.classCode,d.group,d.members,d.newName,d.newSource,d.newDesc,d.cat,d.catWhy,d.baseName,d.baseData,d.baseRole,d.baseEffect,d.newData,d.newRole,d.newEffect,d.same,d.diff,(d.ethics||[]).join(" / "),d.ethicsWhy,d.fix,d.learned,d.progress,fmt(d.updatedAt)]}
+    csvRow:d=>[d.classCode,d.group,d.members,d.newName,d.newSource,d.newDesc,d.cat,d.catWhy,d.baseName,d.baseData,d.baseRole,d.baseEffect,d.newData,d.newRole,d.newEffect,d.same,d.diff,(d.ethics||[]).join(" / "),d.ethicsWhy,d.fix,d.learned,d.progress,fmt(d.updatedAt)]},
+  search:{name:"데이터 검색 실습",col:"datasearches",page:"datasearch.html",
+    head:`<th>모둠</th><th>관심 영역 · 문제</th><th>찾은 데이터</th><th class="hide-sm">키워드</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td><span class="pill">${esc(d.area)||"-"}</span> ${esc(d.topic)}</td><td>${(d.ds||[]).filter(x=>x.name).map(x=>esc(x.name)+(x.org?` <small style="color:var(--muted)">(${esc(x.org)})</small>`:"")).join("<br>")||"-"}</td><td class="hide-sm">${(d.keywords||[]).map(esc).join(", ")||"-"}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const areas=["교통","환경","안전","교육","복지·생활","기타"].map(t=>[t,list.filter(d=>d.area===t).length]);
+      const dsAll=list.flatMap(d=>(d.ds||[]).filter(x=>x.name)),fm=["CSV","XLSX","JSON","API","기타"].map(t=>[t,dsAll.filter(x=>x.fmt===t).length]);
+      return statN(list)+`<div class="stat"><span>관심 영역</span><div class="tags">${areas.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">찾은 데이터 ${dsAll.length}개 · 형식</span><div class="tags">${fm.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
+    title:d=>`${d.group||"(이름 없음)"} · ${d.area||"영역 미선택"}`,
+    detail:d=>dl([["관심 영역",d.area],["궁금한 문제",d.topic],["키워드",(d.keywords||[]).join(", ")]])+
+      (d.ds||[]).map((x,i)=>`<div class="qa"><b>데이터 ${i+1}. ${E(x.name)}</b><p>${E(x.org)} · ${E(x.fmt)} · 수정일 ${E(x.date)}${x.url&&/^https?:\/\//.test(x.url)?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</p><p>${E(x.use)}</p><small>점검: ${["관련성","최신성","분석 가능한 형식","측정 항목"].filter((c,j)=>(x.crit||[])[j]).join(", ")||"-"}</small></div>`).join("")+
+      dl([["열어 본 데이터",((d.ds||[])[+d.pick||0]||{}).name],["행의 의미",d.rowMean],["열(항목)",d.cols],["기간·단위",d.meta],["설명할 문제",d.explain],["더 필요한 데이터",d.more]])+checks(d,["관심 영역을 골랐다","키워드로 검색했다","데이터 정보를 기록했다","설명할 문제를 작성했다"]),
+    csvHead:["수업 코드","모둠","모둠원","관심 영역","궁금한 문제","키워드",...[1,2,3].flatMap(n=>[`데이터${n} 이름`,`데이터${n} 기관`,`데이터${n} 형식`,`데이터${n} 수정일`,`데이터${n} 주소`,`데이터${n} 활용 가능성`]),"행의 의미","열(항목)","기간·단위","설명할 문제","더 필요한 데이터","진행(/10)","제출 시각"],
+    csvRow:d=>[d.classCode,d.group,d.members,d.area,d.topic,(d.keywords||[]).join(" / "),...[0,1,2].flatMap(i=>{const x=(d.ds||[])[i]||{};return [x.name,x.org,x.fmt,x.date,x.url,x.use]}),d.rowMean,d.cols,d.meta,d.explain,d.more,d.progress,fmt(d.updatedAt)]}
 };
 function checks(d,labels){return `<dl><dt>스스로 점검</dt><dd>${labels.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`}
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";

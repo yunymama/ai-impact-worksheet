@@ -81,6 +81,43 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 2차시: 공공데이터 검색 실습 활동지
+    function validDs(m) {
+      return m is map
+        && m.keys().hasOnly(['name','org','fmt','date','url','use','crit'])
+        && sText(m,'name',60) && sText(m,'org',40) && sText(m,'fmt',10) && sText(m,'date',20)
+        && sText(m,'url',300) && sText(m,'use',150)
+        && (!('crit' in m) || (m.crit is list && m.crit.size() <= 4));
+    }
+
+    function validSearch(d) {
+      return d.keys().hasOnly(['classCode','group','members','area','topic','keywords','ds','pick',
+                               'rowMean','cols','meta','explain','more','checks','progress','createdAt','updatedAt'])
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'area',10) && sText(d,'topic',80) && sText(d,'pick',2)
+        && sText(d,'rowMean',120) && sText(d,'cols',150) && sText(d,'meta',120) && sText(d,'explain',200) && sText(d,'more',150)
+        && d.keywords is list && d.keywords.size() <= 5
+        && d.ds is list && d.ds.size() <= 3
+        && (d.ds.size() < 1 || validDs(d.ds[0]))
+        && (d.ds.size() < 2 || validDs(d.ds[1]))
+        && (d.ds.size() < 3 || validDs(d.ds[2]))
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /datasearches/{docId} {
+      allow read: if isTeacher() || isOwner(docId);
+      allow create: if isOwner(docId)
+        && validSearch(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(docId)
+        && validSearch(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+    }
+
     // 그 밖의 모든 경로는 막아 둬요.
     match /{document=**} {
       allow read, write: if false;
