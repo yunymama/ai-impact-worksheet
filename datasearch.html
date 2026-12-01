@@ -195,6 +195,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 <script type="module">
 import { firebaseConfig } from "./firebase-config.js";
 import { rememberClass } from "./nav.js";
+import { setupGroup } from "./group.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 let doc,getDoc,setDoc,serverTimestamp;
 {
@@ -269,51 +270,16 @@ const hasWork=()=>S.group||S.topic||S.keywords.length||S.ds[0].name||S.explain;
 try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
   if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();drawDs();paint()}
 }catch(e){}
-const docId=(uid,code)=>uid+"__"+encodeURIComponent(code.trim()).slice(0,300);
-
-// ---------- Firebase 제출 ----------
-const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
-let db=null,user=null,lastSent=null;
-const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
+// ---------- 모둠 활동지 저장·불러오기 (group.js) ----------
 const payload=()=>{const o={};TEXT.forEach(k=>o[k]=S[k].trim());
   return Object.assign(o,{area:S.area,keywords:S.keywords.slice(0,5),pick:String(S.pick),
     ds:S.ds.slice(0,3).map(d=>({name:d.name.trim(),org:d.org.trim(),fmt:d.fmt,date:d.date.trim(),url:d.url.trim(),use:d.use.trim(),crit:d.crit.slice(0,4).map(Boolean)})),
     checks:S.checks.slice(),progress:done()})};
-function dirty(){if(lastSent&&JSON.stringify(payload())!==lastSent)$("#msg").textContent="제출한 뒤 바뀐 내용이 있어요. 다시 ‘제출하기’를 눌러 주세요."}
-document.addEventListener("input",dirty);
-if(!ready){banner("선생님이 아직 Firebase 설정을 마치지 않았어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
-else (async()=>{
-  try{
-    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
-    const {initializeApp}=A,{getAuth,signInAnonymously,onAuthStateChanged}=U,{getFirestore}=F;({doc,getDoc,setDoc,serverTimestamp}=F);
-    const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
-    onAuthStateChanged(auth,async u=>{
-      if(!u){signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.")});return}
-      user=u;
-      try{if(!S.classCode.trim())return;
-        const snap=await getDoc(doc(db,"datasearches",docId(u.uid,S.classCode)));
-        if(snap.exists()){const d=snap.data();
-          if(!hasWork()){const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});if(!n.ds.length)n.ds=[newDs()];S=n;save();drawDs();paint()}
-          lastSent=JSON.stringify(payload());
-          if(d.updatedAt&&d.updatedAt.toDate)$("#msg").textContent=`이 기기에서 ${d.updatedAt.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}에 제출한 활동지가 있어요. 고친 뒤 다시 제출하면 덮어써요.`;
-        }}catch(err){console.error(err)}
-    });
-  }catch(err){console.error(err);banner("서버(Firebase)에 연결하지 못했어요. 지금은 작성과 PDF 저장만 할 수 있어요.");$("#submit").disabled=true}
-})();
-$("#submit").addEventListener("click",async()=>{
-  const msg=$("#msg");
-  if(!S.classCode.trim()){msg.textContent="수업 코드를 먼저 써 주세요.";$("#classCode").focus();return}
-  if(!S.group.trim()){msg.textContent="모둠 이름을 써 주세요.";$("#group").focus();return}
-  if(!db||!user){msg.textContent="서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.";return}
-  $("#submit").disabled=true;msg.textContent="제출하는 중이에요…";
-  try{
-    const ref=doc(db,"datasearches",docId(user.uid,S.classCode)),p=payload(),old=await getDoc(ref);
-    await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
-    lastSent=JSON.stringify(p);rememberClass(S.classCode);
-    msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
-  }catch(err){console.error(err);msg.textContent=err&&err.code==="permission-denied"?"제출이 거절됐어요. 글자 수가 너무 길거나 서버 규칙 설정을 확인해야 해요.":"제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
-  finally{$("#submit").disabled=false}
-});
+function dirty(){}
+setupGroup({col:"datasearches",state:()=>S,payload,
+  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});if(!Array.isArray(n.ds)||!n.ds.length)n.ds=[newDs()];S=n;save();drawDs();paint()},
+  hasWork:()=>!!(S.topic||S.area||S.keywords.length||S.ds.some(x=>x.name&&x.name.trim())||S.explain),
+  setField:(k,v)=>{S[k]=v;save();paint()}});
 
 // ---------- PDF ----------
 const F='"Noto Sans KR",sans-serif';

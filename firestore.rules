@@ -19,7 +19,8 @@ service cloud.firestore {
 
     function validWorksheet(d) {
       return d.keys().hasOnly(['classCode','group','members','card','custom','cardName','cat','role','data',
-                               'q','qw','verdict','why','rule','checks','progress','createdAt','updatedAt'])
+                               'q','qw','verdict','why','rule','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
         && shortText(d.classCode, 30) && d.classCode.size() > 0
         && shortText(d.group, 20) && d.group.size() > 0
         && shortText(d.members, 60) && shortText(d.card, 10) && shortText(d.custom, 40) && shortText(d.cardName, 60)
@@ -39,12 +40,20 @@ service cloud.firestore {
       return request.auth != null && docId.matches(request.auth.uid + '__.+');
     }
 
+    // 모둠 문서 ID = "g_" + SHA-256(수업 코드|모둠 이름|모둠 비밀번호)
+    // → 세 가지를 아는 모둠원은 어느 기기에서든 그 문서 하나만 열고 고칠 수 있어요. (목록 보기는 교사만)
+    function isGroupDoc(docId) {
+      return request.auth != null && docId.matches('g_[0-9a-f]{64}');
+    }
+    function pinOk(d) { return !('pin' in d) || (d.pin is string && d.pin.matches('[0-9]{4}')); }
+
     match /worksheets/{docId} {
-      allow read: if isTeacher() || isOwner(docId);
-      allow create: if isOwner(docId)
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
         && validWorksheet(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if isOwner(docId)
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
         && validWorksheet(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
@@ -56,7 +65,8 @@ service cloud.firestore {
     function validComparison(d) {
       return d.keys().hasOnly(['classCode','group','members','newName','newSource','newDesc','cat','catWhy',
                                'baseCard','baseName','baseData','baseRole','baseEffect','newData','newRole','newEffect',
-                               'same','diff','ethics','ethicsWhy','fix','learned','checks','progress','createdAt','updatedAt'])
+                               'same','diff','ethics','ethicsWhy','fix','learned','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
         && shortText(d.classCode, 30) && d.classCode.size() > 0
         && shortText(d.group, 20) && d.group.size() > 0
         && sText(d,'members',60) && sText(d,'newName',40) && sText(d,'newSource',120) && sText(d,'newDesc',200)
@@ -71,11 +81,12 @@ service cloud.firestore {
     }
 
     match /comparisons/{docId} {
-      allow read: if isTeacher() || isOwner(docId);
-      allow create: if isOwner(docId)
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
         && validComparison(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if isOwner(docId)
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
         && validComparison(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
@@ -92,7 +103,8 @@ service cloud.firestore {
 
     function validSearch(d) {
       return d.keys().hasOnly(['classCode','group','members','area','topic','keywords','ds','pick',
-                               'rowMean','cols','meta','explain','more','checks','progress','createdAt','updatedAt'])
+                               'rowMean','cols','meta','explain','more','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
         && shortText(d.classCode, 30) && d.classCode.size() > 0
         && shortText(d.group, 20) && d.group.size() > 0
         && sText(d,'members',60) && sText(d,'area',10) && sText(d,'topic',80) && sText(d,'pick',2)
@@ -108,11 +120,12 @@ service cloud.firestore {
     }
 
     match /datasearches/{docId} {
-      allow read: if isTeacher() || isOwner(docId);
-      allow create: if isOwner(docId)
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
         && validSearch(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if isOwner(docId)
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
         && validSearch(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();
@@ -121,7 +134,8 @@ service cloud.firestore {
     // 2차시: 데이터로 측정 가능한 문제인가? (우리 팀 정리 틀 · 프롬프트)
     function validMeasure(d) {
       return d.keys().hasOnly(['classCode','group','members','problem','kinds','fix','data','indicator','request',
-                               'formats','prompt','edited','tool','patterns','aiMore','verify','checks','progress','createdAt','updatedAt'])
+                               'formats','prompt','edited','tool','patterns','aiMore','verify','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
         && shortText(d.classCode, 30) && d.classCode.size() > 0
         && shortText(d.group, 20) && d.group.size() > 0
         && sText(d,'members',60) && sText(d,'problem',100) && sText(d,'fix',150)
@@ -137,11 +151,12 @@ service cloud.firestore {
     }
 
     match /measures/{docId} {
-      allow read: if isTeacher() || isOwner(docId);
-      allow create: if isOwner(docId)
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
         && validMeasure(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if isOwner(docId)
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
         && validMeasure(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isTeacher();

@@ -155,7 +155,7 @@ function render(){
 function show(id){
   const A=ACTS[act],d=all.find(x=>x.id===id);if(!d)return;cur=d;
   $("#dTitle").textContent=A.title(d);
-  $("#dSub").textContent=`${A.name} · 수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 제출 ${fmt(d.updatedAt)}`;
+  $("#dSub").textContent=`${A.name} · 수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 모둠 비밀번호 ${d.pin||"(기기 저장)"} · 제출 ${fmt(d.updatedAt)}`;
   $("#dBody").innerHTML=A.detail(d);openD($("#detail"));
 }
 $("#rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)});
