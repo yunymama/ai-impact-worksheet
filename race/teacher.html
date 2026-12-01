@@ -338,7 +338,8 @@ $("delRace").onclick = async () => {
   if (!(await ask("이 레이스를 지울까요?", `방 코드 ${cur}와 모둠들이 낸 답이 모두 지워져요. 되돌릴 수 없어요.`, "지우기"))) return;
   const code = cur; back();
   try { const s = await F.getDocs(F.collection(db, "races", code, "subs")); for (const d of s.docs) await F.deleteDoc(d.ref);
-    await F.deleteDoc(F.doc(db, "raceKeys", code)); await F.deleteDoc(F.doc(db, "races", code)); toast("레이스를 지웠어요."); } catch (e) { console.error(e); toast("지우지 못했어요: " + (e.code || "")); }
+    await F.deleteDoc(F.doc(db, "raceKeys", code)); await F.deleteDoc(F.doc(db, "races", code)); toast("레이스를 지웠어요."); }
+  catch (e) { console.error(e); let gone = false; try { gone = !(await F.getDoc(F.doc(db, "races", code))).exists(); } catch (x) {} toast(gone ? "레이스를 지웠어요." : "지우지 못했어요: " + (e.code || "다시 눌러 주세요")); }
 };
 let actx = null;
 function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach((t, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = i === 2 ? 988 : 784; o.type = "square";
