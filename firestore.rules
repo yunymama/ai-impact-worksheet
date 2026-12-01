@@ -11,7 +11,7 @@ service cloud.firestore {
         && ('email' in request.auth.token)
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
-          'teacher@example.com'   // ← firebase-config.js의 TEACHER_EMAILS와 같게 바꾸세요
+          'yunymama@gmail.com'   // firebase-config.js의 TEACHER_EMAILS와 같게 맞춰 주세요
         ];
     }
 
