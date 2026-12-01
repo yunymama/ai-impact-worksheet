@@ -175,6 +175,33 @@ service cloud.firestore {
       allow list, write: if isTeacher();
     }
 
+    // 공공데이터 미션 레이스 (race/): 방 코드 = 문서 ID
+    // - 학생: 방 코드를 아는 사람만 레이스를 열고, 모둠 문서(g_ + 해시)에 답을 내요. 정답 표시(marks)는 못 바꿔요.
+    // - 교사: 레이스를 만들고, 진행하고, 채점해요. 채점 참고(raceKeys)는 교사만 봐요.
+    function validSub(d) {
+      return d.keys().hasOnly(['name','answers','marks','createdAt','updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 20
+        && d.answers is map && d.answers.size() <= 12
+        && d.marks is map;
+    }
+    match /races/{raceId} {
+      allow get: if request.auth != null;
+      allow list, write: if isTeacher();
+      match /subs/{subId} {
+        allow get: if isTeacher() || isGroupDoc(subId);
+        allow list, delete: if isTeacher();
+        allow create: if isTeacher() || (isGroupDoc(subId) && validSub(request.resource.data) && request.resource.data.marks.size() == 0);
+        allow update: if isTeacher() || (isGroupDoc(subId) && validSub(request.resource.data)
+          && request.resource.data.marks == resource.data.marks
+          && request.resource.data.name == resource.data.name
+          && get(/databases/$(database)/documents/races/$(raceId)).data.status == 'running'
+          && get(/databases/$(database)/documents/races/$(raceId)).data.endsAt > request.time);
+      }
+    }
+    match /raceKeys/{raceId} {
+      allow read, write: if isTeacher();
+    }
+
     // 그 밖의 모든 경로는 막아 둬요.
     match /{document=**} {
       allow read, write: if false;
