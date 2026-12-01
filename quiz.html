@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 라이프 해커스 복습 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업 끝 5분 복습 — 가볍고 신나게, 틀려도 설명으로 배우는 퀴즈
+   COLOUR and TYPE: 활동지와 같은 남색 띠 + 주황 강조 / Jua 제목 + Noto Sans KR 본문 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--ok:#1f9d63;--okbg:light-dark(#e3f6ec,#173b2b);--bad:#d64545;--badbg:light-dark(#fde8e8,#41222a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,28px) max(4vw,14px)}
+.wrap{max-width:860px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:22px max(4vw,14px) 60px;width:100%}
+h2{font:400 24px Jua,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;background:var(--paper);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;box-shadow:0 1px 0 var(--line);transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-2px);border-color:var(--orange)}
+.pick:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.pick .n{font:400 30px Jua,sans-serif;color:var(--orange);line-height:1}
+.pick b{font-size:18px}
+.pick span{color:var(--muted);font-size:14px}
+.pick .best{margin-top:6px;font-size:13px;font-weight:700;color:var(--ok)}
+.pick.all{grid-column:1/-1;background:var(--navy);color:#fff}
+.pick.all span{color:#c9d2e8}.pick.all .best{color:#ffd9bf}
+.card{background:var(--paper);border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:0 1px 0 var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.tag{background:var(--tint);color:var(--ink);font-weight:700;border-radius:99px;padding:2px 12px}
+.track{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin-bottom:18px}
+.track i{display:block;height:100%;background:var(--orange);transition:width .3s}
+.q{font-size:clamp(19px,2.6vw,23px);font-weight:800;line-height:1.45;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opts.ox{grid-template-columns:1fr 1fr}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-size:17px;font-weight:600}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font-size:14px;font-weight:800}
+.opt:hover:not([disabled]){border-color:var(--orange)}
+.opt:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.opts.ox .opt{justify-content:center;font:400 48px Jua,sans-serif;min-height:110px}
+.opts.ox .opt .k{display:none}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb b{font-size:17px}.fb p{margin:4px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;background:var(--tint);color:var(--ink)}
+.btn.pri{background:var(--orange);color:#fff}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.score{text-align:center;padding:10px 0 6px}
+.score .big{font:400 clamp(56px,10vw,80px)/1 Jua,sans-serif;color:var(--orange)}
+.score .msg{font-size:19px;font-weight:800;margin:10px 0 2px}
+.review{margin-top:18px;display:grid;gap:10px}
+.rv{border-left:5px solid var(--bad);background:var(--tint);border-radius:10px;padding:10px 14px}
+.rv b{display:block}.rv small{color:var(--muted)}.rv .a{color:var(--ok);font-weight:700}
+.hint{color:var(--muted);font-size:14px;text-align:center;margin-top:12px}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.opts.ox .opt{min-height:90px;font-size:40px}}
+@media(prefers-reduced-motion:reduce){.pick,.track i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 · 1~4차시</div>
+  <h1>🧩 복습 퀴즈</h1>
+  <p>차시를 골라 오늘 배운 내용을 확인해요. 틀려도 괜찮아요. 설명을 읽으면 그게 바로 복습이에요!</p>
+</div></header>
+<main class="wrap" id="app"></main>
+<script type="module">
+import "./nav.js";
+{
+const SESS={
+ 1:{t:"AI와 사회 문제 해결",d:"AI 활용 사례 · 데이터와 역할 · AI 윤리 · AIMS"},
+ 2:{t:"데이터 기반 문제 탐색",d:"공공데이터포털 · 데이터 선택과 읽기 · 측정 가능한 문제"},
+ 3:{t:"우리 동네 문제 정의하기",d:"거시→미시 · 5Why · 문제 문장 · 문제 정의서"},
+ 4:{t:"설문 설계와 데이터 수집",d:"설문 목적 · 문항 유형 · 개인정보 보호 · 신뢰도·타당도"}};
+// [차시, 문제, 보기(OX면 null), 정답 번호, 해설]
+const Q=[
+[1,"‘AI 라이프 해커스’에서 ‘해커스’의 뜻으로 가장 알맞은 것은?",["남의 컴퓨터에 몰래 들어가는 사람","문제를 기발하고 창의적으로 해결하는 사람","코딩만 하는 프로그래머","게임을 잘하는 사람"],1,"원래 해커는 남들이 생각 못 한 방법으로 문제를 푸는 사람이에요. 우리는 AI와 데이터로 생활 속 문제를 해결하는 해커스예요."],
+[1,"AI가 사회 문제 해결에 중요한 이유로 가장 알맞은 것은?",["사람 대신 모든 결정을 내려 주기 때문","데이터 없이도 답을 알기 때문","사람이 놓칠 수 있는 패턴을 찾아 더 나은 판단을 돕기 때문","무엇이든 100% 정확하기 때문"],2,"AI는 많은 데이터에서 패턴을 찾아 사람의 판단을 돕는 조력자예요."],
+[1,"AI는 사람의 판단을 돕지만, 최종 책임은 사람과 사회에 있다.",null,0,"맞아요. AI는 판단을 보조할 뿐, 결정과 책임은 사람과 사회의 몫이에요."],
+[1,"‘미세먼지 예측’ AI 사례는 어느 분야에 속할까요?",["교통","환경","교육","안전"],1,"미세먼지·기온·습도 같은 환경 데이터를 쓰는 환경 분야 사례예요."],
+[1,"‘학습 부진 예측’ AI가 주로 사용하는 데이터는?",["CCTV 영상","교통량","문제 풀이 결과와 참여 데이터","기온과 습도"],2,"교육 분야 AI는 학습 기록, 문제 풀이 결과, 참여 데이터를 활용해요."],
+[1,"AI의 역할 중 ‘위험이나 이상 징후를 찾아내는 것’은?",["예측","분류","추천","탐지"],3,"탐지는 화재 연기, 이상 행동처럼 위험한 신호를 찾아내는 역할이에요."],
+[1,"‘맞춤형 학습 추천’ AI가 하는 역할은?",["예측","분류","추천","탐지"],2,"학생에게 알맞은 문제나 학습을 골라 제안하니까 ‘추천’이에요."],
+[1,"‘위험 지역 예측’ AI에서 “신고가 적은 동네는 실제로 위험해도 ‘안전’으로 나올 수 있다”는 어떤 질문에 대한 답일까요?",["Q1 누구에게 이익이 되는가? (편리함)","Q2 누구에게 불리할 수 있는가? (공정성)","Q3 판단 근거를 설명할 수 있는가? (투명성)","Q4 오류가 나면 누가 책임지는가? (책임성)"],1,"데이터가 적은 동네가 불리해질 수 있다는 것이니 공정성(Q2) 문제예요."],
+[1,"AI가 불균형한 데이터로 배워서 특정 집단에게 불리한 결과를 만드는 윤리 문제는?",["편향","프라이버시","책임성","투명성"],0,"한쪽으로 치우친 데이터로 배우면 결과도 치우치는데, 이것을 편향이라고 해요."],
+[1,"AIMS 프로젝트에서 ‘M’이 뜻하는 단계는?",["Measure 측정하기","Make 만들기","Map 지도 그리기","Model 모델 만들기"],1,"A 분석하기(Analyze) → I 상상하기(Imagine) → M 만들기(Make) → S 공유하기(Share)예요."],
+[1,"디지털 시민은 AI가 만든 정보를 그대로 믿고 활용한다.",null,1,"아니에요! 디지털 시민은 AI가 만든 정보와 결과를 비판적으로 확인해요."],
+
+[2,"공공데이터포털의 주소는?",["www.gov.kr","www.data.go.kr","www.data.com","www.public.kr"],1,"공공데이터포털은 www.data.go.kr이에요."],
+[2,"정부가 정한 공통 양식으로 전국 지역의 데이터를 모아, 지역끼리 비교하거나 합치기 좋은 데이터는?",["파일데이터","오픈API","표준데이터","메타데이터"],2,"표준데이터는 열 이름과 형식이 통일되어 있어서 비교·결합에 좋아요."],
+[2,"프로그램이 요청할 때마다 실시간 데이터를 보내 주고, 쓰려면 인증키가 필요한 것은?",["파일데이터","오픈API","표준데이터","CSV"],1,"오픈API는 실시간 미세먼지, 버스 도착 정보처럼 계속 바뀌는 데이터에 많이 써요."],
+[2,"좋은 데이터를 고르는 기준이 아닌 것은?",["우리 지역과 관련이 있는가","최신 데이터인가","표·CSV처럼 분석 가능한 형식인가","파일 이름이 짧은가"],3,"데이터 선택 기준은 관련성, 최신성, 분석 가능한 형식, 측정 항목이에요."],
+[2,"출처·기간·단위처럼 ‘데이터를 설명하는 정보’를 무엇이라고 할까요?",["메타데이터","빅데이터","원데이터","오픈데이터"],0,"공공데이터포털의 ‘데이터 상세’ 부분이 바로 메타데이터예요."],
+[2,"표로 된 데이터에서 ‘열(Column)’이 뜻하는 것은?",["하나의 사례나 기록","장소, 건수, 시간 같은 측정 항목","파일 형식","제공기관"],1,"행은 하나의 기록, 열은 측정 항목(속성)이에요."],
+[2,"“통학로가 위험한 것 같아요”라는 문제를 검색할 키워드로 알맞지 않은 것은?",["교통사고","어린이보호구역","교통량","맛집"],3,"문제와 관련된 낱말을 키워드로 뽑아야 알맞은 데이터를 찾을 수 있어요."],
+[2,"데이터 품질 점검에서 “무엇을 어떤 기준으로 세었는가?”를 확인하는 것은?",["출처","시점","단위","범위"],2,"단위를 알아야 숫자를 바르게 읽을 수 있어요. (예: 건, 명, ㎍/㎥)"],
+[2,"느낌이나 의견만으로 판단되는 문제도 그대로 AI에게 분석을 맡기면 된다.",null,1,"아니에요. 숫자·빈도·위치·시간·변화량처럼 데이터로 측정할 수 있게 보완 질문을 만들어야 해요."],
+[2,"교통사고 데이터와 학교 위치 데이터를 결합하면 무엇을 찾을 수 있을까요?",["통학로 위험 구간","미세먼지 농도","학습 부진 학생","도서관 위치"],0,"데이터를 결합하면 보이지 않던 문제가 더 선명하게 드러나요."],
+
+[3,"다음 중 ‘미시적 문제’는?",["우리 지역의 교통 문제가 심각하다.","환경이 점점 나빠지고 있다.","등교 시간 학교 앞 횡단보도에 차가 많아 학생 보행 안전이 낮아지고 있다.","사회가 불공평하다."],2,"미시적 문제는 대상·장소·상황이 분명해서 해결 활동으로 이어지기 쉬워요."],
+[3,"문제를 좁히는 4가지 기준이 아닌 것은?",["대상","장소","예산","데이터"],2,"문제를 좁히는 기준은 대상, 장소, 상황, 데이터예요."],
+[3,"“등교 시간, 야간, 비 오는 날”은 문제를 좁히는 기준 중 무엇에 해당할까요?",["대상","장소","상황","데이터"],2,"언제 또는 어떤 조건에서 생기는지가 ‘상황’이에요."],
+[3,"5Why 기법을 쓰는 목적으로 알맞은 것은?",["잘못한 사람을 찾기 위해","해결할 수 있는 원인을 찾기 위해","질문 5개를 외우기 위해","답을 빨리 내기 위해"],1,"5Why는 탓을 찾는 도구가 아니라, 해결할 수 있는 원인을 찾는 도구예요."],
+[3,"5Why에서는 모든 Why에 완벽한 답을 찾는 것이 가장 중요하다.",null,1,"아니에요. 완벽한 답보다 데이터로 확인 가능한 원인을 찾는 것이 중요해요."],
+[3,"데이터를 탐색할 때 꼭 확인할 것이 아닌 것은?",["데이터 제목과 제공기관","수정일과 갱신 주기","파일 형식","다운로드 수가 가장 많은지"],3,"제목, 제공기관, 형식, 갱신 주기를 확인하고 우리 문제와의 관계를 설명해야 해요."],
+[3,"문제 전환 문장의 기본 구조: “누가, 어디에서, 어떤 상황 때문에, 어떤 ○○을 겪고 있다.” ○○에 알맞은 말은?",["어려움","행복","성적","날씨"],0,"문제 문장에는 대상과 어려움, 그리고 데이터 근거가 꼭 들어가야 해요."],
+[3,"팀별 문제 정의서의 4가지 요소가 아닌 것은?",["문제","대상","발표자","목표"],2,"문제 정의서는 문제, 대상, 데이터, 목표로 이루어져요."],
+[3,"좋은 해결 목표로 가장 알맞은 것은?",["멋지고 거창한 해결","실제로 확인 가능한 변화","되도록 큰 목표","어른들이 정해 준 목표"],1,"좋은 목표는 ‘멋진 해결’보다 ‘실제로 확인 가능한 변화’를 향해요."],
+[3,"Canva 아이디어 보드의 4구역이 아닌 것은?",["문제 상황","관련 데이터","팀원 소개","해결 목표"],2,"4구역은 문제 상황, 관련 데이터, 팀의 핵심 질문, 해결 목표예요."],
+[3,"좋은 피드백은 친구의 아이디어에서 틀린 점을 찾아 비판하는 것이다.",null,1,"아니에요. 좋은 피드백은 비판보다 개선 방향을 제안해서 아이디어를 더 정확하게 만들어 줘요."],
+
+[4,"설문 목적에 대한 설명으로 알맞은 것은?",["설문 제목을 멋지게 짓는 것","모든 문항의 기준점","응답자를 많이 모으는 방법","설문 마감 시간"],1,"문제가 분명해야 질문도 분명해져요. 설문 목적은 모든 문항의 기준점이에요."],
+[4,"만족도나 필요성의 ‘정도’를 1~5점처럼 숫자로 알아볼 때 알맞은 문항 유형은?",["서술형","리커트 척도(선형 배율)","날짜","파일 업로드"],1,"리커트 척도는 정도를 숫자로 나타내기 좋아요. Forms에서는 ‘선형 배율’, ‘등급’으로 만들어요."],
+[4,"응답자의 구체적인 경험이나 이유를 깊이 알아볼 때 가장 알맞은 문항 유형은?",["객관식","체크박스","서술형","선형 배율"],2,"서술형은 숫자로는 알 수 없는 이유와 경험을 들을 수 있어요. 이번 미션에서 중심으로 추천하는 유형이에요."],
+[4,"다음 중 ‘간접 식별 정보’에 해당하는 것은?",["이름","전화번호","성별","이메일"],2,"학년·반·성별처럼 하나만으로는 몰라도, 여러 개가 합쳐지면 개인을 추정할 수 있는 정보예요."],
+[4,"이름을 묻지 않으면 어떤 정보를 모아도 개인을 알아볼 수 없다.",null,1,"아니에요. 학년·반·성별·특정 경험이 합쳐지면 누구인지 알아볼 수 있어요."],
+[4,"설문 안내문에 들어갈 내용이 아닌 것은?",["설문 목적","익명성 보장","응답자 연락처 요청","자발적 참여 안내"],2,"안내문에는 목적, 익명성, 활용 범위, 자발적 참여를 알려요. 연락처는 모으지 않아요."],
+[4,"설문 결과를 발표 자료에 넣는 방법으로 가장 알맞은 것은?",["개인 응답을 이름과 함께 그대로 보여 준다","통계·요약·익명화된 의견으로 보여 준다","응답 원자료 파일을 모두 공유한다","응답자 사진을 넣는다"],1,"개인이 드러나지 않게 통계와 요약 중심으로 제시해요."],
+[4,"“각 문항이 팀의 문제 정의와 직접 연결되어 있는가?”를 점검하는 것은?",["신뢰도","타당도","응답률","익명성"],1,"타당도는 ‘제대로 묻고 있는가?’, 신뢰도는 ‘믿을 만한가?’를 점검해요."],
+[4,"“학교 앞 횡단보도는 위험하고 신호가 짧나요?”라는 문항의 문제점은?",["너무 짧다","두 가지를 한 번에 묻는다","서술형이다","개인정보를 묻는다"],1,"이중 질문이에요. ‘위험한가’와 ‘신호가 짧은가’를 두 문항으로 나눠야 해요."],
+[4,"설문 응답 예상 시간은 몇 분 이내로 안내하면 참여 부담을 줄일 수 있을까요?",["3분","15분","30분","1시간"],0,"응답 시간을 3분 이내로 안내하면 더 많은 사람이 부담 없이 참여해요."],
+];
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BKEY="ai-quiz-best-v1";
+const best=()=>{try{return JSON.parse(localStorage.getItem(BKEY)||"{}")}catch(e){return {}}};
+const setBest=(k,v)=>{try{const b=best();if(!b[k]||v>b[k]){b[k]=v;localStorage.setItem(BKEY,JSON.stringify(b))}}catch(e){}};
+let run=null;
+
+function home(){
+  run=null;const b=best();
+  app.innerHTML=`<h2>어느 차시를 복습할까요?</h2><div class="grid">`+
+    Object.entries(SESS).map(([k,s])=>{const n=Q.filter(q=>q[0]==k).length;
+      return `<button class="pick" data-s="${k}"><span class="n">${k}차시</span><b>${esc(s.t)}</b><span>${esc(s.d)} · ${n}문제</span>${b[k]!=null?`<span class="best">⭐ 최고 기록 ${b[k]}점</span>`:""}</button>`}).join("")+
+    `<button class="pick all" data-s="all"><span class="n" style="color:#ffd9bf">1~4차시</span><b>전체 도전! 섞어서 15문제</b><span>모든 차시에서 골고루 나와요.</span>${b.all!=null?`<span class="best">⭐ 최고 기록 ${b.all}점</span>`:""}</button></div>
+    <p class="hint">키보드 1~4 (OX는 O·X)로 답하고, Enter로 다음 문제로 넘어갈 수 있어요.</p>`;
+}
+function start(key,list){
+  const pool=list||(key==="all"?shuffle(Object.keys(SESS).flatMap(k=>shuffle(Q.filter(q=>q[0]==k)).slice(0,4))).slice(0,15):shuffle(Q.filter(q=>q[0]==key)));
+  run={key,list:pool.map(q=>{const opts=q[2]?shuffle(q[2].map((t,i)=>({t,ok:i===q[3]}))):[{t:"O",ok:q[3]===0},{t:"X",ok:q[3]===1}];return {s:q[0],q:q[1],ox:!q[2],opts,ex:q[4]}}),i:0,score:0,wrong:[],answered:false};
+  show();
+}
+function show(){
+  const r=run,it=r.list[r.i];r.answered=false;
+  app.innerHTML=`<div class="card"><div class="meta"><span class="tag">${it.s}차시 · ${esc(SESS[it.s].t)}</span><span>${r.i+1} / ${r.list.length} · 맞힌 개수 ${r.score}</span></div>
+    <div class="track"><i style="width:${r.i/r.list.length*100}%"></i></div>
+    <p class="q" id="qt">${it.ox?'<span style="color:var(--orange)">[O·X]</span> ':""}${esc(it.q)}</p>
+    <div class="opts ${it.ox?"ox":""}" role="group" aria-labelledby="qt">${it.opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${j+1}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="quit">처음으로</button><button class="btn pri" id="next" hidden>${r.i+1<r.list.length?"다음 문제 →":"결과 보기"}</button></div></div>`;
+  app.querySelector(".opt").focus();
+}
+function answer(j){
+  const r=run;if(!r||r.answered)return;const it=r.list[r.i],o=it.opts[j];if(!o)return;r.answered=true;
+  const btns=[...app.querySelectorAll(".opt")];btns.forEach((b,k)=>{b.disabled=true;if(it.opts[k].ok)b.classList.add("right")});
+  if(o.ok)r.score++;else{btns[j].classList.add("wrong");r.wrong.push(it)}
+  const fb=$("#fb");fb.className="fb show "+(o.ok?"ok":"no");
+  fb.innerHTML=`<b>${o.ok?["정답이에요! 🎉","완벽해요! 👍","역시 해커스! ✨"][r.score%3]:"아쉬워요! 정답은 ‘"+esc(it.opts.find(x=>x.ok).t)+"’ 💡"}</b><p>${esc(it.ex)}</p>`;
+  const n=$("#next");n.hidden=false;n.focus();
+}
+function result(){
+  const r=run,total=r.list.length,pt=Math.round(r.score/total*100);setBest(r.key,pt);
+  const m=pt===100?"만점! 진정한 AI 라이프 해커스예요 🏆":pt>=80?"아주 잘했어요! 거의 다 기억하고 있어요 🌟":pt>=60?"좋아요! 틀린 문제만 한 번 더 볼까요? 💪":"괜찮아요! 해설을 읽고 다시 도전해 봐요 📚";
+  app.innerHTML=`<div class="card"><div class="score"><div class="big">${pt}점</div><p class="msg">${m}</p><p style="margin:0;color:var(--muted)">${total}문제 중 ${r.score}문제 정답</p></div>
+    ${r.wrong.length?`<h2 style="margin-top:18px">다시 보면 좋은 문제</h2><div class="review">${r.wrong.map(w=>`<div class="rv"><small>${w.s}차시</small><b>${esc(w.q)}</b><span class="a">정답: ${esc(w.opts.find(x=>x.ok).t)}</span><br><small>${esc(w.ex)}</small></div>`).join("")}</div>`:""}
+    <div class="row">${r.wrong.length?`<button class="btn" id="retryWrong">틀린 문제만 다시</button>`:""}<button class="btn" id="again">한 번 더</button><button class="btn pri" id="home">다른 차시 고르기</button></div></div>`;
+  ($("#retryWrong")||$("#home")).focus();
+}
+app.addEventListener("click",e=>{
+  const p=e.target.closest(".pick");if(p){start(p.dataset.s==="all"?"all":+p.dataset.s);return}
+  const o=e.target.closest(".opt");if(o){answer(+o.dataset.j);return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="next"){run.i++;run.i<run.list.length?show():result()}
+  else if(b.id==="quit"||b.id==="home")home();
+  else if(b.id==="again")start(run.key);
+  else if(b.id==="retryWrong"){const w=run.wrong.map(it=>Q.find(q=>q[1]===it.q));start("retry",w)}
+});
+document.addEventListener("keydown",e=>{
+  if(!run||e.target.closest("input,textarea"))return;const it=run.list[run.i];if(!it)return;
+  if(!run.answered){let j=-1;if(it.ox){if(/^[oO0ㅇ]$/.test(e.key))j=0;if(/^[xXㅌ]$/.test(e.key))j=1}if(/^[1-4]$/.test(e.key))j=+e.key-1;if(j>=0&&j<it.opts.length){e.preventDefault();answer(j)}}
+  else if(e.key==="Enter"&&document.activeElement?.id!=="next"){e.preventDefault();$("#next")?.click()}
+});
+home();
+}
+</script>
+</body>
+</html>
