@@ -54,12 +54,12 @@
   <section id="joinView" class="join">
     <div class="tab-title display">공공데이터 <em>미션 레이스</em></div>
     <div class="panel">
-      <p class="lead">선생님이 알려 준 <b>방 코드</b>를 넣고 모둠으로 참여해요. 모둠원은 모두 같은 <b>모둠 이름과 비밀번호</b>를 써야 같은 답안지를 함께 써요.</p>
+      <p class="lead" id="lead">선생님이 알려 준 <b>방 코드</b>를 넣고 참여해요.</p>
       <label class="field" for="room">방 코드</label>
       <input class="inp" id="room" maxlength="8" autocomplete="off" placeholder="예: K7P2Q" style="text-transform:uppercase;font-weight:800;letter-spacing:.15em">
-      <label class="field" for="team">모둠 이름</label>
-      <input class="inp" id="team" maxlength="20" placeholder="예: 3모둠">
-      <label class="field" for="pin">모둠 비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 모둠이 정해요)</span></label>
+      <label class="field" for="team" id="teamLbl">이름 <span style="font-weight:400;color:var(--muted)">(번호와 이름)</span></label>
+      <input class="inp" id="team" maxlength="20" placeholder="예: 12번 김하늘">
+      <label class="field" for="pin" id="pinLbl">비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 내가 정하고, 다시 들어올 때 써요)</span></label>
       <input class="inp pin" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
       <div class="row"><button class="btn btn-o display" id="joinBtn">참여하기</button></div>
       <p class="err" id="err" role="alert"></p>
@@ -99,14 +99,27 @@ $("room").value = urlRoom || saved.room || "";
 if (!urlRoom || urlRoom === saved.room) { $("team").value = saved.team || ""; $("pin").value = saved.pin || ""; }
 $("pin").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4));
 $("room").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+let modeFor = "";
+async function peekMode() {
+  const room = $("room").value.trim().toUpperCase(); if (room.length < 5 || room === modeFor || !ready) return; modeFor = room;
+  try { const c = await connect(); const r = await c.F.getDoc(c.F.doc(c.db, "races", room)); if (r.exists()) setLabels(r.data().mode); } catch (e) {}
+}
+function setLabels(m) {
+  const team = m === "team";
+  $("lead").innerHTML = team ? "선생님이 알려 준 <b>방 코드</b>를 넣고 모둠으로 참여해요. 모둠원은 모두 같은 <b>모둠 이름과 비밀번호</b>를 써야 같은 답안지를 함께 써요." : "선생님이 알려 준 <b>방 코드</b>를 넣고 <b>혼자</b> 참여해요. 비밀번호는 다시 들어올 때 필요하니 꼭 기억해요.";
+  $("teamLbl").innerHTML = team ? "모둠 이름" : `이름 <span style="font-weight:400;color:var(--muted)">(번호와 이름)</span>`;
+  $("team").placeholder = team ? "예: 3모둠" : "예: 12번 김하늘";
+  $("pinLbl").innerHTML = team ? `모둠 비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 모둠이 정해요)</span>` : `비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 내가 정하고, 다시 들어올 때 써요)</span>`;
+}
+$("room").addEventListener("input", peekMode); peekMode();
 if (!ready) { $("err").textContent = "선생님이 아직 서버 설정을 마치지 않았어요."; $("joinBtn").disabled = true; }
 
 async function join() {
   const room = $("room").value.trim().toUpperCase(), team = $("team").value.trim(), pin = $("pin").value;
   $("err").textContent = "";
   if (!room) { $("err").textContent = "방 코드를 써 주세요."; $("room").focus(); return; }
-  if (!team) { $("err").textContent = "모둠 이름을 써 주세요."; $("team").focus(); return; }
-  if (!/^\d{4}$/.test(pin)) { $("err").textContent = "모둠 비밀번호는 숫자 4자리예요."; $("pin").focus(); return; }
+  if (!team) { $("err").textContent = "이름을 써 주세요."; $("team").focus(); return; }
+  if (!/^\d{4}$/.test(pin)) { $("err").textContent = "비밀번호는 숫자 4자리예요."; $("pin").focus(); return; }
   $("joinBtn").disabled = true; $("joinBtn").textContent = "들어가는 중…";
   try {
     const c = await connect(); F = c.F;
@@ -118,7 +131,8 @@ async function join() {
     const ss = await F.getDoc(subRef);
     if (!ss.exists()) await F.setDoc(subRef, { name: team, answers: {}, marks: {}, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
     try { localStorage.setItem(LS, JSON.stringify({ room, team, pin })) } catch (e) {}
-    $("teamName").textContent = team; $("roomInfo").textContent = "방 코드 " + room + " · 모둠원 누구나 같은 이름·비밀번호로 함께 써요";
+    const solo = rs.data().mode !== "team";
+    $("teamName").textContent = team; $("roomInfo").textContent = "방 코드 " + room + (solo ? " · 개인전 · 같은 이름·비밀번호로 다시 들어올 수 있어요" : " · 모둠원 누구나 같은 이름·비밀번호로 함께 써요");
     $("joinView").classList.add("hidden"); $("raceView").classList.remove("hidden");
     unsubs.push(F.onSnapshot(raceRef, s => { race = s.exists() ? s.data() : null; render(true); }, e => console.error(e)));
     unsubs.push(F.onSnapshot(subRef, s => { sub = s.exists() ? s.data() : null; render(false); }, e => console.error(e)));

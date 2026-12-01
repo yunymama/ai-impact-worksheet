@@ -75,6 +75,7 @@
 .mk.sent::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid #fff}
 .mk.on{background:var(--c);border:2px solid var(--c);color:#fff}
 .total{font-family:'Black Han Sans';font-size:30px;color:var(--orange);width:76px}
+.compact .board{border-spacing:0 4px}.compact .board td{padding:4px 5px}.compact .mk{width:42px;height:34px;font-size:15px}.compact .pname{font-size:15px}.compact .total{font-size:24px}.compact .rank{font-size:18px}
 .help{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .help b.o{color:var(--orange)}
 .key{margin-top:16px;background:var(--amberbg);border-radius:16px;padding:16px 18px;font-size:14px;color:#5C2A06;line-height:1.75}
@@ -120,9 +121,10 @@
             <input class="inp" id="title" maxlength="40" value="공공데이터 미션 레이스">
           </div>
           <div class="block">
-            <h3><span class="num">2</span>제한 시간</h3>
+            <h3><span class="num">2</span>참여 방식과 제한 시간</h3>
+            <div class="chips" id="modes" style="margin-bottom:10px"><button class="chip on" data-mode="solo">🙋 개인전</button><button class="chip" data-mode="team">👥 팀전(모둠)</button></div>
             <div class="chips" id="mins"></div>
-            <p class="help" style="margin-top:10px">점수: 답 + 출처를 확인한 미션 1개 = 1점 · 모든 미션을 가장 먼저 완료한 모둠 = 보너스 1점</p>
+            <p class="help" style="margin-top:10px">점수: 답 + 출처를 확인한 미션 1개 = 1점 · 모든 미션을 가장 먼저 완료하면 보너스 1점</p>
           </div>
           <div class="block">
             <h3><span class="num">4</span>만들어 둔 레이스</h3>
@@ -153,7 +155,7 @@
       </div>
       <div id="v-missions"><div class="sites" id="sites"></div><div class="missions" id="mcards"></div></div>
       <div id="v-board" class="hidden">
-        <p class="help">학생이 답을 내면 칸이 <b class="o">주황색</b>으로 바뀌어요. 칸을 눌러 답과 출처를 보고 정답 처리해요. 참여한 모둠: <b id="nTeams">0</b></p>
+        <p class="help">학생이 답을 내면 칸이 <b class="o">주황색</b>으로 바뀌어요. 칸을 눌러 답과 출처를 보고 정답 처리해요. 참여: <b id="nTeams">0</b><span id="nUnit">명</span></p>
         <div class="bwrap" id="board"></div>
         <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px">
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-amber" id="keyBtn">채점 참고 (선생님용)</button><button class="btn btn-ghost" id="copyLink">학생 링크 복사</button><button class="btn btn-ghost" id="back">레이스 목록</button></div>
@@ -186,9 +188,10 @@ function ask(t, m, yes = "확인") { return new Promise(res => { $("qT").textCon
   const done = v => { $("ask").classList.remove("show"); $("qYes").onclick = $("qNo").onclick = null; res(v); }; $("qYes").onclick = () => done(true); $("qNo").onclick = () => done(false); }); }
 const LSM = "data-race-teacher-missions-v1";
 let missions = (() => { try { return JSON.parse(localStorage.getItem(LSM)) || null } catch (e) { return null } })() || JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
-let minutes = 25, F = null, db = null, user = null, cur = null, race = null, keys = [], subs = [], unsub = [], view = "missions", openSub = null, openI = -1;
+let mode = "solo", minutes = 25, F = null, db = null, user = null, cur = null, race = null, keys = [], subs = [], unsub = [], view = "missions", openSub = null, openI = -1;
 const saveM = () => { try { localStorage.setItem(LSM, JSON.stringify(missions)) } catch (e) {} };
 $("mins").innerHTML = [15, 20, 25, 30, 40].map(m => `<button class="chip ${m === minutes ? "on" : ""}" data-m="${m}">${m}분</button>`).join("");
+$("modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b) return; mode = b.dataset.mode; $("modes").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); });
 $("mins").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; minutes = +b.dataset.m; $("mins").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); });
 function renderMEdit() {
   $("medit").innerHTML = missions.map((m, i) => `<div class="medit ${m.on ? "" : "off"}" style="border-left:5px solid ${color(m)}">
@@ -224,7 +227,7 @@ else (async () => {
     show("home");
     listUnsub = F.onSnapshot(F.collection(db, "races"), s => {
       const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-      $("races").innerHTML = list.length ? list.map(r => `<div class="ritem"><span class="code">${esc(r.id)}</span><span class="t">${esc(r.title)}<small>${r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""} · 미션 ${(r.missions || []).length}개 · ${({ ready: "준비", running: "진행 중", paused: "멈춤", ended: "끝남" })[r.status] || ""}</small></span><button class="btn btn-navy" data-open="${esc(r.id)}">열기</button></div>`).join("") : `<p class="help">아직 없어요. 오른쪽에서 미션을 고르고 ‘레이스 방 만들기’를 눌러요.</p>`;
+      $("races").innerHTML = list.length ? list.map(r => `<div class="ritem"><span class="code">${esc(r.id)}</span><span class="t">${esc(r.title)}<small>${r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""} · ${r.mode === "team" ? "팀전" : "개인전"} · 미션 ${(r.missions || []).length}개 · ${({ ready: "준비", running: "진행 중", paused: "멈춤", ended: "끝남" })[r.status] || ""}</small></span><button class="btn btn-navy" data-open="${esc(r.id)}">열기</button></div>`).join("") : `<p class="help">아직 없어요. 오른쪽에서 미션을 고르고 ‘레이스 방 만들기’를 눌러요.</p>`;
     }, e => { console.error(e); toast("레이스 목록을 불러오지 못했어요: " + (e.code || "")); });
   });
 })();
@@ -239,7 +242,7 @@ $("create").addEventListener("click", async () => {
     let code = "";
     for (let t = 0; t < 8; t++) { code = Array.from(crypto.getRandomValues(new Uint8Array(5)), x => CH[x % CH.length]).join(""); if (!(await F.getDoc(F.doc(db, "races", code))).exists()) break; }
     await F.setDoc(F.doc(db, "races", code), { title: $("title").value.trim() || "공공데이터 미션 레이스", missions: ms.map(m => ({ site: m.site, task: m.task, rec: m.rec, kw: m.kw || "" })),
-      status: "ready", minutes, left: minutes * 60, endsAt: null, doneOrder: [], createdAt: F.serverTimestamp(), owner: user.email });
+      status: "ready", mode, minutes, left: minutes * 60, endsAt: null, doneOrder: [], createdAt: F.serverTimestamp(), owner: user.email });
     await F.setDoc(F.doc(db, "raceKeys", code), { keys: ms.map(m => m.key || "") });
     openRace(code);
   } catch (e) { console.error(e); toast("만들지 못했어요: " + (e.code || "")); }
@@ -290,14 +293,16 @@ const score = s => markN(s) + ((race.doneOrder || [])[0] === s.id ? 1 : 0);
 function ranked() { const d = race.doneOrder || []; return [...subs].sort((a, b) => score(b) - score(a) || ((d.indexOf(a.id) + 1 || 999) - (d.indexOf(b.id) + 1 || 999)) || String(a.name).localeCompare(String(b.name), "ko", { numeric: true })); }
 function renderBoard() {
   if (!race) return; const ms = race.missions || [], d = race.doneOrder || [];
-  $("nTeams").textContent = subs.length;
+  const solo = race.mode !== "team", unit = solo ? "이름" : "모둠";
+  $("nTeams").textContent = subs.length; $("nUnit").textContent = solo ? "명" : "모둠";
+  $("board").classList.toggle("compact", subs.length > 12);
   const order = [...subs].sort((a, b) => String(a.name).localeCompare(String(b.name), "ko", { numeric: true }));
   const rk = {}; let prev = null, pr = 0; ranked().forEach((s, i) => { const k = score(s) + "|" + d.indexOf(s.id); if (k !== prev) { pr = i + 1; prev = k; } rk[s.id] = pr; });
-  $("board").innerHTML = subs.length ? `<table class="board"><thead><tr><th>순위</th><th>모둠</th>${ms.map((m, i) => `<th style="color:${color(m)}">미션 ${i + 1}</th>`).join("")}<th>점수</th></tr></thead><tbody>` +
+  $("board").innerHTML = subs.length ? `<table class="board"><thead><tr><th>순위</th><th>${unit}</th>${ms.map((m, i) => `<th style="color:${color(m)}">미션 ${i + 1}</th>`).join("")}<th>점수</th></tr></thead><tbody>` +
     order.map(s => { const done = ms.length && ms.every((_, i) => (s.marks || {})[i]), o = d.indexOf(s.id);
       return `<tr class="${done ? "done" : ""}"><td class="rank r${rk[s.id]}">${rk[s.id]}</td><td class="pname">${esc(s.name)}${o === 0 ? `<small>⚡ 1등 완료 +1</small>` : done ? `<small style="background:var(--greenbg);color:var(--green)">${o + 1}번째 완료</small>` : ""}</td>` +
         ms.map((m, i) => { const on = !!(s.marks || {})[i], sent = !!(s.answers || {})[i]; return `<td><button class="mk ${on ? "on" : sent ? "sent" : ""}" style="--c:${color(m)}" data-s="${esc(s.id)}" data-i="${i}" aria-label="${esc(s.name)} 미션 ${i + 1} ${on ? "정답" : sent ? "제출됨" : "미제출"}">${on ? "✓" : i + 1}</button></td>`; }).join("") +
-        `<td class="total">${score(s)}</td></tr>`; }).join("") + `</tbody></table>` : `<p class="help" style="padding:20px;text-align:center">아직 참여한 모둠이 없어요. 학생들에게 방 코드 <b>${esc(cur)}</b>를 알려 주세요.</p>`;
+        `<td class="total">${score(s)}</td></tr>`; }).join("") + `</tbody></table>` : `<p class="help" style="padding:20px;text-align:center">아직 참여한 ${solo ? "학생" : "모둠"}이 없어요. 학생들에게 방 코드 <b>${esc(cur)}</b>를 알려 주세요.</p>`;
 }
 $("board").addEventListener("click", e => { const b = e.target.closest(".mk"); if (!b) return; openSub = b.dataset.s; openI = +b.dataset.i; refreshDlg(true); });
 function refreshDlg(openIt) {
@@ -330,7 +335,7 @@ function renderResult() {
   if (!race) return; const list = ranked(), d = race.doneOrder || [], rk = {}; let prev = null, pr = 0;
   list.forEach((s, i) => { const k = score(s) + "|" + d.indexOf(s.id); if (k !== prev) { pr = i + 1; prev = k; } rk[s.id] = pr; });
   const top = list.slice(0, 3), ord = [1, 0, 2].filter(i => top[i]);
-  $("podium").innerHTML = top.length ? ord.map(i => `<div class="pod p${i + 1}"><div class="nm">${esc(top[i].name)}</div><div class="sc">${score(top[i])}점</div><div class="b2">${rk[top[i].id]}</div></div>`).join("") : `<p class="help">아직 참여한 모둠이 없어요.</p>`;
+  $("podium").innerHTML = top.length ? ord.map(i => `<div class="pod p${i + 1}"><div class="nm">${esc(top[i].name)}</div><div class="sc">${score(top[i])}점</div><div class="b2">${rk[top[i].id]}</div></div>`).join("") : `<p class="help">아직 참여한 사람이 없어요.</p>`;
   $("reslist").innerHTML = list.slice(3).map(s => `<div class="resrow"><span class="r">${rk[s.id]}</span><span class="n">${esc(s.name)}</span><span class="s">${score(s)}점</span></div>`).join("");
   if (top.length) burst(100);
 }
