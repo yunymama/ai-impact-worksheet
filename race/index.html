@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공공데이터 미션 레이스 · 학생</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style id="base"></style>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+.join{max-width:520px;margin:0 auto}
+.join p.lead{color:var(--muted);margin-bottom:6px;line-height:1.6}
+.join .pin{letter-spacing:.35em;font-weight:800;font-size:20px}
+.join .row{display:flex;gap:10px;margin-top:18px}
+.join .row .btn{flex:1;font-size:18px;min-height:54px}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1.4em}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.top .who{flex:1 1 220px}
+.top .who b{display:block;font-size:22px;color:var(--navy)}
+.top .who span{font-size:14px;color:var(--muted)}
+.top .timer{font-size:44px;min-width:150px}
+.top .score{text-align:center;background:var(--amberbg);border-radius:18px;padding:8px 16px}
+.top .score b{display:block;font-family:'Black Han Sans';font-size:34px;color:var(--orange);line-height:1.1}
+.top .score span{font-size:12px;color:var(--amber);font-weight:700}
+.state{border-radius:16px;padding:16px 18px;margin-bottom:16px;font-weight:700;font-size:16px;line-height:1.6}
+.state.wait{background:var(--sky);color:var(--navy)}.state.end{background:#FEF2F2;color:var(--red)}
+.sites{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sites a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--sky);color:var(--navy);font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid #C9D2E8}
+.sites a i{width:10px;height:10px;border-radius:50%}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.mc{background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.mc.ok{background:#F0FDF4;border-color:#86EFAC;border-top-color:var(--green)}
+.mc .hd{display:flex;align-items:center;gap:10px}
+.mc .mn{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:'Black Han Sans';font-size:21px;flex:none}
+.mc.ok .mn{background:var(--green)}
+.mc .site{font-weight:900;color:var(--navy);font-size:15px;flex:1}
+.mc .st{font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff;color:var(--muted);border:1.5px solid var(--line);white-space:nowrap}
+.mc .st.sent{background:var(--amberbg);color:var(--amber);border-color:#F6D2B8}
+.mc .st.ok{background:var(--green);color:#fff;border-color:var(--green)}
+.mc .task{font-size:17px;font-weight:700;color:var(--slate);line-height:1.5}
+.mc .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.mc .meta a{color:#3B5BA9;font-weight:700;text-decoration:none}
+.mc label{font-size:13px;font-weight:700;color:var(--navy)}
+.mc textarea,.mc input{width:100%;font-size:15px;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--slate)}
+.mc textarea{min-height:64px;resize:vertical;line-height:1.5}
+.mc .send{align-self:flex-end}
+.mc .note{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 참여하기 -->
+  <section id="joinView" class="join">
+    <div class="tab-title display">공공데이터 <em>미션 레이스</em></div>
+    <div class="panel">
+      <p class="lead">선생님이 알려 준 <b>방 코드</b>를 넣고 모둠으로 참여해요. 모둠원은 모두 같은 <b>모둠 이름과 비밀번호</b>를 써야 같은 답안지를 함께 써요.</p>
+      <label class="field" for="room">방 코드</label>
+      <input class="inp" id="room" maxlength="8" autocomplete="off" placeholder="예: K7P2Q" style="text-transform:uppercase;font-weight:800;letter-spacing:.15em">
+      <label class="field" for="team">모둠 이름</label>
+      <input class="inp" id="team" maxlength="20" placeholder="예: 3모둠">
+      <label class="field" for="pin">모둠 비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 모둠이 정해요)</span></label>
+      <input class="inp pin" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      <div class="row"><button class="btn btn-o display" id="joinBtn">참여하기</button></div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 레이스 -->
+  <section id="raceView" class="hidden">
+    <div class="tab-title display" id="raceTitle">공공데이터 <em>미션 레이스</em></div>
+    <div class="panel">
+      <div class="top">
+        <div class="who"><b id="teamName"></b><span id="roomInfo"></span></div>
+        <div class="score"><b id="score">0</b><span>정답 미션</span></div>
+        <div class="timer" id="timer" role="timer">--:--</div>
+        <button class="btn btn-ghost" id="leave">나가기</button>
+      </div>
+      <div class="state wait hidden" id="state"></div>
+      <div class="sites" id="sites"></div>
+      <div class="missions" id="missions"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { BASE_CSS, color, urlOf, esc, fmtTime, secondsLeft } from "./common.js";
+import { connect, ready, groupKey } from "../group.js";
+document.getElementById("base").textContent = BASE_CSS;
+{
+const $ = id => document.getElementById(id);
+const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
+const LS = "data-race-student-v1";
+let race = null, sub = null, raceRef = null, subRef = null, F = null, unsubs = [], timerH = null;
+const saved = (() => { try { return JSON.parse(localStorage.getItem(LS) || "{}") } catch (e) { return {} } })();
+const urlRoom = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
+$("room").value = urlRoom || saved.room || "";
+if (!urlRoom || urlRoom === saved.room) { $("team").value = saved.team || ""; $("pin").value = saved.pin || ""; }
+$("pin").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4));
+$("room").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+if (!ready) { $("err").textContent = "선생님이 아직 서버 설정을 마치지 않았어요."; $("joinBtn").disabled = true; }
+
+async function join() {
+  const room = $("room").value.trim().toUpperCase(), team = $("team").value.trim(), pin = $("pin").value;
+  $("err").textContent = "";
+  if (!room) { $("err").textContent = "방 코드를 써 주세요."; $("room").focus(); return; }
+  if (!team) { $("err").textContent = "모둠 이름을 써 주세요."; $("team").focus(); return; }
+  if (!/^\d{4}$/.test(pin)) { $("err").textContent = "모둠 비밀번호는 숫자 4자리예요."; $("pin").focus(); return; }
+  $("joinBtn").disabled = true; $("joinBtn").textContent = "들어가는 중…";
+  try {
+    const c = await connect(); F = c.F;
+    raceRef = F.doc(c.db, "races", room);
+    const rs = await F.getDoc(raceRef);
+    if (!rs.exists()) { $("err").textContent = "그런 방 코드가 없어요. 선생님 화면의 코드를 다시 확인해 주세요."; return; }
+    const id = await groupKey(room, team, pin);
+    subRef = F.doc(c.db, "races", room, "subs", id);
+    const ss = await F.getDoc(subRef);
+    if (!ss.exists()) await F.setDoc(subRef, { name: team, answers: {}, marks: {}, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
+    try { localStorage.setItem(LS, JSON.stringify({ room, team, pin })) } catch (e) {}
+    $("teamName").textContent = team; $("roomInfo").textContent = "방 코드 " + room + " · 모둠원 누구나 같은 이름·비밀번호로 함께 써요";
+    $("joinView").classList.add("hidden"); $("raceView").classList.remove("hidden");
+    unsubs.push(F.onSnapshot(raceRef, s => { race = s.exists() ? s.data() : null; render(true); }, e => console.error(e)));
+    unsubs.push(F.onSnapshot(subRef, s => { sub = s.exists() ? s.data() : null; render(false); }, e => console.error(e)));
+    timerH = setInterval(tickTimer, 250);
+  } catch (e) { console.error(e); $("err").textContent = "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."; }
+  finally { $("joinBtn").disabled = false; $("joinBtn").textContent = "참여하기"; }
+}
+$("joinBtn").addEventListener("click", join);
+["room", "team", "pin"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) join(); }));
+$("leave").addEventListener("click", () => { unsubs.forEach(u => u()); unsubs = []; clearInterval(timerH); race = sub = null; $("raceView").classList.add("hidden"); $("joinView").classList.remove("hidden"); });
+
+const open = () => race && race.status === "running" && secondsLeft(race) > 0;
+function tickTimer() {
+  if (!race) return;
+  const s = secondsLeft(race); $("timer").textContent = fmtTime(s); $("timer").classList.toggle("warn", s <= 60 && s > 0 && race.status === "running");
+  const o = open(); if (o !== tickTimer.last) { tickTimer.last = o; render(false); }
+}
+let built = "";
+function render(raceChanged) {
+  if (!race) { $("state").className = "state end"; $("state").textContent = "레이스가 없어졌어요. 선생님께 방 코드를 다시 물어봐요."; $("missions").innerHTML = ""; return; }
+  $("raceTitle").innerHTML = esc(race.title || "공공데이터 미션 레이스");
+  const ms = race.missions || [], marks = (sub && sub.marks) || {}, ans = (sub && sub.answers) || {}, o = open();
+  $("score").textContent = Object.values(marks).filter(Boolean).length;
+  const st = $("state");
+  if (race.status === "ready") { st.className = "state wait"; st.textContent = "⏳ 선생님이 레이스를 시작하면 미션 칸이 열려요. 미리 미션과 사이트를 살펴봐요!"; }
+  else if (race.status === "paused") { st.className = "state wait"; st.textContent = "⏸ 잠깐 멈췄어요. 선생님 안내를 들어요."; }
+  else if (!o) { st.className = "state end"; st.textContent = "⏰ 레이스가 끝났어요. 이제 답을 낼 수 없어요. 결과를 기다려요!"; }
+  else st.className = "state hidden";
+  const sig = JSON.stringify(ms.map(m => [m.site, m.task, m.rec, m.kw]));
+  if (sig !== built) {
+    built = sig;
+    const used = [...new Set(ms.map(m => m.site))];
+    $("sites").innerHTML = used.map(s => `<a href="${esc(urlOf({ site: s }) || "#")}" target="_blank" rel="noopener"><i style="background:${color({ site: s })}"></i>${esc(s)} ↗</a>`).join("");
+    $("missions").innerHTML = ms.map((m, i) => `<div class="mc" id="mc${i}" style="--c:${color(m)}">
+      <div class="hd"><div class="mn">${i + 1}</div><div class="site">${esc(m.site)}</div><span class="st" id="st${i}">미제출</span></div>
+      <div class="task">${esc(m.task)}</div>
+      <div class="meta">${m.kw ? `<span>🔍 검색 힌트: ${esc(m.kw)}</span>` : ""}${urlOf(m) ? `<a href="${esc(urlOf(m))}" target="_blank" rel="noopener">사이트 열기 ↗</a>` : ""}</div>
+      <label for="a${i}">답 <span style="font-weight:400;color:var(--muted)">(${esc(m.rec)})</span></label>
+      <textarea id="a${i}" maxlength="200" data-i="${i}"></textarea>
+      <label for="s${i}">출처 <span style="font-weight:400;color:var(--muted)">(데이터 이름, 기준 시점, 지점 등)</span></label>
+      <input id="s${i}" maxlength="200" data-i="${i}">
+      <button class="btn btn-o send" data-send="${i}">제출하기</button>
+      <span class="note" id="nt${i}"></span></div>`).join("");
+  }
+  ms.forEach((m, i) => {
+    const a = ans[i] || ans[String(i)], ok = !!marks[i];
+    const card = $("mc" + i); if (!card) return;
+    card.classList.toggle("ok", ok);
+    const stEl = $("st" + i); stEl.className = "st" + (ok ? " ok" : a ? " sent" : ""); stEl.textContent = ok ? "✓ 정답!" : a ? "제출함 · 채점 중" : "미제출";
+    const ta = $("a" + i), si = $("s" + i);
+    if (a && !ta.dataset.dirty) { ta.value = a.a || ""; si.value = a.s || ""; }
+    ta.disabled = si.disabled = ok || !o;
+    card.querySelector("[data-send]").disabled = ok || !o;
+    $("nt" + i).textContent = ok ? "선생님이 정답으로 확인했어요." : a ? "고쳐서 다시 제출할 수 있어요." : "";
+  });
+}
+document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.i !== undefined && e.target.closest(".mc")) { const i = e.target.dataset.i; $("a" + i).dataset.dirty = "1"; } });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-send]"); if (!b) return;
+  const i = +b.dataset.send, a = $("a" + i).value.trim(), s = $("s" + i).value.trim();
+  if (!a) { toast("답을 먼저 써 주세요."); $("a" + i).focus(); return; }
+  if (!s) { toast("출처도 함께 써야 점수를 받아요!"); $("s" + i).focus(); return; }
+  if (!open()) { toast("지금은 답을 낼 수 없어요."); return; }
+  b.disabled = true; b.textContent = "제출 중…";
+  try {
+    await F.updateDoc(subRef, { ["answers." + i]: { a, s, at: F.serverTimestamp() }, updatedAt: F.serverTimestamp() });
+    delete $("a" + i).dataset.dirty; toast(`미션 ${i + 1} 제출했어요! 선생님이 확인하면 ✓가 떠요.`);
+  } catch (err) { console.error(err); toast(err && err.code === "permission-denied" ? "지금은 제출할 수 없어요. (레이스가 끝났거나 멈춤)" : "제출하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally { b.textContent = "제출하기"; render(false); }
+});
+}
+</script>
+</body>
+</html>
