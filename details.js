@@ -1,0 +1,30 @@
+// 교사용 페이지와 '내 활동지' 페이지가 함께 쓰는 활동지 정보와 자세히 보기 화면
+export const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export const E=v=>esc(v)||"<span style='color:var(--muted)'>-</span>";
+export const dl=pairs=>`<dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join("")}</dl>`;
+export const fmt=ts=>ts&&ts.toDate?ts.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+export const QT=["Q1. 누구에게 이익이 되는가? (편리함)","Q2. 누구에게 불리할 수 있는가? (공정성)","Q3. 판단 근거를 설명할 수 있는가? (투명성)","Q4. 오류가 발생하면 누가 책임지는가? (책임성)"];
+export function checks(d,labels){return `<dl><dt>스스로 점검</dt><dd>${labels.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`}
+export const DETAILS={
+  impact:{session:"1차시",name:"AI 의사결정의 영향",col:"worksheets",page:"index.html",key:"ai-impact-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.cardName||"사례 미선택"}`,
+    detail:d=>dl([["분야",d.cat],["AI의 역할",d.role],["활용 데이터",d.data]])+
+      QT.map((t,i)=>`<div class="qa"><b>${t}</b><p>${E((d.q||[])[i])}</p>${(d.qw||[])[i]?`<small>맡은 사람: ${esc(d.qw[i])}</small>`:""}</div>`).join("")+
+      dl([["결론",d.verdict],["이유",d.why],["필요한 규칙",d.rule]])+checks(d,["데이터와 역할을 말할 수 있다","이익·불리한 사람을 모두 찾았다","판단 근거의 중요성을 말할 수 있다","책임에 대한 모둠 의견을 정했다","모두 한 가지 이상 의견을 냈다"])},
+  compare:{session:"1차시",name:"AI 사례 비교·분석",col:"comparisons",page:"compare.html",key:"ai-compare-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.newName||"사례 미입력"}`,
+    detail:d=>dl([["찾은 사례",d.newName],["찾은 곳",d.newSource],["문제와 해결",d.newDesc],["분야",d.cat],["분류 이유",d.catWhy]])+
+      `<table style="margin:4px 0 16px"><thead><tr><th></th><th>기존: ${E(d.baseName)}</th><th>새: ${E(d.newName)}</th></tr></thead><tbody>
+       <tr><th>활용 데이터</th><td>${E(d.baseData)}</td><td>${E(d.newData)}</td></tr><tr><th>AI의 역할</th><td>${E(d.baseRole)}</td><td>${E(d.newRole)}</td></tr><tr><th>사회적 효과</th><td>${E(d.baseEffect)}</td><td>${E(d.newEffect)}</td></tr></tbody></table>`+
+      dl([["공통점",d.same],["차이점",d.diff],["윤리 문제",(d.ethics||[]).join(", ")],["설명",d.ethicsWhy],["줄이는 방법",d.fix],["알게 된 점",d.learned]])+checks(d,["사례를 1개 더 찾았다","분야를 이유와 함께 분류했다","데이터·역할·효과를 비교했다","윤리 문제를 1가지 이상 제시했다"])},
+  search:{session:"2차시",name:"공공데이터 검색 실습",col:"datasearches",page:"datasearch.html",key:"ai-datasearch-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.area||"영역 미선택"}`,
+    detail:d=>dl([["관심 영역",d.area],["궁금한 문제",d.topic],["키워드",(d.keywords||[]).join(", ")]])+
+      (d.ds||[]).map((x,i)=>`<div class="qa"><b>데이터 ${i+1}. ${E(x.name)}</b><p>${E(x.org)} · ${E(x.fmt)} · 수정일 ${E(x.date)}${x.url&&/^https?:\/\//.test(x.url)?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</p><p>${E(x.use)}</p><small>점검: ${["관련성","최신성","분석 가능한 형식","측정 항목"].filter((c,j)=>(x.crit||[])[j]).join(", ")||"-"}</small></div>`).join("")+
+      dl([["열어 본 데이터",((d.ds||[])[+d.pick||0]||{}).name],["행의 의미",d.rowMean],["열(항목)",d.cols],["기간·단위",d.meta],["설명할 문제",d.explain],["더 필요한 데이터",d.more]])+checks(d,["관심 영역을 골랐다","키워드로 검색했다","데이터 정보를 기록했다","설명할 문제를 작성했다"])},
+  measure:{session:"2차시",name:"우리 팀 정리 틀 · 프롬프트",col:"measures",page:"measure.html",key:"ai-measure-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.problem||"문제 미입력"}`,
+    detail:d=>dl([["우리 문제",d.problem],["나타낼 방법",(d.kinds||[]).join(", ")],["보완 질문",d.fix],["사용 데이터",d.data],["확인할 지표",d.indicator],["요청할 분석",d.request],["결과 형식",(d.formats||[]).join(", ")]])+
+      `<div class="qa"><b>우리 팀 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
+      dl([["사용한 AI",d.tool],["핵심 패턴",d.patterns],["추가로 볼 데이터",d.aiMore],["의심스러운 점",d.verify]])+checks(d,["숫자·빈도·위치·시간·변화량으로 표현 확인","관련 데이터를 찾을 수 있는지 검토","의견뿐인 부분은 보완 질문 작성","정리 틀로 프롬프트 작성"])},
+};

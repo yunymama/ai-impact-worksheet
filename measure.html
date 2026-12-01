@@ -189,6 +189,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script type="module">
 import { firebaseConfig } from "./firebase-config.js";
+import { rememberClass } from "./nav.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 let doc,getDoc,setDoc,serverTimestamp;
 {
@@ -295,7 +296,7 @@ $("#submit").addEventListener("click",async()=>{
   try{
     const ref=doc(db,"measures",docId(user.uid,S.classCode)),p=payload(),old=await getDoc(ref);
     await setDoc(ref,Object.assign({},p,{updatedAt:serverTimestamp()},old.exists()?{createdAt:old.data().createdAt}:{createdAt:serverTimestamp()}));
-    lastSent=JSON.stringify(p);
+    lastSent=JSON.stringify(p);rememberClass(S.classCode);
     msg.textContent=`제출했어요! (${new Date().toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}) 고친 뒤 다시 제출하면 덮어써요.`;
   }catch(err){console.error(err);msg.textContent=err&&err.code==="permission-denied"?"제출이 거절됐어요. 글자 수가 너무 길거나 서버 규칙 설정을 확인해야 해요.":"제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
   finally{$("#submit").disabled=false}

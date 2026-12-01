@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* 학생이 이 기기에서 제출한 활동지를 차시별로 모아 보는 페이지 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);--ok:#1f9d63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 60px;width:100%}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.note{color:var(--muted);font-size:14px;margin:0 0 18px}
+h2{font:400 26px Jua,sans-serif;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--paper);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 0 var(--line)}
+.card .act{font:400 21px Jua,sans-serif;margin:0}
+.card .meta{font-size:14px;color:var(--muted)}
+.card .sum{font-weight:600}
+.st{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px;margin-right:6px}
+.st.done{background:#d9f2e5;color:#14653f}.st.draft{background:#ffe3cf;color:#8a3d0c}.st.none{background:var(--tint);color:var(--muted)}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.prog .t{flex:1;max-width:160px;height:8px;border-radius:9px;background:var(--tint);overflow:hidden}.prog .t i{display:block;height:100%;background:var(--orange)}
+.card p{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;background:var(--tint);color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--orange);color:#fff}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.center{text-align:center;color:var(--muted);padding:40px 10px}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+.dh{background:var(--navy);color:#fff;padding:18px 22px}
+.dh h3{font:400 26px Jua,sans-serif;margin:0}.dh p{margin:2px 0 0;color:#c9d2e8;font-size:14px}
+.db{padding:18px 22px;max-height:70vh;overflow:auto}
+.db dl{display:grid;grid-template-columns:8em 1fr;gap:8px 12px;margin:0 0 16px}
+.db dt{font-weight:800;color:var(--orange)}.db dd{margin:0;white-space:pre-wrap}
+.db table{width:100%;border-collapse:collapse;font-size:15px}.db th,.db td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.qa{border-left:4px solid var(--line);padding:4px 0 4px 12px;margin-bottom:12px}
+.qa b{display:block}.qa p{margin:2px 0 0;white-space:pre-wrap}.qa small{color:var(--muted)}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.db dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 · 학생용</div>
+  <h1>📂 내 활동지</h1>
+  <p>이 기기에서 쓰고 제출한 활동지를 차시별로 모아 볼 수 있어요. 눌러서 다시 보거나 이어서 고칠 수 있어요.</p>
+</div></header>
+<main class="wrap">
+  <div class="banner" id="banner" hidden></div>
+  <p class="note">※ 활동지는 쓴 기기(브라우저)에 묶여 있어요. 다른 컴퓨터나 시크릿 창에서 쓴 활동지는 여기에 보이지 않으니, 그 기기에서 확인해 주세요.</p>
+  <div id="list"><p class="center">활동지를 불러오는 중이에요…</p></div>
+</main>
+<dialog id="detail"><div class="dh"><h3 id="dTitle"></h3><p id="dSub"></p></div><div class="db" id="dBody"></div>
+  <div class="df"><a class="btn" id="dEdit" href="#">이어서 고치기</a><button class="btn pri" id="dClose">닫기</button></div></dialog>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { DETAILS, esc, fmt } from "./details.js";
+import "./nav.js";
+const FB="https://www.gstatic.com/firebasejs/10.14.1/";
+{
+const $=s=>document.querySelector(s);
+const ORDER=["impact","compare","search","measure"];
+const SUM={impact:d=>d.cardName,compare:d=>d.newName,search:d=>[d.area,d.topic].filter(Boolean).join(" · "),measure:d=>d.problem};
+const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
+const readLS=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+// 찾아볼 수업 코드: 제출할 때 기억한 코드 + 각 활동지에 지금 적힌 코드 + 링크의 코드
+const codes=new Set(readLS("ai-my-classes")||[]);
+const drafts={};
+ORDER.forEach(k=>{const v=readLS(DETAILS[k].key);if(v){drafts[k]=v;if(v.classCode&&v.classCode.trim())codes.add(v.classCode.trim())}});
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim();if(c)codes.add(c.slice(0,30))}catch(e){}
+const hasWork=d=>d&&["group","cardName","custom","newName","newDesc","topic","problem","data","explain","patterns","why","diff"].some(k=>d[k]&&String(d[k]).trim())
+  ||(d&&Array.isArray(d.ds)&&d.ds.some(x=>x&&x.name&&x.name.trim()));
+const link=(k,code)=>{const u=new URL(DETAILS[k].page,location.href);if(code)u.searchParams.set("class",code);return u.href};
+let items=[];
+function render(){
+  const sessions=[["1차시","AI와 사회 문제 해결"],["2차시","데이터 기반 문제 탐색"]];
+  $("#list").innerHTML=sessions.map(([se,sub])=>`<h2>${se} · ${sub}</h2><div class="grid">`+ORDER.filter(k=>DETAILS[k].session===se).map(k=>{
+    const mine=items.filter(x=>x.k===k);
+    if(!mine.length)return `<div class="card"><p class="act">${DETAILS[k].name}</p><div><span class="st none">아직 없음</span></div><p class="meta">아직 이 기기에서 쓴 활동지가 없어요.</p><div class="btns"><a class="btn" href="${link(k)}">활동지 열기</a></div></div>`;
+    return mine.map(x=>{const d=x.d,p=d.progress||0;
+      const st=x.server?(x.changed?`<span class="st done">제출함</span><span class="st draft">고친 내용 제출 안 함</span>`:`<span class="st done">제출함</span>`):`<span class="st draft">작성 중 · 제출 안 함</span>`;
+      return `<div class="card"><p class="act">${DETAILS[k].name}</p><div>${st}</div>
+        <p class="sum">${esc(SUM[k](d))||"<span style='color:var(--muted);font-weight:400'>(아직 내용이 적어요)</span>"}</p>
+        <p class="meta">수업 코드 ${esc(d.classCode)||"-"} · ${esc(d.group)||"모둠 이름 없음"}${x.server&&d.updatedAt?` · ${fmt(d.updatedAt)} 제출`:""}</p>
+        ${x.server?`<div class="prog"><span class="t"><i style="width:${p*10}%"></i></span>${p}/10</div>`:""}
+        <div class="btns">${x.server?`<button type="button" class="btn pri" data-i="${items.indexOf(x)}">자세히 보기</button>`:""}<a class="btn" href="${link(k,d.classCode)}">이어서 ${x.server?"고치기":"쓰기"}</a></div></div>`}).join("")}).join("")+`</div>`).join("");
+}
+$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=items[+b.dataset.i],D=DETAILS[x.k];
+  $("#dTitle").textContent=D.title(x.d);$("#dSub").textContent=`${D.session} · ${D.name} · 수업 코드 ${x.d.classCode||"-"} · 제출 ${fmt(x.d.updatedAt)}`;
+  $("#dBody").innerHTML=D.detail(x.d);$("#dEdit").href=link(x.k,x.d.classCode);openD($("#detail"))});
+$("#dClose").addEventListener("click",()=>closeD($("#detail")));
+// 서버에 연결하지 못해도 이 기기에 저장된 작성 중 내용은 보여 줘요.
+function localOnly(){items=ORDER.filter(k=>hasWork(drafts[k])).map(k=>({k,d:Object.assign({progress:0},drafts[k]),server:false}));render()}
+const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
+if(!ready){banner("선생님이 아직 서버 설정을 마치지 않았어요. 이 기기에 저장된 내용만 보여요.");localOnly()}
+else (async()=>{
+  try{
+    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+    const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),db=F.getFirestore(app);
+    const stop=U.onAuthStateChanged(auth,async u=>{
+      if(!u){U.signInAnonymously(auth).catch(err=>{console.error(err);banner("서버에 연결하지 못했어요. 이 기기에 저장된 내용만 보여요.");localOnly()});return}
+      stop();
+      const id=c=>u.uid+"__"+encodeURIComponent(c.trim()).slice(0,300);
+      const jobs=[];ORDER.forEach(k=>codes.forEach(c=>jobs.push(F.getDoc(F.doc(db,DETAILS[k].col,id(c))).then(s=>s.exists()?{k,d:s.data()}:null).catch(err=>{console.error(err);return null}))));
+      const found=(await Promise.all(jobs)).filter(Boolean);
+      items=[];
+      ORDER.forEach(k=>{
+        found.filter(x=>x.k===k).sort((a,b)=>(b.d.updatedAt?.seconds||0)-(a.d.updatedAt?.seconds||0)).forEach(x=>{
+          const dr=drafts[k],same=dr&&(dr.classCode||"").trim()===(x.d.classCode||"").trim();
+          // 이 기기의 작성 중 내용이 제출한 것과 다르면 표시해요.
+          const changed=same&&hasWork(dr)&&["group","members","cardName","newName","topic","problem","explain","patterns","why","diff","data"].some(f=>dr[f]!==undefined&&String(dr[f]).trim()!==String(x.d[f]??"").trim());
+          items.push({k,d:x.d,server:true,changed});
+        });
+        const dr=drafts[k];
+        if(hasWork(dr)&&!found.some(x=>x.k===k&&(x.d.classCode||"").trim()===(dr.classCode||"").trim()))items.push({k,d:Object.assign({progress:0},dr),server:false});
+      });
+      render();
+    });
+  }catch(err){console.error(err);banner("서버에 연결하지 못했어요. 이 기기에 저장된 내용만 보여요.");localOnly()}
+})();
+}
+</script>
+</body>
+</html>

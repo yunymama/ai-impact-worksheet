@@ -88,19 +88,17 @@ dialog::backdrop{background:#0b1433aa}
 <dialog id="confirm"><div class="db"><h2 style="font:400 24px Jua,sans-serif;margin:0 0 8px">삭제할까요?</h2><p id="cText"></p></div><div class="df"><button class="btn" id="cNo">취소</button><button class="btn danger" id="cYes">삭제</button></div></dialog>
 <script type="module">
 import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
+import { DETAILS as DT, E, dl } from "./details.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const QT=["Q1. 누구에게 이익이 되는가? (편리함)","Q2. 누구에게 불리할 수 있는가? (공정성)","Q3. 판단 근거를 설명할 수 있는가? (투명성)","Q4. 오류가 발생하면 누가 책임지는가? (책임성)"];
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
 if(!ready){$("#gateMsg").textContent="firebase-config.js에 Firebase 설정값을 먼저 넣어 주세요. (README 참고)";$("#login").hidden=true}
 let all=[],cur=null,unsub=null;
 const fmt=ts=>ts&&ts.toDate?ts.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const vClass=v=>v==="찬성"?"v-찬성":v==="반대"?"v-반대":v?"v-조건부":"";
-const E=v=>esc(v)||"<span style='color:var(--muted)'>-</span>";
-const dl=pairs=>`<dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join("")}</dl>`;
 const progCell=d=>`<td class="hide-sm"><span class="prog"><span class="t"><i style="width:${(d.progress||0)*10}%"></i></span>${d.progress||0}/10</span></td>`;
 const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small></td>`;
 const pct=(x,n)=>n?(x/n*100)+"%":"0";
@@ -112,10 +110,7 @@ const ACTS={
     stats:list=>{const n=list.length,cnt=v=>list.filter(d=>d.verdict===v).length,c1=cnt("찬성"),c2=cnt("조건부 찬성"),c3=cnt("반대");
       return statN(list)+`<div class="stat"><span>모둠 결론</span><div class="vbar"><i style="width:${pct(c1,n)};background:var(--ok)"></i><i style="width:${pct(c2,n)};background:var(--orange)"></i><i style="width:${pct(c3,n)};background:var(--bad)"></i></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>찬성 ${c1}</span><span><i style="background:var(--orange)"></i>조건부 찬성 ${c2}</span><span><i style="background:var(--bad)"></i>반대 ${c3}</span><span>미정 ${n-c1-c2-c3}</span></div></div>`},
-    title:d=>`${d.group||"(이름 없음)"} · ${d.cardName||"사례 미선택"}`,
-    detail:d=>dl([["분야",d.cat],["AI의 역할",d.role],["활용 데이터",d.data]])+
-      QT.map((t,i)=>`<div class="qa"><b>${t}</b><p>${E((d.q||[])[i])}</p>${(d.qw||[])[i]?`<small>맡은 사람: ${esc(d.qw[i])}</small>`:""}</div>`).join("")+
-      dl([["결론",d.verdict],["이유",d.why],["필요한 규칙",d.rule]])+checks(d,["데이터와 역할을 말할 수 있다","이익·불리한 사람을 모두 찾았다","판단 근거의 중요성을 말할 수 있다","책임에 대한 모둠 의견을 정했다","모두 한 가지 이상 의견을 냈다"]),
+    title:DT.impact.title,detail:DT.impact.detail,
     csvHead:["수업 코드","모둠","모둠원","사례 카드","분야","AI 역할","활용 데이터","Q1 이익","Q2 불리","Q3 근거","Q4 책임","결론","이유","필요한 규칙","진행(/10)","제출 시각"],
     csvRow:d=>[d.classCode,d.group,d.members,d.cardName,d.cat,d.role,d.data,...[0,1,2,3].map(i=>(d.q||[])[i]),d.verdict,d.why,d.rule,d.progress,fmt(d.updatedAt)]},
   compare:{name:"사례 비교·분석",col:"comparisons",page:"compare.html",
@@ -124,11 +119,7 @@ const ACTS={
     stats:list=>{const n=list.length,tags=["편향","프라이버시","책임성","투명성","기타"].map(t=>[t,list.filter(d=>(d.ethics||[]).includes(t)).length]);
       const cats=["교통","환경","교육","안전","기타"].map(t=>[t,list.filter(d=>d.cat===t).length]);
       return statN(list)+`<div class="stat"><span>찾은 사례 분야</span><div class="tags">${cats.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">제시한 윤리 문제</span><div class="tags">${tags.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
-    title:d=>`${d.group||"(이름 없음)"} · ${d.newName||"사례 미입력"}`,
-    detail:d=>dl([["찾은 사례",d.newName],["찾은 곳",d.newSource],["문제와 해결",d.newDesc],["분야",d.cat],["분류 이유",d.catWhy]])+
-      `<table style="margin:4px 0 16px"><thead><tr><th></th><th>기존: ${E(d.baseName)}</th><th>새: ${E(d.newName)}</th></tr></thead><tbody>
-       <tr><th>활용 데이터</th><td>${E(d.baseData)}</td><td>${E(d.newData)}</td></tr><tr><th>AI의 역할</th><td>${E(d.baseRole)}</td><td>${E(d.newRole)}</td></tr><tr><th>사회적 효과</th><td>${E(d.baseEffect)}</td><td>${E(d.newEffect)}</td></tr></tbody></table>`+
-      dl([["공통점",d.same],["차이점",d.diff],["윤리 문제",(d.ethics||[]).join(", ")],["설명",d.ethicsWhy],["줄이는 방법",d.fix],["알게 된 점",d.learned]])+checks(d,["사례를 1개 더 찾았다","분야를 이유와 함께 분류했다","데이터·역할·효과를 비교했다","윤리 문제를 1가지 이상 제시했다"]),
+    title:DT.compare.title,detail:DT.compare.detail,
     csvHead:["수업 코드","모둠","모둠원","찾은 사례","찾은 곳","문제와 해결","분야","분류 이유","기존 사례","기존 데이터","기존 역할","기존 효과","새 데이터","새 역할","새 효과","공통점","차이점","윤리 문제","윤리 설명","줄이는 방법","알게 된 점","진행(/10)","제출 시각"],
     csvRow:d=>[d.classCode,d.group,d.members,d.newName,d.newSource,d.newDesc,d.cat,d.catWhy,d.baseName,d.baseData,d.baseRole,d.baseEffect,d.newData,d.newRole,d.newEffect,d.same,d.diff,(d.ethics||[]).join(" / "),d.ethicsWhy,d.fix,d.learned,d.progress,fmt(d.updatedAt)]},
   search:{name:"데이터 검색 실습",col:"datasearches",page:"datasearch.html",
@@ -137,10 +128,7 @@ const ACTS={
     stats:list=>{const areas=["교통","환경","안전","교육","복지·생활","기타"].map(t=>[t,list.filter(d=>d.area===t).length]);
       const dsAll=list.flatMap(d=>(d.ds||[]).filter(x=>x.name)),fm=["CSV","XLSX","JSON","API","기타"].map(t=>[t,dsAll.filter(x=>x.fmt===t).length]);
       return statN(list)+`<div class="stat"><span>관심 영역</span><div class="tags">${areas.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">찾은 데이터 ${dsAll.length}개 · 형식</span><div class="tags">${fm.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
-    title:d=>`${d.group||"(이름 없음)"} · ${d.area||"영역 미선택"}`,
-    detail:d=>dl([["관심 영역",d.area],["궁금한 문제",d.topic],["키워드",(d.keywords||[]).join(", ")]])+
-      (d.ds||[]).map((x,i)=>`<div class="qa"><b>데이터 ${i+1}. ${E(x.name)}</b><p>${E(x.org)} · ${E(x.fmt)} · 수정일 ${E(x.date)}${x.url&&/^https?:\/\//.test(x.url)?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</p><p>${E(x.use)}</p><small>점검: ${["관련성","최신성","분석 가능한 형식","측정 항목"].filter((c,j)=>(x.crit||[])[j]).join(", ")||"-"}</small></div>`).join("")+
-      dl([["열어 본 데이터",((d.ds||[])[+d.pick||0]||{}).name],["행의 의미",d.rowMean],["열(항목)",d.cols],["기간·단위",d.meta],["설명할 문제",d.explain],["더 필요한 데이터",d.more]])+checks(d,["관심 영역을 골랐다","키워드로 검색했다","데이터 정보를 기록했다","설명할 문제를 작성했다"]),
+    title:DT.search.title,detail:DT.search.detail,
     csvHead:["수업 코드","모둠","모둠원","관심 영역","궁금한 문제","키워드",...[1,2,3].flatMap(n=>[`데이터${n} 이름`,`데이터${n} 기관`,`데이터${n} 형식`,`데이터${n} 수정일`,`데이터${n} 주소`,`데이터${n} 활용 가능성`]),"행의 의미","열(항목)","기간·단위","설명할 문제","더 필요한 데이터","진행(/10)","제출 시각"],
     csvRow:d=>[d.classCode,d.group,d.members,d.area,d.topic,(d.keywords||[]).join(" / "),...[0,1,2].flatMap(i=>{const x=(d.ds||[])[i]||{};return [x.name,x.org,x.fmt,x.date,x.url,x.use]}),d.rowMean,d.cols,d.meta,d.explain,d.more,d.progress,fmt(d.updatedAt)]},
   measure:{name:"정리 틀 · 프롬프트",col:"measures",page:"measure.html",
@@ -149,14 +137,10 @@ const ACTS={
     stats:list=>{const kinds=["숫자","빈도","위치","시간","변화량"].map(t=>[t,list.filter(d=>(d.kinds||[]).includes(t)).length]);
       const tools=["ChatGPT","Gemini","뤼튼","Claude","기타"].map(t=>[t,list.filter(d=>d.tool===t).length]);
       return statN(list)+`<div class="stat"><span>문제를 나타낼 방법</span><div class="tags">${kinds.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">사용한 AI</span><div class="tags">${tools.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
-    title:d=>`${d.group||"(이름 없음)"} · ${d.problem||"문제 미입력"}`,
-    detail:d=>dl([["우리 문제",d.problem],["나타낼 방법",(d.kinds||[]).join(", ")],["보완 질문",d.fix],["사용 데이터",d.data],["확인할 지표",d.indicator],["요청할 분석",d.request],["결과 형식",(d.formats||[]).join(", ")]])+
-      `<div class="qa"><b>우리 팀 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
-      dl([["사용한 AI",d.tool],["핵심 패턴",d.patterns],["추가로 볼 데이터",d.aiMore],["의심스러운 점",d.verify]])+checks(d,["숫자·빈도·위치·시간·변화량으로 표현 확인","관련 데이터를 찾을 수 있는지 검토","의견뿐인 부분은 보완 질문 작성","정리 틀로 프롬프트 작성"]),
+    title:DT.measure.title,detail:DT.measure.detail,
     csvHead:["수업 코드","모둠","모둠원","우리 문제","나타낼 방법","보완 질문","사용 데이터","확인할 지표","요청할 분석","결과 형식","프롬프트","사용한 AI","핵심 패턴","추가로 볼 데이터","의심스러운 점","진행(/10)","제출 시각"],
     csvRow:d=>[d.classCode,d.group,d.members,d.problem,(d.kinds||[]).join(" / "),d.fix,d.data,d.indicator,d.request,(d.formats||[]).join(" / "),d.prompt,d.tool,d.patterns,d.aiMore,d.verify,d.progress,fmt(d.updatedAt)]}
 };
-function checks(d,labels){return `<dl><dt>스스로 점검</dt><dd>${labels.map((c,i)=>((d.checks||[])[i]?"✅ ":"⬜ ")+c).join("\n")}</dd></dl>`}
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";
 $("#acts").innerHTML=Object.entries(ACTS).map(([k,a])=>`<button type="button" role="tab" data-act="${k}" aria-selected="${k===act}">${a.name}</button>`).join("");
 function classes(){return [...new Set(all.map(d=>d.classCode||"(코드 없음)"))].sort()}
