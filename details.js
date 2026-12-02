@@ -39,6 +39,16 @@ export const DETAILS={
       `<div class="qa"><b>1차 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
       dl([["사용한 도구",d.tool],["결과 검증",["요구사항 동작","버튼 반응","결과 표시","화면 배치","저장 유지"].map((c,i)=>((d.vc||[])[i]?"✅ ":"⬜ ")+c).join("  ")],["찾은 문제",d.r1],["수정 프롬프트",d.p2],["나아진 점",d.r2],["배움 정리",d.reflect]])+
       checks(d,["기능 요구사항 3개 이상","화면·기능·데이터 구조 설계","1차·수정 프롬프트 작성","수정 전후 비교 기록"])}},
+  plan:{session:"6차시",name:"프로젝트 기획서",col:"plans",page:"plan.html",key:"ai-plan-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.topic||"주제 미입력"}`,
+    detail:d=>{const T=v=>String(v||"").trim(),R=["기획자","디자이너","프롬프트 엔지니어","테스터"],P=["모두 의견 내기","AI 결과 검토 후 사용","파일 이름 규칙","갈등은 사용자 기준"];
+      const roles=(d.roles||[]).map((r,i)=>r&&T(r.n)?`${R[i]}: ${T(r.n)}${T(r.j)?` (${T(r.j)})`:""}`:"").filter(Boolean).join("\n");
+      return dl([["프로젝트 주제",d.topic],["문제 정의",[d.du,d.ds,d.dc,d.dn].map(T).filter(Boolean).join(" ")],["대상 사용자",d.du]])+
+      `<div class="qa"><b>문제를 찾은 과정</b><p>관찰: ${E([...(d.obsSchool||[]),...(d.obsLocal||[])].join(", "))}\n문장: ${E([d.who,d.when,d.where,d.hard].map(T).filter(Boolean).join(" "))}\n기준: ${["사회적 영향","지속가능성","기술 활용"].map((h,i)=>h+" "+"★".repeat((d.crit||[])[i]||0)).join(" · ")}\n실천 가능성: ${E(d.doable)}</p></div>`+
+      `<div class="qa"><b>팀 역할 분담</b><p>${roles?esc(roles):E("")}</p><small>약속: ${P.filter((_,i)=>(d.promises||[])[i]).join(", ")||"-"}${T(d.myRule)?" · "+esc(d.myRule):""}</small></div>`+
+      (d.bm||[]).filter(b=>b&&T(b.name)).map((b,i)=>`<div class="qa"><b>유사 서비스 ${i+1}. ${esc(b.name)}${/^https?:\/\//.test(b.url||"")?` <a href="${esc(b.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</b><p>대상: ${E(b.target)} · 기능: ${E(b.func)}\n장점: ${E(b.good)}\n한계: ${E(b.limit)}</p></div>`).join("")+
+      dl([["차별화 방향",(d.dkinds||[]).join(", ")],["차별화 전략",d.strat],["기술 요소",(d.tech||[]).join(", ")],["해결 아이디어",d.idea],["기대 효과",d.effect]])+
+      checks(d,["문제가 누구에게 왜 중요한지 말할 수 있다","역할과 책임이 정해졌다","유사 서비스의 장점·한계를 찾았다","기획서 필수 항목 7가지를 채웠다"])}},
 };
 
 // ---------- 선생님 피드백 ----------

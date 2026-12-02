@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 모둠 프로젝트 기획서 (6차시)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+<style>
+.pills.multi .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.frame{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 14px;align-items:start;margin-top:6px}
+.frame label{font-weight:800;color:var(--navy);padding-top:10px}
+:root .frame label{color:light-dark(#1E2D5A,#ffd9bf)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prompt{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.prompt .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .h b{color:var(--orange);font-size:16px}
+.prompt textarea{background:#ffffff14;color:#fff;border-color:#ffffff33;min-height:280px}
+.prompt .btn{min-height:40px;font-size:14px}
+.prompt .note2{color:#c9d2e8;font-size:13.5px;margin:8px 0 0}
+.imp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr)}.frame label{padding-top:4px}}
+</style>
+
+<style>
+.obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.obs .bx{border-radius:14px;padding:12px 14px}
+.obs .bx b{display:block;margin-bottom:8px}
+.sent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sent label{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.preview{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;margin-top:12px;font-weight:600;line-height:1.7}
+.preview b{color:#FFD9BF}
+.crit{display:grid;gap:8px;margin-top:6px}
+.crit .r{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--tint);border-radius:12px;padding:8px 12px}
+.crit .r small{color:var(--muted);font-size:13.5px}
+.stars{display:flex;gap:4px}.stars button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--paper);font-size:20px;cursor:pointer;color:#c9cfdb}
+.stars button[aria-pressed=true]{color:#F2A900;border-color:#F2C94C;background:#FFF6D9}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.role{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.role h3{margin:0 0 2px;font:400 20px Jua,sans-serif}.role p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.role input{margin-top:6px}
+.bm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bm .card{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.bm .card h3{margin:0 0 4px;font:400 20px Jua,sans-serif}
+.bm label{font-size:14px;margin:8px 0 4px}
+.plan{border:3px solid var(--navy);border-radius:16px;overflow:hidden;margin-top:12px}
+.plan .h{background:var(--navy);color:#fff;padding:12px 16px;font:400 22px Jua,sans-serif}
+.plan dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);margin:0}
+.plan dt,.plan dd{padding:10px 14px;border-top:1px solid var(--line);margin:0}
+.plan dt{font-weight:800;color:var(--orange);background:var(--tint)}
+.plan dd{white-space:pre-wrap}
+.plan dd.e{color:var(--muted)}
+@media(max-width:760px){.obs,.roles,.bm{grid-template-columns:minmax(0,1fr)}.sent{grid-template-columns:repeat(2,minmax(0,1fr))}.crit .r{grid-template-columns:minmax(0,1fr)}.plan dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 6차시 · 문제 탐색과 프로젝트 팀 설계 · 모둠 활동</div>
+  <h1>📋 우리 모둠 프로젝트 기획서</h1>
+  <p>우리 동네·학교의 문제를 찾아 정의하고, 역할을 나누고, 비슷한 서비스를 분석해서 우리만의 프로젝트 기획서를 완성해요.</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>우리 모둠</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 1번, 7번, 15번, 22번"></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>현장 관찰하기</h2>
+  <p class="desc">좋은 문제 정의는 관찰에서 시작해요. 우리가 실제로 본 장면을 골라 보세요. (여러 개 골라도 돼요)</p>
+  <div class="obs">
+    <div class="bx" style="background:var(--tint)"><b>🏫 학교 안</b><div class="pills multi" id="obsSchool"></div></div>
+    <div class="bx" style="background:var(--soft)"><b>🏘️ 지역사회</b><div class="pills multi" id="obsLocal"></div></div>
+  </div>
+  <label class="f">관찰한 장면을 한 문장으로 정리해요</label>
+  <div class="sent">
+    <div><label for="who">누가</label><input type="text" id="who" maxlength="40" placeholder="예: 우리 학교 학생들"></div>
+    <div><label for="when">언제</label><input type="text" id="when" maxlength="40" placeholder="예: 점심시간에"></div>
+    <div><label for="where">어디에서</label><input type="text" id="where" maxlength="40" placeholder="예: 급식실 앞 복도에서"></div>
+    <div><label for="hard">어떤 어려움을 겪는가?</label><input type="text" id="hard" maxlength="80" placeholder="예: 오래 줄을 서고 부딪힌다"></div>
+  </div>
+  <p class="hint2">한 사람만의 불편이 아니라 <b>여러 사람이 반복해서 겪는 상황</b>인지 확인해요.</p>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>주제 기준으로 점검하기</h2>
+  <p class="desc">문제가 크다고 좋은 주제는 아니에요. 세 가지 기준으로 별점(1~3개)을 매겨 보세요.</p>
+  <div class="crit" id="crit"></div>
+  <label class="f">“중요하지만, 우리가 실천할 수 있는 문제인가?”</label>
+  <div class="pills" id="doable"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>문제 정의 문장 만들기</h2>
+  <p class="desc"><b>대상 사용자 + 문제 상황 + 원인 또는 불편 + 해결 필요성</b>을 채우면 문제 정의 문장이 만들어져요.</p>
+  <label class="f" for="topic" style="margin-top:0">프로젝트 주제 (한 줄)</label>
+  <input type="text" id="topic" maxlength="60" placeholder="예: 급식실 혼잡을 줄이는 대기 안내 서비스">
+  <div class="frame">
+    <label for="du">대상 사용자<small>누가 겪는가?</small></label><input type="text" id="du" maxlength="60" placeholder="예: 우리 학교 학생들은">
+    <label for="ds">문제 상황<small>어떤 상황인가?</small></label><input type="text" id="ds" maxlength="100" placeholder="예: 점심시간 급식실 혼잡으로 인해">
+    <label for="dc">원인 또는 불편<small>무엇이 불편한가?</small></label><input type="text" id="dc" maxlength="100" placeholder="예: 이동 시간이 길어지고">
+    <label for="dn">해결 필요성<small>왜 해결해야 하나?</small></label><input type="text" id="dn" maxlength="100" placeholder="예: 대기 과정에서 안전 문제가 생길 수 있다.">
+  </div>
+  <div class="preview" id="defPv"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>역할 나누기</h2>
+  <p class="desc">역할 분담은 일을 나누는 것이 아니라 <b>책임을 명확히 하는 과정</b>이에요. 강점과 관심을 생각해서 정해요.</p>
+  <div class="roles" id="roles"></div>
+  <label class="f">우리 모둠 협업 약속 <span style="font-weight:400;color:var(--muted)">(지킬 약속을 모두 골라요)</span></label>
+  <ul class="checks" id="promises"></ul>
+  <label class="f" for="myRule">우리 모둠만의 약속 하나 더</label>
+  <input type="text" id="myRule" maxlength="100" placeholder="예: 회의가 끝나면 오늘 정한 일을 한 줄로 정리한다.">
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>비슷한 서비스 벤치마킹</h2>
+  <p class="desc">공공앱, 지도·민원·복지 안내·환경 정보 서비스에서 비슷한 서비스를 찾아요. 장점은 참고하고, <b>한계는 차별화의 근거</b>로 써요.</p>
+  <div class="bm" id="bm"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span>차별화 전략과 해결 아이디어</h2>
+  <p class="desc">화려한 기능보다 <b>사용자에게 실제로 더 편리한 해결책</b>을 생각해요.</p>
+  <label class="f" style="margin-top:0">어떤 점에서 다르게 만들까요?</label>
+  <div class="pills multi" id="dkinds"></div>
+  <label class="f" for="strat">우리의 차별화 전략</label>
+  <textarea id="strat" maxlength="200" rows="2" placeholder="예: 기존 급식 앱은 메뉴만 보여 주지만, 우리는 반별 입장 시간과 지금 대기 인원을 함께 보여 준다."></textarea>
+  <label class="f">활용할 기술 요소</label>
+  <div class="pills multi" id="tech"></div>
+  <label class="f" for="idea">해결 아이디어</label>
+  <textarea id="idea" maxlength="250" rows="3" placeholder="예: 급식실 대기 인원 데이터를 모아 반별 입장 시간을 추천하고, 생성형 AI가 오늘의 혼잡 안내 문장을 만들어 준다."></textarea>
+  <label class="f" for="effect">기대 효과</label>
+  <textarea id="effect" maxlength="200" rows="2" placeholder="예: 대기 시간이 줄고 복도에서 부딪히는 일이 줄어든다."></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span>기획서 완성본 확인</h2>
+  <p class="desc">위에서 쓴 내용이 기획서 필수 항목 7가지로 모였어요. 빈 곳이 있으면 채워 주세요.</p>
+  <div class="plan"><div class="h" id="pvTitle">프로젝트 기획서</div><dl id="pv"></dl></div>
+  <label class="f">스스로 점검하기</label>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import "./nav.js";
+import { setupGroup } from "./group.js";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OBS_S=["급식 대기","분리수거","안전한 이동","교실 환경","안내 정보 부족"],OBS_L=["교통","보행 안전","고령자 편의","쓰레기","공원 이용","공공시설 접근성"];
+const CRIT=[["사회적 영향","실제 사용자에게 얼마나 도움이 되나요?"],["지속가능성","한 번으로 끝나지 않고 계속 도움이 되나요?"],["기술 활용 가능성","공공데이터·AI·시각화로 해결할 수 있나요?"]];
+const DOABLE=["네, 실천할 수 있어요","조금 줄이면 할 수 있어요","다른 주제를 찾을래요"];
+const ROLES=[["기획자","📋","문제 정의, 대상 사용자, 일정 관리, 기획서 구조"],["디자이너","🎨","서비스 화면, 발표 자료, 시각 자료, 사용자 흐름"],["프롬프트 엔지니어","🪄","AI에 넣을 질문 설계, 결과 비교·수정"],["테스터","🔍","사용자 입장에서 작동 확인, 개선 의견"]];
+const PROM=["모둠 회의에서 모두 1개 이상 의견을 낸다.","AI 결과는 그대로 쓰지 않고, 모둠이 검토하고 고쳐서 쓴다.","파일 이름에 작성자와 수정 날짜를 넣어 관리한다.","갈등이 생기면 사용자에게 더 도움이 되는 쪽을 고른다."];
+const DK=["기존 서비스에 없는 기능","더 쉬운 접근 방식","더 명확한 정보 제공"],TECH=["공공데이터","생성형 AI","시각화(지도·그래프)","안내 기능","추천 기능"];
+const CHECKS=["우리 모둠이 해결하려는 문제가 누구에게 왜 중요한지 말할 수 있다.","모둠원 모두 역할과 책임이 정해졌다.","비슷한 서비스의 장점과 한계를 찾았다.","기획서 필수 항목 7가지를 모두 채웠다."];
+const BMF=[["name","서비스 이름",40,"예: ○○시 급식 정보 앱"],["url","주소(링크)",200,"https://"],["target","서비스 대상",60,"예: 학부모, 학생"],["func","제공 기능",120,"예: 오늘 메뉴, 알레르기 정보"],["good","장점 (참고할 점)",120,"예: 메뉴 사진이 커서 알아보기 쉽다"],["limit","한계 (아쉬운 점)",120,"예: 대기 인원이나 혼잡 정보는 없다"]];
+const eBm=()=>({name:"",url:"",target:"",func:"",good:"",limit:""});
+const blank=code=>({classCode:code||"",group:"",members:"",obsSchool:[],obsLocal:[],who:"",when:"",where:"",hard:"",crit:[0,0,0],doable:"",topic:"",du:"",ds:"",dc:"",dn:"",
+  roles:ROLES.map(()=>({n:"",j:""})),promises:[false,false,false,false],myRule:"",bm:[eBm(),eBm()],dkinds:[],strat:"",tech:[],idea:"",effect:"",checks:[false,false,false,false]});
+let S=blank("");
+const KEY="ai-plan-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","members","who","when","where","hard","topic","du","ds","dc","dn","myRule","strat","idea","effect"];
+
+// ---------- 화면 ----------
+const pills=(el,list,key)=>{$(el).innerHTML=list.map(v=>`<button type="button" class="pill" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join("")};
+pills("#obsSchool",OBS_S,"obsSchool");pills("#obsLocal",OBS_L,"obsLocal");pills("#doable",DOABLE,"doable");pills("#dkinds",DK,"dkinds");pills("#tech",TECH,"tech");
+$("#crit").innerHTML=CRIT.map(([h,q],i)=>`<div class="r"><b>${h}</b><small>${q}</small><div class="stars" role="group" aria-label="${h} 별점">${[1,2,3].map(n=>`<button type="button" data-crit="${i}" data-n="${n}" aria-label="${n}점" aria-pressed="false">★</button>`).join("")}</div></div>`).join("");
+$("#roles").innerHTML=ROLES.map(([h,ic,d],i)=>`<div class="role"><h3>${ic} ${h}</h3><p>${d}</p><input type="text" data-role="${i}" data-f="n" maxlength="20" placeholder="맡을 사람 (예: 7번 김민준)" aria-label="${h} 맡을 사람"><input type="text" data-role="${i}" data-f="j" maxlength="100" placeholder="우리 프로젝트에서 할 일" aria-label="${h} 할 일"></div>`).join("");
+$("#promises").innerHTML=PROM.map((c,i)=>`<li><label><input type="checkbox" id="pr${i}">${c}</label></li>`).join("");
+$("#bm").innerHTML=[0,1].map(b=>`<div class="card"><h3>서비스 ${b+1}${b?" <small style='font:600 13px Noto Sans KR;color:var(--muted)'>(선택)</small>":""}</h3>${BMF.map(([k,l,m,ph])=>`<label class="f" for="bm${b}${k}">${l}</label><input type="text" id="bm${b}${k}" data-bm="${b}" data-f="${k}" maxlength="${m}" placeholder="${ph}">`).join("")}</div>`).join("");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+
+const T=v=>String(v||"").trim();
+const defText=()=>[T(S.du),T(S.ds),T(S.dc),T(S.dn)].filter(Boolean).join(" ");
+function plan(){
+  const rl=S.roles.map((r,i)=>T(r.n)?`${ROLES[i][0]}: ${T(r.n)}${T(r.j)?` (${T(r.j)})`:""}`:"").filter(Boolean).join("\n");
+  const bm=S.bm.filter(b=>T(b.name)).map(b=>`${T(b.name)} — 장점: ${T(b.good)||"-"} / 한계: ${T(b.limit)||"-"}`).join("\n");
+  const st=[S.dkinds.length?`[${S.dkinds.join(", ")}]`:"",T(S.strat)].filter(Boolean).join(" ");
+  const ef=[T(S.effect),T(S.idea)?`(해결 아이디어: ${T(S.idea)}${S.tech.length?` · 기술: ${S.tech.join(", ")}`:""})`:""].filter(Boolean).join("\n");
+  return [["프로젝트 주제",T(S.topic)],["문제 정의",defText()],["대상 사용자",T(S.du).replace(/(은|는|이|가)$/,"")],["팀 역할 분담",rl],["유사 서비스 분석",bm],["차별화 전략",st],["기대 효과",ef]];
+}
+function paintPlan(){
+  $("#pvTitle").textContent=(T(S.group)||"우리 모둠")+" 프로젝트 기획서";
+  $("#pv").innerHTML=plan().map(([k,v])=>`<dt>${k}</dt><dd class="${v?"":"e"}">${v?esc(v):"(아직 비어 있어요)"}</dd>`).join("");
+  const d=defText();$("#defPv").innerHTML=d?`<b>문제 정의</b><br>${esc(d)}`:`<b>문제 정의</b><br><span style="opacity:.7">네 칸을 채우면 여기에 문장이 만들어져요.</span>`;
+}
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]??""});
+  document.querySelectorAll("[data-role]").forEach(el=>{el.value=S.roles[+el.dataset.role][el.dataset.f]||""});
+  document.querySelectorAll("[data-bm]").forEach(el=>{el.value=S.bm[+el.dataset.bm][el.dataset.f]||""});
+  document.querySelectorAll(".pill").forEach(p=>{const k=p.dataset.k,v=p.dataset.v;p.setAttribute("aria-pressed",String(Array.isArray(S[k])?S[k].includes(v):S[k]===v))});
+  document.querySelectorAll("[data-crit]").forEach(b=>b.setAttribute("aria-pressed",String(S.crit[+b.dataset.crit]>=+b.dataset.n)));
+  S.promises.forEach((v,i)=>$("#pr"+i).checked=v);S.checks.forEach((v,i)=>$("#c"+i).checked=v);
+  paintPlan();progress();
+}
+const done=()=>[T(S.group),(S.obsSchool.length+S.obsLocal.length)&&T(S.hard)?"y":"",S.crit.every(x=>x>0)&&S.doable?"y":"",T(S.topic),[S.du,S.ds,S.dc,S.dn].every(T)?"y":"",
+  S.roles.filter(r=>T(r.n)).length>=3?"y":"",S.promises.some(Boolean)?"y":"",T(S.bm[0].name)&&T(S.bm[0].limit)?"y":"",T(S.strat),T(S.idea)&&T(S.effect)?"y":""].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 10 완료`;$("#progFill").style.width=n*10+"%"}
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;save();paintPlan();progress()}));
+document.addEventListener("input",e=>{const r=e.target.closest("[data-role]"),b=e.target.closest("[data-bm]");
+  if(r)S.roles[+r.dataset.role][r.dataset.f]=r.value;else if(b)S.bm[+b.dataset.bm][b.dataset.f]=b.value;else return;save();paintPlan();progress()});
+document.addEventListener("click",e=>{
+  const p=e.target.closest(".pill");if(p){const k=p.dataset.k,v=p.dataset.v;if(Array.isArray(S[k]))S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];else S[k]=S[k]===v?"":v;save();paint();return}
+  const c=e.target.closest("[data-crit]");if(c){const i=+c.dataset.crit,n=+c.dataset.n;S.crit[i]=S.crit[i]===n?0:n;save();paint()}});
+for(let i=0;i<4;i++){$("#pr"+i).addEventListener("change",e=>{S.promises[i]=e.target.checked;save();progress()});$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()})}
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+const hasWork=()=>!!(T(S.topic)||T(S.hard)||T(S.du)||T(S.idea)||T(S.bm[0].name));
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+
+// ---------- 모둠 저장·불러오기 ----------
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=T(S[k]));
+  return Object.assign(o,{obsSchool:S.obsSchool.slice(0,6),obsLocal:S.obsLocal.slice(0,6),crit:S.crit.map(x=>+x||0),doable:S.doable,
+    roles:S.roles.map(r=>({n:T(r.n),j:T(r.j)})),promises:S.promises.slice(),bm:S.bm.map(b=>{const o2={};BMF.forEach(([k])=>o2[k]=T(b[k]));return o2}),
+    dkinds:S.dkinds.slice(0,3),tech:S.tech.slice(0,5),checks:S.checks.slice(),progress:done()})};
+setupGroup({col:"plans",state:()=>S,payload,
+  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});S=n;save();paint()},
+  hasWork,setField:(k,v)=>{S[k]=v;save();paint()}});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 6차시 · 문제 탐색과 프로젝트 팀 설계",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("우리 모둠 프로젝트 기획서",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=240)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  newPage();
+  rows([["모둠원",T(S.members)]]);y+=10;
+  heading("프로젝트 기획서 (필수 항목 7가지)");rows(plan());y+=10;
+  heading("문제를 찾은 과정");rows([["관찰한 장면",[...S.obsSchool,...S.obsLocal].join(", ")],["관찰 문장",[T(S.who),T(S.when),T(S.where),T(S.hard)].filter(Boolean).join(" ")],
+    ["주제 기준",CRIT.map(([h],i)=>`${h} ${"★".repeat(S.crit[i])}${"☆".repeat(3-S.crit[i])}`).join("   ")],["실천 가능성",S.doable]]);y+=10;
+  heading("협업 약속");rows([["약속",PROM.filter((_,i)=>S.promises[i]).concat(T(S.myRule)?[T(S.myRule)]:[]).join("\n")]]);y+=10;
+  heading("벤치마킹 상세");S.bm.forEach((b,i)=>{if(i&&!T(b.name))return;rows(BMF.map(([k,l])=>[l,T(b[k])]));y+=6});
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 6차시 · 우리 모둠 프로젝트 기획서",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("프로젝트기획서_"+(T(S.group)||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>

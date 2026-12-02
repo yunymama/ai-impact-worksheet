@@ -199,6 +199,36 @@ service cloud.firestore {
       allow create, update: if isTeacher();
     }
 
+    // 6차시: 우리 모둠 프로젝트 기획서 (모둠)
+    function validPlan(d) {
+      return d.keys().hasOnly(['classCode','group','members','obsSchool','obsLocal','who','when','where','hard','crit','doable','topic','du','ds','dc','dn',
+                               'roles','promises','myRule','bm','dkinds','strat','tech','idea','effect','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'who',40) && sText(d,'when',40) && sText(d,'where',40) && sText(d,'hard',80)
+        && sText(d,'doable',20) && sText(d,'topic',60) && sText(d,'du',60) && sText(d,'ds',100) && sText(d,'dc',100) && sText(d,'dn',100)
+        && sText(d,'myRule',100) && sText(d,'strat',200) && sText(d,'idea',250) && sText(d,'effect',200)
+        && li(d.obsSchool, 6, 0) && li(d.obsLocal, 6, 0) && li(d.crit, 3, 0) && li(d.roles, 4, 0) && li(d.promises, 4, 0)
+        && li(d.bm, 2, 0) && li(d.dkinds, 3, 0) && li(d.tech, 5, 0)
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /plans/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validPlan(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validPlan(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
+    }
+
     // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
     match /rosters/{cid} {
       allow read, write: if isTeacher();
