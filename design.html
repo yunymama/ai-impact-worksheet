@@ -360,13 +360,15 @@ document.addEventListener("input",e=>{const el=e.target.closest("[data-arr]");if
 for(let i=0;i<5;i++)$("#v"+i).addEventListener("change",e=>{S.vc[i]=e.target.checked;save()});
 for(let i=0;i<4;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
 const pad=(a,n)=>Array.from({length:n},(_,i)=>(a||[])[i]||"");
+const hasAny=()=>JSON.stringify(Object.assign({},S,{classCode:"",theme:""}))!==JSON.stringify(Object.assign(blank(""),{prompt:S.prompt}))||!!S.r1;
+let direct=false;
 const mine=()=>!!(S.app.trim()||S.problem.trim()||cnt(S.st)||cnt(S.reqs)||cnt(S.screen)||cnt(S.fu)||cnt(S.dn));
 function fillEx(t){const e=EX[t];
   Object.assign(S,{theme:t,app:e.app,user:e.user,problem:e.problem,purpose:e.purpose,st:pad(e.st,5),reqs:pad(e.reqs,NR),screen:pad(e.screen,4),fu:pad(e.fu,NP),fw:pad(e.fw,NP),dn:pad(e.dn,ND),dv:pad(e.dv,ND),edited:false});
   save();paint();$("#msg").textContent=`‘${e.app}’ 예시를 채웠어요. 그대로 내지 말고 내 생각대로 고치고, 요구사항도 하나 더 써 보세요!`}
 const exDlg=$("#exDlg");let pend=null;
 $("#themes").addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const t=p.dataset.theme;
-  if(!EX[t]){S.theme=S.theme===t?"":t;save();paint();if(S.theme)$("#app").focus();return}
+  if(!EX[t]){if(hasAny()){direct=true;openD(dlg);return}S=blank(S.classCode);S.theme=t;save();paint();$("#app").focus();return}
   if(S.theme===t&&mine()){$("#msg").textContent="이미 고른 주제예요. 아래 칸을 고쳐서 내 웹앱으로 만들어 보세요.";return}
   if(mine()){pend=t;$("#exTxt").textContent=`지금 1~6번에 쓴 내용이 ‘${EX[t].app}’ 예시로 바뀌어요.`;try{exDlg.showModal()}catch(err){exDlg.setAttribute("open","")}return}
   fillEx(t)});
@@ -375,8 +377,9 @@ $("#exNo").addEventListener("click",()=>{try{exDlg.close()}catch(e){exDlg.remove
 $("#regen").addEventListener("click",()=>{S.edited=false;syncPrompt();$("#regen").hidden=true;save();progress()});
 $("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.prompt);$("#msg").textContent="프롬프트를 복사했어요. AI 입력창에 붙여 넣으세요."}catch(e){$("#prompt").select();$("#msg").textContent="프롬프트를 선택했어요. Ctrl+C로 복사하세요."}});
 const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
-$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
-$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+$("#reset").addEventListener("click",()=>{direct=false;openD(dlg)});$("#cNo").addEventListener("click",()=>{direct=false;closeD(dlg)});
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);if(direct)S.theme="✏️ 직접 정하기";save();paint();closeD(dlg);
+  $("#msg").textContent=direct?"빈 활동지로 시작해요. 내가 만들고 싶은 웹앱 이름부터 써 보세요.":"새 활동지를 시작해요.";if(direct)$("#app").focus();direct=false});
 paint();
 const hasWork=()=>!!(S.app||cnt(S.reqs)||S.problem);
 try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
