@@ -152,7 +152,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 
 <section class="step">
   <h2><span class="n">1</span>어떤 웹앱을 만들까?</h2>
-  <p class="desc">내가 실제로 써 보고 싶은 작은 웹앱을 골라요. 아래 주제를 눌러 시작하거나 직접 정해도 돼요.</p>
+  <p class="desc">내가 실제로 써 보고 싶은 작은 웹앱을 골라요. 주제를 누르면 <b>1~6번에 그 앱의 예시가 채워져요.</b> 예시를 그대로 내지 말고, 내 생각대로 고치고 더해 보세요. ‘직접 정하기’를 누르면 빈칸에서 시작해요.</p>
   <div class="theme pills" id="themes"></div>
   <div class="grid2">
     <div><label class="f" for="app">웹앱 이름</label><input type="text" id="app" maxlength="40" placeholder="예: 점심시간 풋살 리그 기록 앱"></div>
@@ -162,11 +162,6 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <input type="text" id="problem" maxlength="120" placeholder="예: 경기 결과를 종이에 적다 보니 순위를 계산하기가 번거롭다.">
   <label class="f" for="purpose">이 웹앱으로 무엇을 할 수 있게 되나요?</label>
   <input type="text" id="purpose" maxlength="120" placeholder="예: 경기 결과만 입력하면 승점과 순위표가 자동으로 정리된다.">
-  <details class="ex"><summary>예시 전체 보기: 점심시간 풋살 리그 기록 앱</summary>
-    <dl><dt>사용자</dt><dd>반 대표 학생</dd><dt>기능</dt><dd>경기 결과 기록</dd><dt>입력</dt><dd>경기한 두 팀과 점수</dd><dt>처리</dt><dd>승 3점·무 1점·패 0점으로 승점 계산</dd><dt>출력</dt><dd>승점 순 리그 순위표</dd>
-    <dt>요구사항</dt><dd>① 사용자는 경기한 두 팀과 점수를 입력할 수 있다.<br>② 사용자는 저장 버튼을 눌러 경기 결과를 기록할 수 있다.<br>③ 사용자는 승점 순으로 정렬된 순위표를 확인할 수 있다.</dd></dl>
-    <button type="button" class="btn ghost" id="fillEx" style="margin-bottom:12px">이 예시로 채워 보기</button>
-  </details>
 </section>
 
 <section class="step">
@@ -247,6 +242,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <span class="msg" id="msg" role="status"></span>
 </div></div>
 
+<dialog id="exDlg"><h3>예시로 바꿀까요?</h3><p id="exTxt"></p><div class="row"><button class="btn ghost" id="exNo">주제만 고르기</button><button class="btn pri" id="exYes">예시로 채우기</button></div></dialog>
 <dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -256,7 +252,44 @@ import { setupGroup } from "./group.js";
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const THEMES=[["⚽ 풋살 리그 기록","점심시간 풋살 리그 기록 앱"],["🏀 자유투 기록","농구 자유투 성공률 기록 앱"],["🎮 반 대항 게임 대진표","반 대항 게임 대회 대진표 앱"],["🍱 급식 메뉴 별점","오늘 급식 별점 앱"],["🏃 운동 기록","줄넘기·달리기 운동 기록 앱"],["🚸 통학로 위험 지도","우리 학교 통학로 위험 지점 지도 앱"],["✏️ 직접 정하기",""]];
+const EX={
+"⚽ 풋살 리그 기록":{app:"점심시간 풋살 리그 기록 앱",user:"우리 학년 반 대표 학생",problem:"경기 결과를 종이에 적다 보니 승점과 순위를 계산하기가 번거롭다.",purpose:"경기 결과만 입력하면 승점과 순위표가 자동으로 정리된다.",
+  st:["반 대표 학생","경기 결과 기록","경기한 두 팀과 점수","승점 계산 (승 3점·무 1점·패 0점)","승점 순 리그 순위표"],
+  reqs:["사용자는 경기한 두 팀과 점수를 입력할 수 있다.","사용자는 저장 버튼을 눌러 경기 결과를 기록할 수 있다.","사용자는 승점 순으로 정렬된 리그 순위표를 확인할 수 있다."],
+  screen:["앱 제목과 ‘경기 결과를 입력하세요’ 안내","두 팀 선택 칸과 점수 입력 칸","결과 저장 버튼과 순위표","순위, 팀, 승·무·패, 승점을 표로 보여 준다"],
+  fu:["두 팀과 점수를 넣고 저장 버튼을 누르면","같은 팀끼리 경기를 저장하려고 하면"],fw:["이긴 팀에 승점 3점, 비기면 두 팀에 1점씩 더한다","‘다른 두 팀을 골라 주세요’라고 알려 준다"],
+  dn:["팀 이름","경기 기록","팀 성적"],dv:["1반, 2반, 3반, 4반","1반 3 : 2 3반","승·무·패, 득점·실점, 승점"]},
+"🏀 자유투 기록":{app:"농구 자유투 성공률 기록 앱",user:"농구를 연습하는 학생",problem:"자유투를 몇 개 넣었는지 기억에만 의존해서 실력이 늘었는지 알기 어렵다.",purpose:"날짜별 시도·성공 수를 넣으면 성공률과 변화가 그래프로 보인다.",
+  st:["농구를 연습하는 학생","자유투 연습 기록","날짜, 시도 수, 성공 수","성공률 계산 (성공 ÷ 시도 × 100)","날짜별 성공률 꺾은선그래프"],
+  reqs:["사용자는 날짜, 시도 수, 성공 수를 입력할 수 있다.","사용자는 저장 버튼을 눌러 연습 기록을 남길 수 있다.","사용자는 날짜별 성공률을 꺾은선그래프로 확인할 수 있다.","사용자는 지금까지의 최고 성공률을 확인할 수 있다."],
+  screen:["앱 제목과 ‘오늘 연습 기록을 입력하세요’ 안내","날짜, 시도 수, 성공 수 입력 칸","기록 저장 버튼과 기록 목록","날짜별 성공률 꺾은선그래프와 최고 기록"],
+  fu:["시도 수와 성공 수를 넣고 저장 버튼을 누르면","성공 수를 시도 수보다 크게 넣으면"],fw:["성공률을 계산해 목록과 그래프에 추가한다","‘성공 수는 시도 수보다 클 수 없어요’라고 알려 준다"],
+  dn:["연습 기록","성공률","최고 기록"],dv:["12/2 시도 20, 성공 13","13 ÷ 20 = 65%","12/5 80%"]},
+"🎮 반 대항 게임 대진표":{app:"반 대항 게임 대회 대진표 앱",user:"대회를 운영하는 학생회 학생",problem:"참가 반이 많아서 대진표를 손으로 짜고 결과를 고치기가 번거롭다.",purpose:"참가 반을 넣으면 대진표가 만들어지고, 이긴 반이 자동으로 다음 라운드에 올라간다.",
+  st:["대회를 운영하는 학생","대진표 만들기와 승자 기록","참가 반 이름, 경기별 이긴 반","무작위 대진 편성, 이긴 반 다음 라운드 진출","토너먼트 대진표와 우승 반"],
+  reqs:["사용자는 참가하는 반 이름을 입력할 수 있다.","사용자는 버튼을 눌러 무작위 대진표를 만들 수 있다.","사용자는 경기마다 이긴 반을 선택할 수 있다.","사용자는 토너먼트 대진표에서 다음 라운드와 우승 반을 확인할 수 있다."],
+  screen:["대회 이름과 ‘참가 반을 입력하세요’ 안내","참가 반 입력 칸과 대진표 만들기 버튼","경기별 이긴 반 선택 버튼","토너먼트 대진표 그림과 우승 반 표시"],
+  fu:["대진표 만들기 버튼을 누르면","경기에서 이긴 반을 누르면"],fw:["참가 반을 무작위로 섞어 1라운드 대진을 만든다","그 반을 다음 라운드 칸으로 올린다"],
+  dn:["참가 반","대진","경기 결과"],dv:["1반 ~ 8반","1라운드: 1반 vs 5반","1반 승 → 준결승 진출"]},
+"🍱 급식 메뉴 별점":{app:"오늘 급식 별점 앱",user:"우리 학교 학생",problem:"학생들이 어떤 급식 메뉴를 좋아하는지 영양 선생님께 전할 방법이 없다.",purpose:"메뉴별 별점을 모아 인기 메뉴 순위를 보여 준다.",
+  st:["우리 학교 학생","급식 메뉴 별점 주기","메뉴 선택과 별 1~5개","메뉴별 평균 별점 계산","평균 별점이 높은 순 인기 메뉴 순위"],
+  reqs:["사용자는 오늘 급식 메뉴 목록을 확인할 수 있다.","사용자는 메뉴마다 별을 1~5개 줄 수 있다.","사용자는 메뉴별 평균 별점과 참여 인원을 확인할 수 있다.","사용자는 평균 별점이 높은 순서로 인기 메뉴 순위를 볼 수 있다."],
+  screen:["앱 제목과 오늘 날짜","오늘 메뉴 목록과 메뉴별 별 1~5개 버튼","별점 제출 버튼과 결과 보기 버튼","메뉴별 평균 별점 막대그래프와 인기 순위"],
+  fu:["메뉴의 별을 누르고 제출 버튼을 누르면","같은 날 한 번 더 제출하려고 하면"],fw:["그 메뉴의 별점 합계와 참여 인원을 늘리고 평균을 다시 계산한다","‘오늘은 이미 참여했어요’라고 알려 준다"],
+  dn:["메뉴","별점 기록","평균 별점"],dv:["돈가스, 김치볶음밥, 미역국","돈가스: 5, 4, 5","돈가스 4.7점 (3명)"]},
+"🏃 운동 기록":{app:"줄넘기·달리기 운동 기록 앱",user:"체력을 기르고 싶은 학생",problem:"운동을 했는지 안 했는지 잊어버려서 꾸준히 하기가 어렵다.",purpose:"운동 종류와 횟수를 기록하면 이번 주 목표 달성률을 보여 준다.",
+  st:["체력을 기르고 싶은 학생","운동 기록","운동 종류, 날짜, 횟수(분)","이번 주 합계와 목표 달성률 계산","요일별 막대그래프와 달성률(%)"],
+  reqs:["사용자는 운동 종류를 줄넘기와 달리기 중에서 고를 수 있다.","사용자는 날짜와 횟수를 입력해 운동 기록을 저장할 수 있다.","사용자는 이번 주 목표 횟수를 정할 수 있다.","사용자는 요일별 기록과 목표 달성률을 확인할 수 있다."],
+  screen:["앱 제목과 이번 주 목표","운동 종류 버튼, 날짜·횟수 입력 칸","기록 저장 버튼과 이번 주 기록 목록","요일별 막대그래프와 목표 달성률(%)"],
+  fu:["운동 종류와 횟수를 넣고 저장 버튼을 누르면","이번 주 합계가 목표를 넘으면"],fw:["이번 주 합계와 달성률을 다시 계산한다","‘목표 달성!’ 축하 메시지를 보여 준다"],
+  dn:["운동 기록","주간 목표","달성률"],dv:["12/2 줄넘기 300회","줄넘기 2000회","1500 ÷ 2000 = 75%"]},
+"🚸 통학로 위험 지도":{app:"우리 학교 통학로 위험 지점 지도 앱",user:"우리 학교 학생과 선생님",problem:"통학로 어디가 위험한지 학생들끼리만 알고 기록이 남지 않는다.",purpose:"위험한 곳을 지도에 모아 많이 신고된 곳을 한눈에 보여 준다.",
+  st:["우리 학교 학생","위험 지점 신고","지도 위 위치, 위험 종류, 설명","위치별 신고 수 집계","지도 위 표시와 신고 많은 곳 순위"],
+  reqs:["사용자는 지도에서 위험한 위치를 눌러 표시할 수 있다.","사용자는 위험 종류를 과속, 신호등 없음, 좁은 인도 중에서 고를 수 있다.","사용자는 신고된 위험 지점을 지도에서 색깔 표시로 확인할 수 있다.","사용자는 신고가 많은 위험 지점 순위를 확인할 수 있다."],
+  screen:["앱 제목과 ‘위험한 곳을 지도에서 눌러 주세요’ 안내","학교 주변 지도","위험 종류 선택 버튼과 신고 버튼","지도 위 색깔 표시와 신고 많은 곳 순위표"],
+  fu:["지도에서 위치를 누르고 위험 종류를 골라 신고하면","같은 위치에 신고가 5개 이상 모이면"],fw:["그 위치에 표시를 추가하고 신고 수를 1 늘린다","그 지점을 빨간색으로 바꿔 보여 준다"],
+  dn:["위험 지점","위험 종류","신고 수"],dv:["정문 앞 횡단보도 (위도·경도)","신호등 없음","7건"]}};
+const THEMES=[...Object.keys(EX).map(t=>[t,EX[t].app]),["✏️ 직접 정하기",""]];
 const ST=[["사용자","누가 이 기능을 쓰나요?","반 대표 학생"],["기능","어떤 행동을 할 수 있어야 하나요?","경기 결과 기록"],["입력","무엇을 입력하거나 고르나요?","두 팀과 점수"],["처리","웹앱은 무엇을 계산하거나 저장하나요?","승점 계산 (승3·무1)"],["출력","화면에서 어떤 결과를 보나요?","리그 순위표"]];
 const SC=[["위","앱 제목과 사용 안내","예: 앱 제목, ‘경기 결과를 입력하세요’ 안내"],["가운데","입력·선택하는 곳","예: 두 팀 선택 칸, 점수 입력 칸"],["아래","버튼과 결과 영역","예: 결과 저장 버튼, 순위표"],["결과 화면","결과를 보여 주는 방법","예: 순위·팀·승무패·승점을 표로"]];
 const VC=["내가 쓴 기능 요구사항이 모두 실제로 동작하는가?","버튼을 누르면 내가 의도한 반응이 나오는가?","결과가 숫자·표·그래프로 알아보기 쉽게 보이는가?","화면 배치가 내가 설계한 구조와 비슷한가?","새로고침하거나 다시 열어도 데이터가 남아 있는가?"];
@@ -326,17 +359,19 @@ document.addEventListener("input",e=>{const el=e.target.closest("[data-arr]");if
   if(a==="reqs")$("#rk"+i).innerHTML=reqCheck(el.value);if(a==="screen")preview();syncPrompt();save();progress()});
 for(let i=0;i<5;i++)$("#v"+i).addEventListener("change",e=>{S.vc[i]=e.target.checked;save()});
 for(let i=0;i<4;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
-$("#themes").addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;S.theme=S.theme===p.dataset.theme?"":p.dataset.theme;
-  if(S.theme&&p.dataset.app&&!S.app.trim())S.app=p.dataset.app;save();paint();if(S.theme&&!p.dataset.app)$("#app").focus()});
-$("#fillEx").addEventListener("click",()=>{
-  if((S.app||cnt(S.reqs))&&!confirm("지금 쓴 1~6번 내용을 풋살 리그 예시로 바꿀까요?"))return;
-  Object.assign(S,{theme:"⚽ 풋살 리그 기록",app:"점심시간 풋살 리그 기록 앱",user:"우리 학년 반 대표 학생",problem:"경기 결과를 종이에 적다 보니 승점과 순위를 계산하기가 번거롭다.",purpose:"경기 결과만 입력하면 승점과 순위표가 자동으로 정리된다.",
-    st:["반 대표 학생","경기 결과 기록","경기한 두 팀과 점수","승점 계산 (승 3점·무 1점·패 0점)","승점 순 리그 순위표"],
-    reqs:["사용자는 경기한 두 팀과 점수를 입력할 수 있다.","사용자는 저장 버튼을 눌러 경기 결과를 기록할 수 있다.","사용자는 승점 순으로 정렬된 리그 순위표를 확인할 수 있다.","",""],
-    screen:["앱 제목과 ‘경기 결과를 입력하세요’ 안내","두 팀 선택 칸과 점수 입력 칸","결과 저장 버튼과 순위표","순위, 팀, 승·무·패, 승점을 표로 보여 준다"],
-    fu:["두 팀과 점수를 넣고 저장 버튼을 누르면","같은 팀끼리 경기를 저장하려고 하면",""],fw:["이긴 팀에 승점 3점, 비기면 두 팀에 1점씩 더한다","‘다른 두 팀을 골라 주세요’라고 알려 준다",""],
-    dn:["팀 이름","경기 기록","팀 성적","",""],dv:["1반, 2반, 3반, 4반","1반 3 : 2 3반","승·무·패, 득점·실점, 승점","",""],edited:false});
-  save();paint();$("#msg").textContent="예시를 채웠어요. 이제 내 주제로 하나씩 바꿔 보세요!"});
+const pad=(a,n)=>Array.from({length:n},(_,i)=>(a||[])[i]||"");
+const mine=()=>!!(S.app.trim()||S.problem.trim()||cnt(S.st)||cnt(S.reqs)||cnt(S.screen)||cnt(S.fu)||cnt(S.dn));
+function fillEx(t){const e=EX[t];
+  Object.assign(S,{theme:t,app:e.app,user:e.user,problem:e.problem,purpose:e.purpose,st:pad(e.st,5),reqs:pad(e.reqs,NR),screen:pad(e.screen,4),fu:pad(e.fu,NP),fw:pad(e.fw,NP),dn:pad(e.dn,ND),dv:pad(e.dv,ND),edited:false});
+  save();paint();$("#msg").textContent=`‘${e.app}’ 예시를 채웠어요. 그대로 내지 말고 내 생각대로 고치고, 요구사항도 하나 더 써 보세요!`}
+const exDlg=$("#exDlg");let pend=null;
+$("#themes").addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const t=p.dataset.theme;
+  if(!EX[t]){S.theme=S.theme===t?"":t;save();paint();if(S.theme)$("#app").focus();return}
+  if(S.theme===t&&mine()){$("#msg").textContent="이미 고른 주제예요. 아래 칸을 고쳐서 내 웹앱으로 만들어 보세요.";return}
+  if(mine()){pend=t;$("#exTxt").textContent=`지금 1~6번에 쓴 내용이 ‘${EX[t].app}’ 예시로 바뀌어요.`;try{exDlg.showModal()}catch(err){exDlg.setAttribute("open","")}return}
+  fillEx(t)});
+$("#exYes").addEventListener("click",()=>{try{exDlg.close()}catch(e){exDlg.removeAttribute("open")}if(pend)fillEx(pend);pend=null});
+$("#exNo").addEventListener("click",()=>{try{exDlg.close()}catch(e){exDlg.removeAttribute("open")}if(pend){S.theme=pend;save();paint()}pend=null});
 $("#regen").addEventListener("click",()=>{S.edited=false;syncPrompt();$("#regen").hidden=true;save();progress()});
 $("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.prompt);$("#msg").textContent="프롬프트를 복사했어요. AI 입력창에 붙여 넣으세요."}catch(e){$("#prompt").select();$("#msg").textContent="프롬프트를 선택했어요. Ctrl+C로 복사하세요."}});
 const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
