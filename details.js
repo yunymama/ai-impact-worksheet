@@ -27,6 +27,18 @@ export const DETAILS={
     detail:d=>dl([["우리 문제",d.problem],["나타낼 방법",(d.kinds||[]).join(", ")],["보완 질문",d.fix],["사용 데이터",d.data],["확인할 지표",d.indicator],["요청할 분석",d.request],["결과 형식",(d.formats||[]).join(", ")]])+
       `<div class="qa"><b>우리 팀 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
       dl([["사용한 AI",d.tool],["핵심 패턴",d.patterns],["추가로 볼 데이터",d.aiMore],["의심스러운 점",d.verify]])+checks(d,["숫자·빈도·위치·시간·변화량으로 표현 확인","관련 데이터를 찾을 수 있는지 검토","의견뿐인 부분은 보완 질문 작성","정리 틀로 프롬프트 작성"])},
+  design:{session:"5차시",name:"나의 웹앱 설계 (개인)",col:"designs",page:"design.html",key:"ai-design-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.app||"앱 이름 미입력"}`,
+    detail:d=>{const L=a=>(a||[]).map(x=>String(x||"").trim());
+      return dl([["웹앱 이름",d.app],["사용자",d.user],["해결할 문제",d.problem],["할 수 있게 되는 일",d.purpose]])+
+      `<div class="qa"><b>기본 구조</b><p>${["사용자","기능","입력","처리","출력"].map((h,i)=>`${h}: ${E(L(d.st)[i])}`).join("\n")}</p></div>`+
+      `<div class="qa"><b>기능 요구사항</b><p>${L(d.reqs).filter(Boolean).map((r,i)=>`${i+1}. ${esc(r)}`).join("\n")||E("")}</p></div>`+
+      `<div class="qa"><b>화면 구조</b><p>${["위","가운데","아래","결과 화면"].map((h,i)=>`${h}: ${E(L(d.screen)[i])}`).join("\n")}</p></div>`+
+      `<div class="qa"><b>기능 구조 (사용자 행동 → 웹앱 반응)</b><p>${L(d.fu).map((u,i)=>[u,L(d.fw)[i]]).filter(([u,w])=>u||w).map(([u,w])=>`${esc(u)} → ${esc(w)}`).join("\n")||E("")}</p></div>`+
+      `<div class="qa"><b>데이터 구조</b><p>${L(d.dn).map((n,i)=>[n,L(d.dv)[i]]).filter(([n,v])=>n||v).map(([n,v])=>`${esc(n)}: ${esc(v)}`).join("\n")||E("")}</p></div>`+
+      `<div class="qa"><b>1차 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
+      dl([["사용한 도구",d.tool],["결과 검증",["요구사항 동작","버튼 반응","결과 표시","화면 배치","저장 유지"].map((c,i)=>((d.vc||[])[i]?"✅ ":"⬜ ")+c).join("  ")],["찾은 문제",d.r1],["수정 프롬프트",d.p2],["나아진 점",d.r2],["배움 정리",d.reflect]])+
+      checks(d,["기능 요구사항 3개 이상","화면·기능·데이터 구조 설계","1차·수정 프롬프트 작성","수정 전후 비교 기록"])}},
 };
 
 // ---------- 선생님 피드백 ----------

@@ -58,15 +58,25 @@ function ask(title,text,buttons){
 /* 활동지 페이지에서 부르는 함수
    col: Firestore 컬렉션, state(): 지금 활동지 상태 S, apply(d): 서버 문서를 화면에 채우기,
    payload(): 제출할 내용, hasWork(): 모둠 이름 말고 쓴 내용이 있는지, setField(id,v): 수업 코드·모둠 이름 칸 채우기 */
-export function setupGroup({col,state,apply,payload,hasWork,setField}){
-  const $=s=>document.querySelector(s),msg=t=>{$("#msg").textContent=t};
+export function setupGroup({col,state,apply,payload,hasWork,setField,solo=false}){
+  // solo: 개인 활동지. '모둠 이름' 칸을 '번호와 이름'으로 쓰고, 모둠 명단 확인은 건너뛰어요.
+  const W=t=>!solo?t:String(t)
+    .replace("(숫자 4자리 · 모둠원끼리만 알아요)","(숫자 4자리 · 나만 알아요)")
+    .replace(/수업 코드·모둠 이름·비밀번호가 같으면[^<]*/,"수업 코드·이름·비밀번호가 같으면 다른 기기에서도 내 활동지를 불러와 이어서 쓸 수 있어요. 처음 제출할 때 정한 비밀번호를 꼭 기억해 두세요.")
+    .replace(/모둠원 누구나 모둠 이름·비밀번호로 불러와 고칠 수 있어요\./,"다른 기기에서도 이름·비밀번호로 불러와 고칠 수 있어요.")
+    .replace("모둠원 누구나 불러올 수 있어요","다른 기기에서도 불러올 수 있어요")
+    .replace("다른 모둠원이 먼저 제출했어요","다른 기기에서 먼저 제출했어요")
+    .replace(/우리 모둠 활동지/g,"내 활동지").replace(/모둠 활동지/g,"내 활동지").replace(/모둠 최신 내용/g,"최신 내용")
+    .replace(/모둠 비밀번호/g,"내 비밀번호").replace(/모둠 이름/g,"이름").replace(/ · 모둠원: .*$/,"");
+  const $=s=>document.querySelector(s),msg=t=>{$("#msg").textContent=W(t)};
+  const askW=(t,x,b)=>ask(W(t),W(x),b.map(([v,l,p])=>[v,W(l),p]));
   const banner=t=>{const b=$("#banner");if(b){b.hidden=!t;b.textContent=t||""}};
   const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   const anchor=$("#group").closest(".grid2")||$("#group").parentElement;
   const box=document.createElement("div");box.className="gbox";
-  box.innerHTML=`<label class="f" for="pin">모둠 비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 모둠원끼리만 알아요)</span></label>
+  box.innerHTML=W(`<label class="f" for="pin">모둠 비밀번호 <span style="font-weight:400;color:var(--muted)">(숫자 4자리 · 모둠원끼리만 알아요)</span></label>
     <div class="row2"><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"><button type="button" class="btn ghost" id="gLoad">우리 모둠 활동지 불러오기</button></div>
-    <p class="hint" id="gHint">수업 코드·모둠 이름·비밀번호가 같으면 다른 기기에서도 우리 모둠 활동지를 불러와 함께 고칠 수 있어요. 처음 제출할 때 정한 비밀번호를 모둠원 모두 기억해 두세요.</p>`;
+    <p class="hint" id="gHint">수업 코드·모둠 이름·비밀번호가 같으면 다른 기기에서도 우리 모둠 활동지를 불러와 함께 고칠 수 있어요. 처음 제출할 때 정한 비밀번호를 모둠원 모두 기억해 두세요.</p>`);
   anchor.after(box);
   const fbBox=document.createElement("div");fbBox.hidden=true;box.after(fbBox);
   import("./details.js").then(m=>{const st2=document.createElement("style");st2.textContent=m.FB_CSS+".fbv{margin:12px 0 0}";document.head.appendChild(st2)}).catch(()=>{});
@@ -79,7 +89,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
   const chips=document.createElement("div");chips.className="gchips";chips.hidden=true;$("#group").after(chips);
   let roster=null,rosterFor=null;
   async function loadRoster(){
-    const c=state().classCode.trim();if(!ready||!c){roster=null;chips.hidden=true;return}
+    const c=state().classCode.trim();if(solo||!ready||!c){roster=null;chips.hidden=true;return}
     if(rosterFor===norm(c))return;rosterFor=norm(c);
     try{const {db,F}=await connect(),snap=await F.getDoc(F.doc(db,"classes",await classId(c)));
       if(rosterFor!==norm(c))return;
@@ -131,7 +141,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
       if(!snap.exists()){base=null;lastSent=null;msg(quiet?"":"아직 이 모둠 이름·비밀번호로 제출한 활동지가 없어요. 다 쓰고 제출하면 모둠원 누구나 불러올 수 있어요.");return}
       const d=snap.data();
       if(!quiet&&hasWork()){
-        const a=await ask("모둠 활동지를 불러올까요?",`${when(d.updatedAt)}에 제출된 우리 모둠 활동지로 바꿔요. 지금 화면에 쓴 내용은 사라져요.`,[["cancel","취소"],["load","불러오기",true]]);
+        const a=await askW("모둠 활동지를 불러올까요?",`${when(d.updatedAt)}에 제출된 우리 모둠 활동지로 바꿔요. 지금 화면에 쓴 내용은 사라져요.`,[["cancel","취소"],["load","불러오기",true]]);
         if(a!=="load"){msg("");return}
       }
       apply(d);remember();mark(d);showFb();
@@ -149,7 +159,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
       let old=await F.getDoc(ref);
       if(old.exists()&&ms(old.data().updatedAt)!==base){
         const d=old.data();
-        const a=await ask("다른 모둠원이 먼저 제출했어요",`${when(d.updatedAt)}에 우리 모둠 활동지가 제출되어 있어요. 어떻게 할까요?`,
+        const a=await askW("다른 모둠원이 먼저 제출했어요",`${when(d.updatedAt)}에 우리 모둠 활동지가 제출되어 있어요. 어떻게 할까요?`,
           [["cancel","취소"],["load","모둠 최신 내용 보기"],["over","내 내용으로 덮어쓰기",true]]);
         if(a==="load"){apply(d);remember();mark(d);msg(`모둠 최신 내용을 불러왔어요. (${when(d.updatedAt)} 제출) 고친 뒤 다시 제출하세요.`);return}
         if(a!=="over"){msg("제출을 취소했어요.");return}

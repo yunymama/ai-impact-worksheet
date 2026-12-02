@@ -166,6 +166,43 @@ service cloud.firestore {
       allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
+    // 5차시: 나의 웹앱 설계 활동지 (개인) — 문서 ID는 모둠 문서와 같은 방식(g_ + 해시: 수업 코드|이름|비밀번호)
+    function li(l, n, m) {
+      return l is list && l.size() <= n
+        && (l.size() < 1 || shortText(l[0], m)) && (l.size() < 2 || shortText(l[1], m))
+        && (l.size() < 3 || shortText(l[2], m)) && (l.size() < 4 || shortText(l[3], m))
+        && (l.size() < 5 || shortText(l[4], m));
+    }
+    function validDesign(d) {
+      return d.keys().hasOnly(['classCode','group','theme','app','user','problem','purpose','st','reqs','screen','fu','fw','dn','dv',
+                               'prompt','edited','tool','vc','r1','p2','r2','reflect','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'theme',30) && sText(d,'app',40) && sText(d,'user',60) && sText(d,'problem',120) && sText(d,'purpose',120)
+        && li(d.st, 5, 60) && li(d.reqs, 5, 120) && li(d.screen, 4, 120) && li(d.fu, 3, 120) && li(d.fw, 3, 120)
+        && li(d.dn, 5, 30) && li(d.dv, 5, 100)
+        && sText(d,'prompt',1500) && sText(d,'tool',30) && sText(d,'r1',200) && sText(d,'p2',600) && sText(d,'r2',200) && sText(d,'reflect',200)
+        && d.edited is bool
+        && d.vc is list && d.vc.size() == 5
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /designs/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validDesign(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validDesign(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+      allow create, update: if isTeacher();
+    }
+
     // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
     match /rosters/{cid} {
       allow read, write: if isTeacher();

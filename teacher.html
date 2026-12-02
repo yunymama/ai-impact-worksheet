@@ -112,7 +112,7 @@ const progCell=d=>`<td class="hide-sm"><span class="prog"><span class="t"><i sty
 const hasFb=d=>{const f=fbs[fbId(ACTS[act].col,d.id)];return f&&(f.text||(f.stamps||[]).length)};
 const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small>${hasFb(d)?'<br><span class="fbtag">💬 피드백 완료</span>':""}</td>`;
 const pct=(x,n)=>n?(x/n*100)+"%":"0";
-const statN=(list)=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0,f=list.filter(hasFb).length;return `<div class="stat"><b>${n}</b><span>제출한 모둠 · 피드백 ${f}/${n}</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
+const statN=(list,unit="모둠")=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0,f=list.filter(hasFb).length;return `<div class="stat"><b>${n}</b><span>제출한 ${unit} · 피드백 ${f}/${n}</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
 const ACTS={
   impact:{name:"AI 의사결정의 영향",col:"worksheets",page:"index.html",
     head:`<th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
@@ -149,7 +149,17 @@ const ACTS={
       return statN(list)+`<div class="stat"><span>문제를 나타낼 방법</span><div class="tags">${kinds.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div><span style="display:block;margin-top:8px">사용한 AI</span><div class="tags">${tools.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
     title:DT.measure.title,detail:DT.measure.detail,
     csvHead:["수업 코드","모둠","모둠원","우리 문제","나타낼 방법","보완 질문","사용 데이터","확인할 지표","요청할 분석","결과 형식","프롬프트","사용한 AI","핵심 패턴","추가로 볼 데이터","의심스러운 점","진행(/10)","제출 시각"],
-    csvRow:d=>[d.classCode,d.group,d.members,d.problem,(d.kinds||[]).join(" / "),d.fix,d.data,d.indicator,d.request,(d.formats||[]).join(" / "),d.prompt,d.tool,d.patterns,d.aiMore,d.verify,d.progress,fmt(d.updatedAt)]}
+    csvRow:d=>[d.classCode,d.group,d.members,d.problem,(d.kinds||[]).join(" / "),d.fix,d.data,d.indicator,d.request,(d.formats||[]).join(" / "),d.prompt,d.tool,d.patterns,d.aiMore,d.verify,d.progress,fmt(d.updatedAt)]},
+  design:{name:"웹앱 설계(5차시·개인)",col:"designs",page:"design.html",unit:"학생",
+    head:`<th>학생</th><th>웹앱</th><th>기능 요구사항</th><th class="hide-sm">프롬프트 개선</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td>${E(d.app)}${d.theme?`<br><small style="color:var(--muted)">${esc(d.theme)}</small>`:""}</td><td>${(d.reqs||[]).filter(x=>String(x).trim()).length}개</td><td class="hide-sm">${d.p2?'<span class="pill v-찬성">수정 프롬프트 ✓</span>':d.prompt?'<span class="pill">1차만</span>':"-"}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const n=list.length,r=list.map(d=>(d.reqs||[]).filter(x=>String(x).trim()).length),r3=r.filter(x=>x>=3).length,p2=list.filter(d=>d.p2).length;
+      const th={};list.forEach(d=>{const t=d.theme||"직접/미선택";th[t]=(th[t]||0)+1});
+      return statN(list,"학생")+`<div class="stat"><span>요구사항 3개 이상 ${r3}/${n} · 수정 프롬프트 ${p2}/${n}</span><div class="tags">${Object.entries(th).map(([t,c])=>`<span>${esc(t)} ${c}</span>`).join("")}</div></div>`},
+    title:DT.design.title,detail:DT.design.detail,
+    csvHead:["수업 코드","번호·이름","주제","웹앱 이름","사용자","해결할 문제","목적","사용자(구조)","기능","입력","처리","출력","요구사항1","요구사항2","요구사항3","요구사항4","요구사항5","화면 위","화면 가운데","화면 아래","결과 화면","동작","데이터","1차 프롬프트","도구","찾은 문제","수정 프롬프트","나아진 점","배움 정리","진행(/10)","제출 시각"],
+    csvRow:d=>{const L=(a,n)=>Array.from({length:n},(_,i)=>(a||[])[i]||"");return [d.classCode,d.group,d.theme,d.app,d.user,d.problem,d.purpose,...L(d.st,5),...L(d.reqs,5),...L(d.screen,4),
+      L(d.fu,3).map((u,i)=>u||L(d.fw,3)[i]?`${u} → ${L(d.fw,3)[i]}`:"").filter(Boolean).join(" / "),L(d.dn,5).map((x,i)=>x?`${x}: ${L(d.dv,5)[i]}`:"").filter(Boolean).join(" / "),d.prompt,d.tool,d.r1,d.p2,d.r2,d.reflect,d.progress,fmt(d.updatedAt)]}}
 };
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";
 $("#acts").innerHTML=Object.entries(ACTS).map(([k,a])=>`<button type="button" role="tab" data-act="${k}" aria-selected="${k===act}">${a.name}</button>`).join("");

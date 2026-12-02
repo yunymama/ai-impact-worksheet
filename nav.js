@@ -1,5 +1,5 @@
 // 학생용 활동지 위쪽 메뉴: 활동지끼리 오가고 '우리 모둠 활동지'로 갈 수 있어요.
-const PAGES=[["index.html","1차시 · 의사결정의 영향"],["compare.html","1차시 · 사례 비교·분석"],["datasearch.html","2차시 · 데이터 검색"],["measure.html","2차시 · 정리 틀·프롬프트"],["quiz.html","🧩 복습 퀴즈"],["my.html","📂 우리 모둠 활동지"]];
+const PAGES=[["index.html","1차시 · 의사결정의 영향"],["compare.html","1차시 · 사례 비교·분석"],["datasearch.html","2차시 · 데이터 검색"],["measure.html","2차시 · 정리 틀·프롬프트"],["design.html","5차시 · 웹앱 설계"],["quiz.html","🧩 복습 퀴즈"],["my.html","📂 우리 모둠 활동지"]];
 const here=(location.pathname.split("/").pop()||"index.html");
 const css=`.snav{background:#14204a;padding:0 max(4vw,14px)}.snav .in{max-width:960px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .snav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#c9d2e8;text-decoration:none;font:600 14px "Noto Sans KR",sans-serif;border-bottom:3px solid transparent;white-space:nowrap}

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 웹앱 설계 활동지 (5차시)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+<style>
+.pills.multi .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.frame{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 14px;align-items:start;margin-top:6px}
+.frame label{font-weight:800;color:var(--navy);padding-top:10px}
+:root .frame label{color:light-dark(#1E2D5A,#ffd9bf)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prompt{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.prompt .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .h b{color:var(--orange);font-size:16px}
+.prompt textarea{background:#ffffff14;color:#fff;border-color:#ffffff33;min-height:280px}
+.prompt .btn{min-height:40px;font-size:14px}
+.prompt .note2{color:#c9d2e8;font-size:13.5px;margin:8px 0 0}
+.imp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr)}.frame label{padding-top:4px}}
+</style>
+
+<style>
+.theme{display:flex;flex-wrap:wrap;gap:6px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:6px}
+.flow .c{border-radius:14px;background:var(--tint);padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.flow .c b{display:inline-block;align-self:flex-start;background:var(--orange);color:#fff;border-radius:99px;padding:0 12px;font-size:14px}
+.flow .c:first-child b{background:var(--navy)}
+.flow .c small{color:var(--muted);font-size:13px;line-height:1.4}
+.flow .c textarea{min-height:70px;font-size:15px}
+.flow .c:not(:last-child)::after{content:"›";position:absolute;right:-10px;top:8px;color:var(--orange);font:800 22px sans-serif}
+.req{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}
+.req .no{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin-top:7px}
+.req .chk{font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:6px}
+.req .chk span{border-radius:99px;padding:0 8px;font-weight:600}
+.ok{background:#d9f2e5;color:#14653f}.warn{background:#ffe3cf;color:#8a3d0c}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.phone{border:3px solid var(--navy);border-radius:22px;overflow:hidden;background:#fff;color:#22283a;font-size:13.5px;position:sticky;top:12px}
+.phone .ttl{background:var(--navy);color:#fff;font-weight:800;padding:10px 14px}
+.phone .zone{margin:8px;border:2px dashed #c9d2e8;border-radius:10px;padding:8px 10px;min-height:44px}
+.phone .zone i{display:block;font-style:normal;font-size:11.5px;color:#8a93a6;font-weight:800}
+.phone .zone.res{border-color:#EC6C1F;background:#FFF1E6}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 2em minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.pair .ar{text-align:center;color:var(--orange);font-weight:800;font-size:20px}
+.pairh{display:grid;grid-template-columns:minmax(0,1fr) 2em minmax(0,1fr);gap:8px;font-weight:800;font-size:14px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:8px;margin-top:8px}
+.round{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.round h3{font:400 20px Jua,sans-serif;margin:0 0 4px}
+.vc label{background:var(--paper);border:2px solid var(--line)}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}.flow .c:not(:last-child)::after{content:"⌄";right:12px;top:auto;bottom:-14px}.split{grid-template-columns:minmax(0,1fr)}.phone{position:static}}
+@media(max-width:560px){.pair,.pairh{grid-template-columns:minmax(0,1fr)}.pair .ar{transform:rotate(90deg)}.pairh span:nth-child(2){display:none}.drow{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 5차시 · 웹앱 설계와 프롬프트 개선 · 개인 실습</div>
+  <h1>🛠️ 나의 웹앱 설계 활동지</h1>
+  <p>만들고 싶은 웹앱의 기능 요구사항을 직접 쓰고, 화면·기능·데이터를 설계해서 생성형 AI에게 보낼 프롬프트로 바꿔요.</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>나의 정보</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">번호와 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 7 김민준"></div>
+    <div></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>어떤 웹앱을 만들까?</h2>
+  <p class="desc">내가 실제로 써 보고 싶은 작은 웹앱을 골라요. 아래 주제를 눌러 시작하거나 직접 정해도 돼요.</p>
+  <div class="theme pills" id="themes"></div>
+  <div class="grid2">
+    <div><label class="f" for="app">웹앱 이름</label><input type="text" id="app" maxlength="40" placeholder="예: 점심시간 풋살 리그 기록 앱"></div>
+    <div><label class="f" for="user">누가 사용하나요?</label><input type="text" id="user" maxlength="60" placeholder="예: 우리 학년 반 대표 학생"></div>
+  </div>
+  <label class="f" for="problem">어떤 불편이나 문제를 해결하나요? (한 문장)</label>
+  <input type="text" id="problem" maxlength="120" placeholder="예: 경기 결과를 종이에 적다 보니 순위를 계산하기가 번거롭다.">
+  <label class="f" for="purpose">이 웹앱으로 무엇을 할 수 있게 되나요?</label>
+  <input type="text" id="purpose" maxlength="120" placeholder="예: 경기 결과만 입력하면 승점과 순위표가 자동으로 정리된다.">
+  <details class="ex"><summary>예시 전체 보기: 점심시간 풋살 리그 기록 앱</summary>
+    <dl><dt>사용자</dt><dd>반 대표 학생</dd><dt>기능</dt><dd>경기 결과 기록</dd><dt>입력</dt><dd>경기한 두 팀과 점수</dd><dt>처리</dt><dd>승 3점·무 1점·패 0점으로 승점 계산</dd><dt>출력</dt><dd>승점 순 리그 순위표</dd>
+    <dt>요구사항</dt><dd>① 사용자는 경기한 두 팀과 점수를 입력할 수 있다.<br>② 사용자는 저장 버튼을 눌러 경기 결과를 기록할 수 있다.<br>③ 사용자는 승점 순으로 정렬된 순위표를 확인할 수 있다.</dd></dl>
+    <button type="button" class="btn ghost" id="fillEx" style="margin-bottom:12px">이 예시로 채워 보기</button>
+  </details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>기능 요구사항의 기본 구조</h2>
+  <p class="desc">가장 중요한 기능 하나를 골라 <b>사용자 → 기능 → 입력 → 처리 → 출력</b> 순서로 정리해요.</p>
+  <div class="flow" id="flow"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>기능 요구사항 쓰기</h2>
+  <p class="desc">“<b>사용자는 ~할 수 있다</b>” 형식으로, <b>한 문장에 한 기능</b>만 담아 3개 이상 써요. 칸 아래의 점검 표시를 보고 고쳐 보세요.</p>
+  <div id="reqs"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>화면 구조 설계</h2>
+  <p class="desc">사용자가 어디를 보고 무엇을 누를지 생각하며 화면을 위·가운데·아래로 나눠요. 오른쪽에 내 화면이 바로 그려져요.</p>
+  <div class="split">
+    <div class="frame" id="screen"></div>
+    <div class="phone" aria-hidden="true"><div class="ttl" id="pvT">웹앱 이름</div><div id="pvZ"></div></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>기능 구조 설계</h2>
+  <p class="desc">기능은 <b>사용자의 행동</b>과 <b>웹앱의 반응</b>을 함께 적어야 완성돼요.</p>
+  <div class="pairh"><span>🙋 사용자가 ~하면</span><span></span><span>💻 웹앱은 ~한다</span></div>
+  <div id="pairs"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span>데이터 구조 설계</h2>
+  <p class="desc">데이터는 앱의 기억 장치예요. 무엇을 저장할지 이름과 예시 값을 함께 적어요.</p>
+  <div class="drow" style="font-weight:800;font-size:14px;color:var(--muted)"><span>저장할 데이터</span><span>예시 값</span></div>
+  <div id="drows"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span>프롬프트로 바꾸기</h2>
+  <p class="desc">1~6번에 쓴 내용으로 프롬프트가 자동으로 만들어져요. 복사해서 바이브 코딩 도구나 생성형 AI에 넣어 보세요. 직접 고쳐도 돼요.</p>
+  <div class="prompt">
+    <div class="h"><b>1차 프롬프트</b><span><button type="button" class="btn ghost" id="regen">설계 내용으로 다시 만들기</button> <button type="button" class="btn pri" id="copy">복사하기</button></span></div>
+    <textarea id="prompt" maxlength="1500" aria-label="1차 프롬프트"></textarea>
+    <p class="note2">이름, 전화번호 같은 개인정보는 프롬프트에 넣지 않아요.</p>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span>결과 확인하고 프롬프트 고치기</h2>
+  <p class="desc">AI가 만든 웹앱을 내 기능 요구사항과 하나씩 비교해요. 하나라도 ✗라면 그것이 수정 프롬프트의 재료예요.</p>
+  <label class="f" for="tool" style="margin-top:0">사용한 AI·도구</label>
+  <input type="text" id="tool" maxlength="30" placeholder="예: ChatGPT, Gemini, Claude">
+  <label class="f">결과 검증 체크리스트</label>
+  <ul class="checks vc" id="vc"></ul>
+  <div class="round"><h3>🔍 1차 결과에서 찾은 문제</h3>
+    <textarea id="r1" maxlength="200" rows="2" placeholder="예: 비겼을 때 승점이 들어가지 않고, 새로고침하면 기록이 사라진다."></textarea></div>
+  <div class="round"><h3>✏️ 수정 프롬프트</h3>
+    <p class="hint2" style="margin:0 0 6px">불만이 아니라 <b>개선 조건</b>을 정확히 써요. 화면 → 위치와 구성, 기능 → 행동과 반응, 저장 → 저장할 값, 결과 → 표·그래프·정렬 방식.</p>
+    <textarea id="p2" maxlength="600" rows="3" placeholder="예: 비기면 두 팀 모두 승점 1점을 더해 줘. 새로고침해도 경기 기록과 순위표가 남아 있게 저장해 줘."></textarea></div>
+  <div class="round"><h3>📈 고친 뒤 나아진 점</h3>
+    <textarea id="r2" maxlength="200" rows="2" placeholder="예: 무승부 승점이 맞게 계산되고, 새로고침해도 순위표가 남는다."></textarea></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">9</span>오늘의 배움 정리</h2>
+  <label class="f" for="reflect" style="margin-top:0">1차 프롬프트와 수정 프롬프트는 무엇이 달라졌고, 결과는 얼마나 나아졌나요?</label>
+  <textarea id="reflect" maxlength="200" rows="3"></textarea>
+  <label class="f">오늘의 산출물 점검</label>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import "./nav.js";
+import { setupGroup } from "./group.js";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const THEMES=[["⚽ 풋살 리그 기록","점심시간 풋살 리그 기록 앱"],["🏀 자유투 기록","농구 자유투 성공률 기록 앱"],["🎮 반 대항 게임 대진표","반 대항 게임 대회 대진표 앱"],["🍱 급식 메뉴 별점","오늘 급식 별점 앱"],["🏃 운동 기록","줄넘기·달리기 운동 기록 앱"],["🚸 통학로 위험 지도","우리 학교 통학로 위험 지점 지도 앱"],["✏️ 직접 정하기",""]];
+const ST=[["사용자","누가 이 기능을 쓰나요?","반 대표 학생"],["기능","어떤 행동을 할 수 있어야 하나요?","경기 결과 기록"],["입력","무엇을 입력하거나 고르나요?","두 팀과 점수"],["처리","웹앱은 무엇을 계산하거나 저장하나요?","승점 계산 (승3·무1)"],["출력","화면에서 어떤 결과를 보나요?","리그 순위표"]];
+const SC=[["위","앱 제목과 사용 안내","예: 앱 제목, ‘경기 결과를 입력하세요’ 안내"],["가운데","입력·선택하는 곳","예: 두 팀 선택 칸, 점수 입력 칸"],["아래","버튼과 결과 영역","예: 결과 저장 버튼, 순위표"],["결과 화면","결과를 보여 주는 방법","예: 순위·팀·승무패·승점을 표로"]];
+const VC=["내가 쓴 기능 요구사항이 모두 실제로 동작하는가?","버튼을 누르면 내가 의도한 반응이 나오는가?","결과가 숫자·표·그래프로 알아보기 쉽게 보이는가?","화면 배치가 내가 설계한 구조와 비슷한가?","새로고침하거나 다시 열어도 데이터가 남아 있는가?"];
+const CHECKS=["기능 요구사항을 3개 이상 썼다.","화면·기능·데이터 구조를 설계했다.","1차 프롬프트와 수정 프롬프트를 썼다.","수정 전후 결과를 비교해 기록했다."];
+const NR=5,NP=3,ND=5;
+const blank=code=>({classCode:code||"",group:"",theme:"",app:"",user:"",problem:"",purpose:"",st:["","","","",""],reqs:Array(NR).fill(""),screen:["","","",""],fu:Array(NP).fill(""),fw:Array(NP).fill(""),dn:Array(ND).fill(""),dv:Array(ND).fill(""),prompt:"",edited:false,tool:"",vc:Array(5).fill(false),r1:"",p2:"",r2:"",reflect:"",checks:[false,false,false,false]});
+let S=blank("");
+const KEY="ai-design-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","app","user","problem","purpose","prompt","tool","r1","p2","r2","reflect"];
+
+// ---------- 화면 만들기 ----------
+$("#themes").innerHTML=THEMES.map(([t,a])=>`<button type="button" class="pill" data-theme="${esc(t)}" data-app="${esc(a)}" aria-pressed="false">${esc(t)}</button>`).join("");
+$("#flow").innerHTML=ST.map(([h,q,ex],i)=>`<div class="c"><b>${h}</b><small>${q}</small><textarea data-arr="st" data-i="${i}" maxlength="60" placeholder="예: ${ex}" aria-label="${h}"></textarea></div>`).join("");
+$("#reqs").innerHTML=Array.from({length:NR},(_,i)=>`<div class="req"><span class="no">${i+1}</span><div><input type="text" data-arr="reqs" data-i="${i}" maxlength="120" placeholder="${i<3?"사용자는 ":"(선택) 사용자는 "}~할 수 있다." aria-label="기능 요구사항 ${i+1}"><div class="chk" id="rk${i}"></div></div></div>`).join("");
+$("#screen").innerHTML=SC.map(([h,d,ex],i)=>`<label for="sc${i}">${h}<small>${d}</small></label><input type="text" id="sc${i}" data-arr="screen" data-i="${i}" maxlength="120" placeholder="${ex}">`).join("");
+$("#pairs").innerHTML=Array.from({length:NP},(_,i)=>`<div class="pair"><input type="text" data-arr="fu" data-i="${i}" maxlength="120" placeholder="${i===0?"예: 두 팀과 점수를 넣고 저장 버튼을 누르면":""}" aria-label="사용자 행동 ${i+1}"><span class="ar">→</span><input type="text" data-arr="fw" data-i="${i}" maxlength="120" placeholder="${i===0?"예: 이긴 팀에 승점 3점, 비기면 1점씩 더한다":""}" aria-label="웹앱 반응 ${i+1}"></div>`).join("");
+$("#drows").innerHTML=Array.from({length:ND},(_,i)=>`<div class="drow"><input type="text" data-arr="dn" data-i="${i}" maxlength="30" placeholder="${["예: 팀 이름","예: 경기 기록","예: 승점","",""][i]}" aria-label="저장할 데이터 ${i+1}"><input type="text" data-arr="dv" data-i="${i}" maxlength="100" placeholder="${["예: 1반, 2반, 3반, 4반","예: 1반 3 : 2 3반","예: 1반 3점, 3반 0점","",""][i]}" aria-label="예시 값 ${i+1}"></div>`).join("");
+$("#vc").innerHTML=VC.map((c,i)=>`<li><label><input type="checkbox" id="v${i}">${c}</label></li>`).join("");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+
+// 기능 요구사항 점검: 형식·한 기능·구체성
+const VAGUE=["등","잘","편리하게","편하게","쉽게","예쁘게","좋게","알아서","다양한","여러 가지"];
+function reqCheck(t){t=t.trim();if(!t)return "";const out=[];
+  out.push(/^(사용자|학생|선생님|관리자|사람)/.test(t)?["ok","✓ 누가"]:["warn","누가 쓰는지 앞에 써요 (사용자는 …)"]);
+  out.push(/(수 있다|수 있어야 한다|한다)\.?$/.test(t)?["ok","✓ ~할 수 있다"]:["warn","‘~할 수 있다’로 끝내요"]);
+  if(/(하고,|하며|그리고|고 ,|하거나)/.test(t)||(t.match(/할 수 있/g)||[]).length>1)out.push(["warn","한 문장에 한 기능만"]);
+  const v=VAGUE.filter(w=>new RegExp("(^|\\s)"+w+"(\\s|$|[.,])").test(t));if(v.length)out.push(["warn",`‘${v[0]}’ 대신 구체적으로`]);
+  return out.map(([c,x])=>`<span class="${c}">${esc(x)}</span>`).join("")}
+
+function build(){
+  const t=v=>String(v||"").trim(),L=[];
+  L.push(t(S.app)?`‘${t(S.app)}’ 웹앱을 만들어 줘.`:"웹앱을 만들어 줘.");
+  if(t(S.user))L.push(`사용자: ${t(S.user)}`);
+  if(t(S.problem))L.push(`해결하려는 문제: ${t(S.problem)}`);
+  if(t(S.purpose))L.push(`목적: ${t(S.purpose)}`);
+  const r=S.reqs.map(t).filter(Boolean);if(r.length){L.push("","[기능 요구사항]");r.forEach((x,i)=>L.push(`${i+1}. ${x}`))}
+  const sc=S.screen.map(t);if(sc.some(Boolean)){L.push("","[화면 구성]");SC.forEach(([h],i)=>{if(sc[i])L.push(`- ${h}: ${sc[i]}`)})}
+  const pr=S.fu.map((u,i)=>[t(u),t(S.fw[i])]).filter(([u,w])=>u||w);if(pr.length){L.push("","[동작]");pr.forEach(([u,w])=>L.push(`- 사용자가 ${u||"…"} → 웹앱은 ${w||"…"}`))}
+  const dd=S.dn.map((n,i)=>[t(n),t(S.dv[i])]).filter(([n,v])=>n||v);if(dd.length){L.push("","[저장할 데이터]");dd.forEach(([n,v])=>L.push(`- ${n||"데이터"}${v?` (예: ${v})`:""}`))}
+  L.push("","HTML 파일 하나로 만들고, 중학생이 쓰기 쉽게 버튼과 글자를 크게 해 줘.");
+  return L.join("\n").slice(0,1500);
+}
+function syncPrompt(){if(!S.edited){S.prompt=build();$("#prompt").value=S.prompt}}
+function preview(){
+  const t=v=>esc(String(v||"").trim());
+  $("#pvT").textContent=String(S.app||"").trim()||"웹앱 이름";
+  $("#pvZ").innerHTML=SC.map(([h],i)=>`<div class="zone${i===3?" res":""}"><i>${h}</i>${t(S.screen[i])||"&nbsp;"}</div>`).join("");
+}
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]??""});
+  document.querySelectorAll("[data-arr]").forEach(el=>{el.value=S[el.dataset.arr][+el.dataset.i]||""});
+  S.reqs.forEach((r,i)=>$("#rk"+i).innerHTML=reqCheck(r));
+  S.vc.forEach((v,i)=>$("#v"+i).checked=v);S.checks.forEach((v,i)=>$("#c"+i).checked=v);
+  document.querySelectorAll("#themes .pill").forEach(p=>p.setAttribute("aria-pressed",String(p.dataset.theme===S.theme)));
+  syncPrompt();$("#regen").hidden=!S.edited;preview();progress();
+}
+const cnt=a=>a.filter(x=>String(x||"").trim()).length;
+const done=()=>[S.app.trim(),S.problem.trim(),S.user.trim(),cnt(S.st)>=4?"y":"",cnt(S.reqs)>=3?"y":"",cnt(S.screen)>=3?"y":"",S.fu.some((u,i)=>u.trim()&&S.fw[i].trim())?"y":"",cnt(S.dn)>=2?"y":"",S.prompt.trim(),S.p2.trim()&&S.r1.trim()?"y":""].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 10 완료`;$("#progFill").style.width=n*10+"%"}
+const PROMPT_KEYS=["app","user","problem","purpose"];
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;
+  if(k==="prompt"){S.edited=true;$("#regen").hidden=false}else if(PROMPT_KEYS.includes(k)){syncPrompt();if(k==="app")preview()}
+  save();progress()}));
+document.addEventListener("input",e=>{const el=e.target.closest("[data-arr]");if(!el)return;const a=el.dataset.arr,i=+el.dataset.i;S[a][i]=el.value;
+  if(a==="reqs")$("#rk"+i).innerHTML=reqCheck(el.value);if(a==="screen")preview();syncPrompt();save();progress()});
+for(let i=0;i<5;i++)$("#v"+i).addEventListener("change",e=>{S.vc[i]=e.target.checked;save()});
+for(let i=0;i<4;i++)$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()});
+$("#themes").addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;S.theme=S.theme===p.dataset.theme?"":p.dataset.theme;
+  if(S.theme&&p.dataset.app&&!S.app.trim())S.app=p.dataset.app;save();paint();if(S.theme&&!p.dataset.app)$("#app").focus()});
+$("#fillEx").addEventListener("click",()=>{
+  if((S.app||cnt(S.reqs))&&!confirm("지금 쓴 1~6번 내용을 풋살 리그 예시로 바꿀까요?"))return;
+  Object.assign(S,{theme:"⚽ 풋살 리그 기록",app:"점심시간 풋살 리그 기록 앱",user:"우리 학년 반 대표 학생",problem:"경기 결과를 종이에 적다 보니 승점과 순위를 계산하기가 번거롭다.",purpose:"경기 결과만 입력하면 승점과 순위표가 자동으로 정리된다.",
+    st:["반 대표 학생","경기 결과 기록","경기한 두 팀과 점수","승점 계산 (승 3점·무 1점·패 0점)","승점 순 리그 순위표"],
+    reqs:["사용자는 경기한 두 팀과 점수를 입력할 수 있다.","사용자는 저장 버튼을 눌러 경기 결과를 기록할 수 있다.","사용자는 승점 순으로 정렬된 리그 순위표를 확인할 수 있다.","",""],
+    screen:["앱 제목과 ‘경기 결과를 입력하세요’ 안내","두 팀 선택 칸과 점수 입력 칸","결과 저장 버튼과 순위표","순위, 팀, 승·무·패, 승점을 표로 보여 준다"],
+    fu:["두 팀과 점수를 넣고 저장 버튼을 누르면","같은 팀끼리 경기를 저장하려고 하면",""],fw:["이긴 팀에 승점 3점, 비기면 두 팀에 1점씩 더한다","‘다른 두 팀을 골라 주세요’라고 알려 준다",""],
+    dn:["팀 이름","경기 기록","팀 성적","",""],dv:["1반, 2반, 3반, 4반","1반 3 : 2 3반","승·무·패, 득점·실점, 승점","",""],edited:false});
+  save();paint();$("#msg").textContent="예시를 채웠어요. 이제 내 주제로 하나씩 바꿔 보세요!"});
+$("#regen").addEventListener("click",()=>{S.edited=false;syncPrompt();$("#regen").hidden=true;save();progress()});
+$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.prompt);$("#msg").textContent="프롬프트를 복사했어요. AI 입력창에 붙여 넣으세요."}catch(e){$("#prompt").select();$("#msg").textContent="프롬프트를 선택했어요. Ctrl+C로 복사하세요."}});
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+const hasWork=()=>!!(S.app||cnt(S.reqs)||S.problem);
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+
+// ---------- 저장·불러오기 (group.js, 개인 모드) ----------
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=String(S[k]||"").trim());
+  ["st","reqs","screen","fu","fw","dn","dv"].forEach(k=>o[k]=S[k].map(x=>String(x||"").trim()));
+  return Object.assign(o,{theme:S.theme,edited:!!S.edited,vc:S.vc.slice(),checks:S.checks.slice(),progress:done()})};
+setupGroup({col:"designs",solo:true,state:()=>S,payload,
+  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});S=n;save();paint()},
+  hasWork,setField:(k,v)=>{S[k]=v;save();paint()}});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 5차시 · 웹앱 설계와 프롬프트 개선",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("나의 웹앱 설계 활동지",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"이름",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=230)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  const block=(text)=>{x.font=`400 20px ${F}`;const ls=wrap(x,text||"(비어 있음)",CW-48);for(let i=0;i<ls.length;){const room=Math.max(1,Math.floor((H-70-y-32)/30));if(room<2&&i<ls.length){newPage();continue}
+    const part=ls.slice(i,i+room),h=part.length*30+28;x.fillStyle="#1E2D5A";rr(x,M,y,CW,h,14);x.fill();x.fillStyle="#fff";x.font=`400 20px ${F}`;part.forEach((l,j)=>x.fillText(l,M+24,y+38+j*30));y+=h+10;i+=part.length;if(i<ls.length)newPage()}};
+  const tick=(labels,vals)=>labels.forEach((c,i)=>{x.font=`400 20px ${F}`;const ls=wrap(x,c,CW-40);need(ls.length*30+12);x.strokeStyle="#9aa1ad";x.lineWidth=2;x.strokeRect(M,y+4,24,24);if(vals[i]){x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("✓",M+3,y+25)}
+    x.fillStyle="#22283a";x.font=`400 20px ${F}`;ls.forEach((l,j)=>x.fillText(l,M+40,y+24+j*30));y+=ls.length*30+12});
+  const T=v=>String(v||"").trim();
+  newPage();
+  heading("1. 어떤 웹앱을 만들까?");rows([["웹앱 이름",T(S.app)],["사용자",T(S.user)],["해결할 문제",T(S.problem)],["할 수 있게 되는 일",T(S.purpose)]]);y+=10;
+  heading("2. 기능 요구사항의 기본 구조");rows(ST.map(([h],i)=>[h,T(S.st[i])]));y+=10;
+  heading("3. 기능 요구사항");rows(S.reqs.map((r,i)=>[`요구사항 ${i+1}`,T(r)]).filter(([,v],i)=>v||i<3));y+=10;
+  heading("4. 화면 구조");rows(SC.map(([h],i)=>[h,T(S.screen[i])]));y+=10;
+  heading("5. 기능 구조 (사용자 행동 → 웹앱 반응)");rows(S.fu.map((u,i)=>[`동작 ${i+1}`,T(u)||T(S.fw[i])?`${T(u)} → ${T(S.fw[i])}`:""]).filter(([,v],i)=>v||i<1));y+=10;
+  heading("6. 데이터 구조");rows(S.dn.map((n,i)=>[T(n)||`데이터 ${i+1}`,T(S.dv[i])]).filter(([k,v],i)=>v||!k.startsWith("데이터 ")||i<2));y+=10;
+  heading("7. 1차 프롬프트");block(T(S.prompt));y+=4;
+  heading("8. 결과 확인과 수정");rows([["사용한 도구",T(S.tool)]]);tick(VC,S.vc);y+=6;rows([["찾은 문제",T(S.r1)],["수정 프롬프트",T(S.p2)],["나아진 점",T(S.r2)]]);y+=10;
+  heading("9. 오늘의 배움 정리");rows([["달라진 점",T(S.reflect)]]);y+=4;tick(CHECKS,S.checks);
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 5차시 · 나의 웹앱 설계 활동지",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("웹앱설계활동지_"+(S.group.trim()||"이름")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>
