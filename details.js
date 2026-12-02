@@ -61,6 +61,21 @@ export const DETAILS={
       dl([["공공데이터",d.dset],["입력",d.din],["처리",d.dproc],["출력",d.dout],["AI·API",d.noAI?"쓸 수 없음":"사용"]])+
       `<div class="qa"><b>화면 흐름도</b><p>${fl||E("")}</p><small>오류·보완: ${E(d.errFlow)}</small></div>`+
       checks(d,["핵심 사용자 분명","문제와 기능 연결","세 화면 역할 분명","화면 이동 단순","입력·처리·출력 구체적","데이터·AI 역할 드러남"])}},
+  build:{session:"8차시",name:"웹앱 기본 구조 만들기",col:"builds",page:"build.html",key:"ai-build-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.svc||"웹앱 이름 미입력"}`,
+    detail:d=>{const T=v=>String(v||"").trim(),L=a=>(a||[]).map(T);
+      const RC=["제목·설명이 문제를 담음","처음 봐도 목적을 앎","문제와 데이터 근거 연결","메뉴·카드·버튼·입력창 있음","버튼이 예상대로 움직임","빠진 기능 찾음","글자·간격·색 대비","화면이 복잡하지 않음","휴대폰에서 안 깨짐"];
+      const TS=["화면 구조","버튼·메뉴","콘텐츠","사용자 경험"];
+      const cards=(d.cards||[]).filter(c=>c&&(T(c.t)||T(c.v))).map((c,i)=>`${i+1}) ${T(c.t)||"-"}: ${T(c.v)||"?"}`).join("\n");
+      const fx=(d.fixes||[]).filter(f=>f&&(T(f.where)||T(f.prompt))).map((f,i)=>`<div class="qa"><b>수정 ${i+1}. ${E(f.where)}</b><p>문제: ${E(f.what)}\n프롬프트: ${E(f.prompt)}</p></div>`).join("");
+      return dl([["웹앱 이름",d.svc],["플랫폼",d.tool]])+
+      `<div class="qa"><b>기본 구조</b><p>${["메인 화면","네비게이션","콘텐츠 영역","상호작용 요소"].map((h,i)=>`${h}: ${E(L(d.st)[i])}`).join("\n")}</p></div>`+
+      `<div class="qa"><b>메인 화면 네 영역</b><p>① 문제 소개: ${E(d.intro)}\n② 데이터 카드: ${d.noData?"데이터를 보여 주지 않음":(cards?esc(cards):E(""))}\n③ 해결 제안: ${E(d.solve)}\n④ 행동 버튼: ${E(d.btns)}</p><small>상단: ${E(d.top)} · 하단: ${E(d.bottom)}</small></div>`+
+      `<div class="qa"><b>메인 화면 제작 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p><small>목적: ${E(d.purpose)} · 사용자: ${E(d.user)} · 디자인: ${E((d.dz||[]).concat(T(d.extra)?[T(d.extra)]:[]).join(", "))}</small></div>`+
+      dl([["결과 확인",RC.map((c,i)=>((d.rc||[])[i]?"✅ ":"⬜ ")+c).join("  ")],["잘된 점",d.good],["고칠 점",d.fixNeed],
+        ["기능 테스트",TS.map((h,i)=>{const t=(d.tests||[])[i]||{};return `${h}: ${t.r||"미확인"}${T(t.m)?" — "+T(t.m):""}`}).join("\n")]])+fx+
+      dl([["웹앱 링크",d.url],["도움이 될 점",d.reflect],["9차시 데이터",d.next]])+
+      checks(d,["웹앱 기본 구조","메인 화면 초안","기본 기능 테스트 기록","수정·확장 프롬프트"])}},
 };
 
 // ---------- 선생님 피드백 ----------

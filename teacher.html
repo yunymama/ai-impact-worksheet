@@ -181,7 +181,18 @@ const ACTS={
     title:DT.ux.title,detail:DT.ux.detail,
     csvHead:["수업 코드","모둠","모둠원","서비스","사용자1","사용자1 원하는 도움","사용자2","사용자2 원하는 도움","겪는 문제","원하는 해결","서비스 가치","시나리오 상황","시나리오 과정","시나리오 결과","첫 화면","정보 화면","해결 화면","공공데이터","입력","처리","출력","AI 사용","흐름1","흐름2","오류·보완","진행(/10)","제출 시각"],
     csvRow:d=>{const U=i=>{const u=(d.users||[])[i]||{};return [[u.type==="기타"?u.etc:u.type,u.name].filter(Boolean).join(" · "),u.wish]},S=i=>{const s=(d.screens||[])[i]||{};return `상단: ${s.t||""} / 중심: ${s.m||""} / 하단: ${s.b||""}`},Fl=i=>(((d.flows||[])[i]||{}).steps||[]).filter(Boolean).join(" → ");
-      return [d.classCode,d.group,d.members,d.svc,...U(0),...U(1),d.need,d.want,d.value,d.sSit,d.sUse,d.sResult,S(0),S(1),S(2),d.dset,d.din,d.dproc,d.dout,d.noAI?"없음":"사용",Fl(0),Fl(1),d.errFlow,d.progress,fmt(d.updatedAt)]}}
+      return [d.classCode,d.group,d.members,d.svc,...U(0),...U(1),d.need,d.want,d.value,d.sSit,d.sUse,d.sResult,S(0),S(1),S(2),d.dset,d.din,d.dproc,d.dout,d.noAI?"없음":"사용",Fl(0),Fl(1),d.errFlow,d.progress,fmt(d.updatedAt)]}},
+  build:{name:"웹앱 기본 구조(8차시)",col:"builds",page:"build.html",
+    head:`<th>모둠</th><th>웹앱</th><th class="hide-sm">기능 테스트</th><th>수정 기록</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>{const ts=(d.tests||[]).filter(t=>t&&t.r),ok=ts.filter(t=>t.r==="통과").length,fx=(d.fixes||[]).filter(f=>f&&String(f.prompt||"").trim()).length;
+      return groupCell(d)+`<td>${E(d.svc)}${/^https?:\/\//.test(d.url||"")?` <a href="${esc(d.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</td><td class="hide-sm">${ts.length?`통과 ${ok} · 고칠 점 ${ts.length-ok}`:"-"}</td><td>${fx}건</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`},
+    stats:list=>{const TS=["화면 구조","버튼·메뉴","콘텐츠","사용자 경험"],bad=TS.map((t,i)=>[t,list.filter(d=>((d.tests||[])[i]||{}).r==="고칠 점 있음").length]);
+      const links=list.filter(d=>/^https?:\/\//.test(d.url||"")).length;
+      return statN(list)+`<div class="stat"><span>고칠 점이 나온 테스트 · 웹앱 링크 제출 ${links}</span><div class="tags">${bad.map(([t,c])=>`<span>${t} ${c}</span>`).join("")}</div></div>`},
+    title:DT.build.title,detail:DT.build.detail,
+    csvHead:["수업 코드","모둠","모둠원","웹앱 이름","플랫폼","메인 화면","네비게이션","콘텐츠 영역","상호작용 요소","문제 소개","데이터 카드","해결 제안","행동 버튼","상단","하단","목적","사용자","디자인 조건","제작 프롬프트","결과 확인(/9)","잘된 점","고칠 점","화면 구조 테스트","버튼·메뉴 테스트","콘텐츠 테스트","사용자 경험 테스트","수정1","수정2","수정3","웹앱 링크","도움이 될 점","9차시 데이터","진행(/10)","제출 시각"],
+    csvRow:d=>{const st=i=>(d.st||[])[i]||"",t=i=>{const x=(d.tests||[])[i]||{};return [x.r,x.m].filter(Boolean).join(" - ")},f=i=>{const x=(d.fixes||[])[i]||{};return [x.where,x.what,x.prompt].filter(Boolean).join(" / ")};
+      return [d.classCode,d.group,d.members,d.svc,d.tool,st(0),st(1),st(2),st(3),d.intro,d.noData?"없음":(d.cards||[]).map(c=>c&&c.t?`${c.t}: ${c.v||""}`:"").filter(Boolean).join(" / "),d.solve,d.btns,d.top,d.bottom,d.purpose,d.user,(d.dz||[]).concat(d.extra?[d.extra]:[]).join(" / "),d.prompt,(d.rc||[]).filter(Boolean).length,d.good,d.fixNeed,t(0),t(1),t(2),t(3),f(0),f(1),f(2),d.url,d.reflect,d.next,d.progress,fmt(d.updatedAt)]}}
 };
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";
 $("#acts").innerHTML=Object.entries(ACTS).map(([k,a])=>`<button type="button" role="tab" data-act="${k}" aria-selected="${k===act}">${a.name}</button>`).join("");
