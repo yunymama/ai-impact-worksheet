@@ -80,8 +80,8 @@ import { groupKey, loadGroup, saveGroup, connect, ready, pinOk, classId, pinChec
 import "./nav.js";
 {
 const $=s=>document.querySelector(s);
-const ORDER=["impact","compare","search","measure","plan"];
-const SUM={impact:d=>d.cardName,compare:d=>d.newName,search:d=>[d.area,d.topic].filter(Boolean).join(" · "),measure:d=>d.problem,plan:d=>d.topic};
+const ORDER=["impact","compare","search","measure","plan","ux"];
+const SUM={impact:d=>d.cardName,compare:d=>d.newName,search:d=>[d.area,d.topic].filter(Boolean).join(" · "),measure:d=>d.problem,plan:d=>d.topic,ux:d=>d.svc};
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
 const link=(k,code)=>{const u=new URL(DETAILS[k].page,location.href);if(code){u.searchParams.set("class",code);u.searchParams.set("load","1")}return u.href};
@@ -92,7 +92,7 @@ try{const c=(new URLSearchParams(location.search).get("class")||"").trim();if(c&
 $("#classCode").value=g.classCode||"";$("#group").value=g.group||"";$("#pin").value=g.pin||"";
 $("#pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
 function render(){
-  const sessions=[["1차시","AI와 사회 문제 해결"],["2차시","데이터 기반 문제 탐색"],["6차시","문제 탐색과 프로젝트 팀 설계"]];
+  const sessions=[["1차시","AI와 사회 문제 해결"],["2차시","데이터 기반 문제 탐색"],["6차시","문제 탐색과 프로젝트 팀 설계"],["7차시","사용자 분석과 UI/UX 기획"]];
   $("#list").innerHTML=sessions.map(([se,sub])=>`<h2>${se} · ${sub}</h2><div class="grid">`+ORDER.filter(k=>DETAILS[k].session===se).map(k=>{
     const x=items.find(i=>i.k===k);
     if(!x)return `<div class="card"><p class="act">${DETAILS[k].name}</p><div><span class="st none">아직 제출 안 함</span></div><p class="meta">우리 모둠이 아직 이 활동지를 제출하지 않았어요.</p><div class="btns"><a class="btn" href="${link(k,who.classCode)}">활동지 열기</a></div></div>`;

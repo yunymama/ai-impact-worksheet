@@ -97,7 +97,7 @@ const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ORDER=["impact","compare","search","measure","plan"],SHORT={impact:"1·영향",compare:"1·비교",search:"2·검색",measure:"2·정리 틀",plan:"6·기획서"};
+const ORDER=["impact","compare","search","measure","plan","ux"],SHORT={impact:"1·영향",compare:"1·비교",search:"2·검색",measure:"2·정리 틀",plan:"6·기획서",ux:"7·UX"};
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const msg=t=>{$("#msg").textContent=t||""};
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");

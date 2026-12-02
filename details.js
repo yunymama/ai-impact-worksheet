@@ -49,6 +49,18 @@ export const DETAILS={
       (d.bm||[]).filter(b=>b&&T(b.name)).map((b,i)=>`<div class="qa"><b>유사 서비스 ${i+1}. ${esc(b.name)}${/^https?:\/\//.test(b.url||"")?` <a href="${esc(b.url)}" target="_blank" rel="noopener">열기 ↗</a>`:""}</b><p>대상: ${E(b.target)} · 기능: ${E(b.func)}\n장점: ${E(b.good)}\n한계: ${E(b.limit)}</p></div>`).join("")+
       dl([["차별화 방향",(d.dkinds||[]).join(", ")],["차별화 전략",d.strat],["기술 요소",(d.tech||[]).join(", ")],["해결 아이디어",d.idea],["기대 효과",d.effect]])+
       checks(d,["문제가 누구에게 왜 중요한지 말할 수 있다","역할과 책임이 정해졌다","유사 서비스의 장점·한계를 찾았다","기획서 필수 항목 7가지를 채웠다"])}},
+  ux:{session:"7차시",name:"UI/UX 서비스 기획안",col:"uxplans",page:"ux.html",key:"ai-ux-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.svc||"서비스 이름 미입력"}`,
+    detail:d=>{const T=v=>String(v||"").trim(),U=d.users||[],ul=u=>[u.type==="기타"?T(u.etc)||"기타":u.type,T(u.name)].filter(Boolean).join(" · ");
+      const users=U.map((u,i)=>u?`<div class="qa"><b>사용자 ${i+1}: ${esc(ul(u))||"-"}</b><p>생활 환경: ${E(u.env)} · 디지털: ${E(u.digital)}\n언제·어디서: ${E(u.when)}\n원하는 도움: ${E(u.wish)}</p></div>`:"").join("");
+      const scr=["첫 화면","정보 확인 화면","해결 제안 화면"].map((h,i)=>{const s=(d.screens||[])[i]||{};return `${h} — 상단: ${T(s.t)||"-"} / 중심: ${T(s.m)||"-"} / 하단: ${T(s.b)||"-"}`}).join("\n");
+      const fl=(d.flows||[]).map((f,i)=>`${esc(ul(U[i]||{})||"사용자 "+(i+1))}: ${esc(((f&&f.steps)||[]).filter(T).join(" → "))||"-"}`).join("\n");
+      return dl([["서비스 이름",d.svc]])+users+dl([["겪는 문제",d.need],["원하는 해결",d.want],["서비스 가치",d.value]])+
+      `<div class="qa"><b>사용자 시나리오</b><p>상황: ${E(d.sSit)}\n사용 과정: ${E(d.sUse)}\n기대 결과: ${E(d.sResult)}</p></div>`+
+      `<div class="qa"><b>화면 설계</b><p>${esc(scr)}</p></div>`+
+      dl([["공공데이터",d.dset],["입력",d.din],["처리",d.dproc],["출력",d.dout],["AI·API",d.noAI?"쓸 수 없음":"사용"]])+
+      `<div class="qa"><b>화면 흐름도</b><p>${fl||E("")}</p><small>오류·보완: ${E(d.errFlow)}</small></div>`+
+      checks(d,["핵심 사용자 분명","문제와 기능 연결","세 화면 역할 분명","화면 이동 단순","입력·처리·출력 구체적","데이터·AI 역할 드러남"])}},
 };
 
 // ---------- 선생님 피드백 ----------

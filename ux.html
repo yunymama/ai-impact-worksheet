@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 모둠 UI/UX 서비스 기획안 (7차시)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+<style>
+.pills.multi .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.frame{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 14px;align-items:start;margin-top:6px}
+.frame label{font-weight:800;color:var(--navy);padding-top:10px}
+:root .frame label{color:light-dark(#1E2D5A,#ffd9bf)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prompt{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.prompt .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .h b{color:var(--orange);font-size:16px}
+.prompt textarea{background:#ffffff14;color:#fff;border-color:#ffffff33;min-height:280px}
+.prompt .btn{min-height:40px;font-size:14px}
+.prompt .note2{color:#c9d2e8;font-size:13.5px;margin:8px 0 0}
+.imp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr)}.frame label{padding-top:4px}}
+</style>
+
+<style>
+.utype{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ucard{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.ucard h3{margin:0 0 6px;font:400 21px Jua,sans-serif}
+.ucard label{font-size:14px;margin:8px 0 4px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cols3 .c{border-radius:14px;padding:10px 12px;background:var(--tint)}
+.cols3 .c b{display:inline-block;color:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:6px;background:var(--navy)}
+.cols3 .c:nth-child(2) b{background:#3B7DD8}.cols3 .c:nth-child(3) b{background:var(--orange)}
+.cols3 .c small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.cols3 textarea{min-height:96px}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.scr{border:3px solid var(--navy);border-radius:22px;overflow:hidden;background:var(--paper)}
+.scr .h{background:var(--navy);color:#fff;font:400 19px Jua,sans-serif;padding:8px 12px}
+.scr .z{margin:8px;border:2px dashed var(--line);border-radius:10px;padding:6px 8px}
+.scr .z.mid{border-color:var(--orange);background:var(--soft)}
+.scr .z i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.scr .z textarea{min-height:46px;font-size:14.5px;border:0;padding:4px 2px;background:transparent}
+.scr .z.mid textarea{min-height:92px}
+.scr .sug{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 10px}
+.sug button,.fsug button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;font:600 13px "Noto Sans KR",sans-serif;padding:3px 9px;cursor:pointer;min-height:30px}
+.sug button:hover,.fsug button:hover{border-color:var(--orange)}
+.flow{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.flow h3{margin:0 0 8px;font:400 20px Jua,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.steps input{font-size:14px;padding:8px}
+.fpv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-height:34px}
+.fpv span{background:var(--navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:700;font-size:14px}
+.fpv em{color:var(--orange);font-style:normal;font-weight:800}
+.fsug{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.warnbox{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:600}
+@media(max-width:860px){.screens,.cols3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.utype{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 7차시 · 사용자 분석과 UI/UX 서비스 기획 · 모둠 활동</div>
+  <h1>🧭 우리 모둠 UI/UX 서비스 기획안</h1>
+  <p>우리 서비스를 쓸 사람을 구체적으로 분석하고, 화면·데이터·화면 흐름도를 설계해서 서비스 기획안을 완성해요.</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>우리 모둠</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 1번, 7번, 15번, 22번"></div>
+  </div>
+  <label class="f" for="svc">우리 서비스 이름 <span style="font-weight:400;color:var(--muted)">(6차시 기획서의 주제)</span></label>
+  <input type="text" id="svc" maxlength="40" placeholder="예: 우리동네 해결사">
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>사용자 분석하기</h2>
+  <p class="desc">사용자를 막연히 정하지 말고 <b>실제 사람처럼 구체적으로 상상</b>해요. 화면 흐름도를 위해 <b>서로 다른 사용자 2명</b>을 분석해요.</p>
+  <div class="utype" id="users"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>니즈와 문제 상황 분석</h2>
+  <p class="desc">기능은 ‘있으면 좋은 것’보다 <b>‘사용자에게 꼭 필요한 것’</b>부터 설계해요.</p>
+  <div class="cols3">
+    <div class="c"><b>사용자가 겪는 문제</b><small>개인 불편을 넘어 지역 공동체의 과제로</small><textarea id="need" maxlength="200" placeholder="예: 통학로에 신호등 없는 횡단보도가 많아 등하교 때 위험하다."></textarea></div>
+    <div class="c"><b>사용자가 원하는 해결</b><small>확인하고, 이해하고, 추천받고 싶은 것</small><textarea id="want" maxlength="200" placeholder="예: 위험한 곳을 한눈에 보고, 더 안전한 길을 추천받고 싶다."></textarea></div>
+    <div class="c"><b>서비스가 줄 가치</b><small>공공데이터 · AI 요약 · 맞춤 안내</small><textarea id="value" maxlength="200" placeholder="예: 사고 데이터를 지도로 보여 주고, AI가 안전한 통학 팁을 쉬운 말로 알려 준다."></textarea></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>사용자 시나리오 쓰기</h2>
+  <p class="desc">1번 사용자 중 한 명이 서비스를 <b>발견하고 → 정보를 확인하고 → 행동하기</b>까지의 이야기를 써요. 이 이야기가 화면 설계의 기준이 돼요.</p>
+  <div class="frame">
+    <label for="sSit">상황 설정<small>어떤 문제를 겪고 있나?</small></label><textarea id="sSit" maxlength="200" rows="2" placeholder="예: 중학생 민준이는 매일 아침 신호등 없는 횡단보도를 건너며 불안하다."></textarea>
+    <label for="sUse">서비스 사용 과정<small>무엇을 누르고 무엇을 보나?</small></label><textarea id="sUse" maxlength="300" rows="3" placeholder="예: 첫 화면에서 ‘통학로 안전’을 누르고 → 학교 주변 위험 지도를 보고 → AI에게 안전한 길을 물어본다."></textarea>
+    <label for="sResult">기대 결과<small>무엇이 달라지나?</small></label><textarea id="sResult" maxlength="200" rows="2" placeholder="예: 더 안전한 길로 다니고, 위험한 곳을 신고해 친구들과 공유한다."></textarea>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>화면 설계 (와이어프레임)</h2>
+  <p class="desc">세 화면의 <b>상단·중심·하단</b>에 들어갈 요소를 써요. 아래 추천 요소를 누르면 알맞은 영역에 들어가요. 그림 실력보다 <b>정보 배치의 논리</b>가 중요해요.</p>
+  <div class="screens" id="screens"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>데이터 구조 설계</h2>
+  <p class="desc">서비스 화면 뒤에 숨은 <b>데이터의 흐름</b>을 입력 → 처리 → 출력으로 정리해요.</p>
+  <label class="f" for="dset" style="margin-top:0">사용할 공공데이터 <span style="font-weight:400;color:var(--muted)">(없으면 비워 두어도 돼요)</span></label>
+  <input type="text" id="dset" maxlength="100" placeholder="예: 제주특별자치도 어린이보호구역 교통사고 현황">
+  <div class="cols3" style="margin-top:12px">
+    <div class="c"><b>입력 데이터</b><small>지역명, 문제 유형, 사용자 의견, 데이터 항목</small><textarea id="din" maxlength="200" placeholder="예: 사고 위치, 사고 시간, 사고 건수, 사용자 신고 위치"></textarea></div>
+    <div class="c"><b>처리 과정</b><small>비교 · 분류 · 요약 · 시각화 · AI 설명</small><textarea id="dproc" maxlength="200" placeholder="예: 구역별 사고 수를 비교해 위험도를 계산하고, AI가 쉬운 말로 요약한다."></textarea></div>
+    <div class="c"><b>출력 정보</b><small>사용자에게 보여 줄 최종 결과</small><textarea id="dout" maxlength="200" placeholder="예: 위험도 지도, 개선 우선순위, 안전한 길 추천, 공유용 카드"></textarea></div>
+  </div>
+  <label class="checkline" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="noAI" style="width:22px;height:22px"> 우리 서비스는 AI나 API를 쓸 수 없어요</label>
+  <div class="warnbox" id="noAIhint" hidden>⚠️ AI나 API를 쓸 수 없다면 <b>출력 정보</b>와 <b>해결 제안 화면</b>을 바꿔야 해요. 예: ‘AI 해결 제안’ → ‘미리 정리한 해결 방법 목록’, ‘직접 쓴 안내 문장’</div>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span>사용자 유형별 화면 흐름도</h2>
+  <p class="desc">화면 흐름도는 서비스의 <b>길찾기 지도</b>예요. 1번에서 분석한 두 사용자가 어떤 화면을 거치는지 순서대로 써요. 칸을 비워 두면 그 단계는 건너뛰어요.</p>
+  <div id="flows"></div>
+  <label class="f" for="errFlow">오류·보완 흐름 <span style="font-weight:400;color:var(--muted)">(막히는 상황과 안내 문구)</span></label>
+  <textarea id="errFlow" maxlength="200" rows="2" placeholder="예: 데이터가 없는 지역을 고르면 ‘아직 자료가 없어요. 주변 지역을 보거나 의견을 남겨 주세요’라고 안내한다."></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span>서비스 기획안 최종 점검</h2>
+  <p class="desc">좋은 기획서는 <b>사용자, 화면, 데이터</b>가 하나의 흐름으로 이어져 있어요.</p>
+  <ul class="checks" id="checks"></ul>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 10 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import "./nav.js";
+import { setupGroup } from "./group.js";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=v=>String(v||"").trim();
+const UTYPES=["지역 주민","청소년·학생","행정 담당자·교사","기타"],DIG=["잘 써요","보통이에요","어려워요"];
+const UF=[["name","가상 이름과 나이·역할",40,["예: 김민준 (15세, 중학생)","예: 박순자 (72세, 동네 주민)"]],["env","생활 환경",80,["예: 걸어서 통학, 아침 8시에 집을 나선다","예: 혼자 살고, 복지관에 자주 간다"]],["when","언제·어디서 문제를 겪나?",100,["예: 등교 시간, 학교 앞 신호등 없는 횡단보도","예: 병원 갈 때, 버스 정류장 찾기"]],["wish","원하는 정보·도움",100,["예: 위험한 곳과 안전한 길을 미리 알고 싶다","예: 큰 글씨로 가까운 시설을 알려 주면 좋겠다"]]];
+const SCR=[["첫 화면",[["서비스명","t"],["메뉴 버튼","t"],["문제 주제","m"],["사용자 선택","m"],["시작 버튼","b"]],["예: 서비스명, 메뉴 ☰","예: 문제 주제 소개, 사용자 선택(학생/주민)","예: 시작하기 버튼"]],
+  ["정보 확인 화면",[["검색","t"],["현재 위치","t"],["지도","m"],["그래프","m"],["핵심 수치","m"],["AI 요약","m"],["데이터 출처","b"],["다음 버튼","b"]],["예: 검색창, 현재 위치","예: 위험 지도, 사고 수 그래프, AI 요약 문장","예: 데이터 출처, 다음 화면 버튼"]],
+  ["해결 제안 화면",[["뒤로 가기","t"],["AI 해결 제안","m"],["실천 방법","m"],["의견 제출","b"],["저장·공유","b"]],["예: 뒤로 가기, 제목","예: AI가 제안한 해결 방법, 내가 할 수 있는 실천","예: 의견 남기기, 공유 버튼"]]];
+const ZN={t:"상단",m:"중심",b:"하단"};
+const FSUG=["첫 화면","지역 선택","문제 유형 선택","탐구 주제 선택","검색","데이터 확인","위험도 확인","지역별 데이터 비교","AI 질문","AI 해결 제안","요약 자료 생성","민원·의견 확인","우선순위 분석","개선안 검토","의견 제출","발표 자료 정리","저장·공유"];
+const CHECKS=["핵심 사용자가 분명하게 정해졌다.","사용자의 문제와 서비스 기능이 바로 이어진다.","첫 화면·정보 화면·해결 화면의 역할이 분명하다.","화면을 옮겨 다니는 과정이 복잡하지 않다.","입력·처리·출력이 구체적으로 정리되었다.","공공데이터와 생성형 AI의 역할이 드러난다."];
+const eU=()=>({type:"",etc:"",name:"",env:"",digital:"",when:"",wish:""});
+const blank=code=>({classCode:code||"",group:"",members:"",svc:"",users:[eU(),eU()],need:"",want:"",value:"",sSit:"",sUse:"",sResult:"",
+  screens:SCR.map(()=>({t:"",m:"",b:""})),dset:"",din:"",dproc:"",dout:"",noAI:false,flows:[["","","","","",""],["","","","","",""]],errFlow:"",checks:CHECKS.map(()=>false)});
+let S=blank("");
+const KEY="ai-ux-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","members","svc","need","want","value","sSit","sUse","sResult","dset","din","dproc","dout","errFlow"];
+const uLabel=i=>{const u=S.users[i];const t=u.type==="기타"?T(u.etc)||"기타":u.type;return [t,T(u.name)].filter(Boolean).join(" · ")||`사용자 ${i+1}`};
+
+// ---------- 화면 ----------
+$("#users").innerHTML=[0,1].map(i=>`<div class="ucard"><h3>${i?"🧑‍🤝‍🧑 사용자 2":"🙋 사용자 1 (핵심 사용자)"}</h3>
+  <label class="f" style="margin-top:0">사용자 유형</label><div class="pills">${UTYPES.map(t=>`<button type="button" class="pill" data-u="${i}" data-k="type" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div>
+  <input type="text" data-u="${i}" data-f="etc" maxlength="30" placeholder="기타 사용자 유형 (예: 관광객)" hidden style="margin-top:8px">
+  ${UF.map(([k,l,m,ph])=>`<label class="f" for="u${i}${k}">${l}</label><input type="text" id="u${i}${k}" data-u="${i}" data-f="${k}" maxlength="${m}" placeholder="${ph[i]}">`).join("")}
+  <label class="f">디지털 기기 활용</label><div class="pills">${DIG.map(t=>`<button type="button" class="pill" data-u="${i}" data-k="digital" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("");
+$("#screens").innerHTML=SCR.map(([h,sug,ph],i)=>`<div class="scr"><div class="h">${i+1}. ${h}</div>${["t","m","b"].map((z,j)=>`<div class="z${z==="m"?" mid":""}"><i>${ZN[z]}</i><textarea data-s="${i}" data-z="${z}" maxlength="150" placeholder="${ph[j]}" aria-label="${h} ${ZN[z]}"></textarea></div>`).join("")}
+  <div class="sug">${sug.map(([t,z])=>`<button type="button" data-ss="${i}" data-sz="${z}" data-sv="${t}">+ ${t}</button>`).join("")}</div></div>`).join("");
+$("#flows").innerHTML=[0,1].map(f=>`<div class="flow"><h3 id="fh${f}">사용자 ${f+1}의 흐름</h3><div class="steps">${[0,1,2,3,4,5].map(k=>`<input type="text" data-fl="${f}" data-k="${k}" maxlength="20" placeholder="${k+1}단계" aria-label="사용자 ${f+1} 흐름 ${k+1}단계">`).join("")}</div>
+  <div class="fsug">${FSUG.map(t=>`<button type="button" data-ff="${f}" data-fv="${t}">+ ${t}</button>`).join("")}</div><div class="fpv" id="fp${f}"></div></div>`).join("");
+$("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
+
+function paintFlows(){[0,1].forEach(f=>{$("#fh"+f).textContent=`${uLabel(f)}의 흐름`;const st=S.flows[f].map(T).filter(Boolean);
+  $("#fp"+f).innerHTML=st.length?st.map(x=>`<span>${esc(x)}</span>`).join("<em>→</em>"):`<small style="color:var(--muted)">단계를 쓰거나 아래 버튼을 누르면 흐름도가 그려져요.</small>`})}
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]??""});
+  document.querySelectorAll("[data-u][data-f]").forEach(el=>{el.value=S.users[+el.dataset.u][el.dataset.f]||""});
+  document.querySelectorAll(".pill[data-u]").forEach(p=>p.setAttribute("aria-pressed",String(S.users[+p.dataset.u][p.dataset.k]===p.dataset.v)));
+  [0,1].forEach(i=>{document.querySelector(`[data-u="${i}"][data-f="etc"]`).hidden=S.users[i].type!=="기타"});
+  document.querySelectorAll("[data-s]").forEach(el=>{el.value=S.screens[+el.dataset.s][el.dataset.z]||""});
+  document.querySelectorAll("[data-fl]").forEach(el=>{el.value=S.flows[+el.dataset.fl][+el.dataset.k]||""});
+  $("#noAI").checked=!!S.noAI;$("#noAIhint").hidden=!S.noAI;
+  S.checks.forEach((v,i)=>$("#c"+i).checked=v);paintFlows();progress();
+}
+const uOk=u=>u.type&&T(u.name)&&T(u.wish);
+const done=()=>[T(S.group)&&T(S.svc)?"y":"",uOk(S.users[0])?"y":"",uOk(S.users[1])?"y":"",[S.need,S.want,S.value].every(T)?"y":"",[S.sSit,S.sUse,S.sResult].every(T)?"y":"",
+  S.screens.filter(s=>T(s.m)).length>=3?"y":"",[S.din,S.dproc,S.dout].every(T)?"y":"",S.flows[0].filter(T).length>=3?"y":"",S.flows[1].filter(T).length>=3?"y":"",S.checks.filter(Boolean).length>=4?"y":""].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 10 완료`;$("#progFill").style.width=n*10+"%"}
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;save();progress()}));
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.u!==undefined&&el.dataset.f){S.users[+el.dataset.u][el.dataset.f]=el.value;paintFlows()}
+  else if(el.dataset.s!==undefined)S.screens[+el.dataset.s][el.dataset.z]=el.value;
+  else if(el.dataset.fl!==undefined){S.flows[+el.dataset.fl][+el.dataset.k]=el.value;paintFlows()}
+  else return;save();progress()});
+document.addEventListener("click",e=>{
+  const p=e.target.closest(".pill[data-u]");if(p){const u=S.users[+p.dataset.u],k=p.dataset.k;u[k]=u[k]===p.dataset.v?"":p.dataset.v;save();paint();if(k==="type"&&u.type==="기타")document.querySelector(`[data-u="${p.dataset.u}"][data-f="etc"]`).focus();return}
+  const sb=e.target.closest("[data-ss]");if(sb){const sc=S.screens[+sb.dataset.ss],z=sb.dataset.sz,v=sb.dataset.sv;if(!sc[z].includes(v)){sc[z]=T(sc[z])?T(sc[z])+", "+v:v;save();paint()}return}
+  const fb=e.target.closest("[data-ff]");if(fb){const fl=S.flows[+fb.dataset.ff],i=fl.findIndex(x=>!T(x));if(i<0){$("#msg").textContent="흐름은 6단계까지 쓸 수 있어요. 필요 없는 칸을 지워 주세요.";return}fl[i]=fb.dataset.fv;save();paint()}});
+$("#noAI").addEventListener("change",e=>{S.noAI=e.target.checked;$("#noAIhint").hidden=!S.noAI;save()});
+CHECKS.forEach((_,i)=>$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save();progress()}));
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+const hasWork=()=>!!(T(S.svc)||T(S.users[0].name)||T(S.need)||T(S.sSit)||S.screens.some(s=>T(s.m)));
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+
+// ---------- 모둠 저장·불러오기 ----------
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=T(S[k]));
+  return Object.assign(o,{users:S.users.map(u=>{const r={};Object.keys(eU()).forEach(k=>r[k]=T(u[k]));return r}),screens:S.screens.map(s=>({t:T(s.t),m:T(s.m),b:T(s.b)})),
+    flows:S.flows.map(f=>({steps:f.map(T)})),noAI:!!S.noAI,checks:S.checks.slice(),progress:done()})};
+setupGroup({col:"uxplans",state:()=>S,payload,
+  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});
+    if(Array.isArray(d.flows))n.flows=[0,1].map(f=>{const st=(d.flows[f]&&d.flows[f].steps)||[];return [0,1,2,3,4,5].map(k=>st[k]||"")});
+    n.users=[0,1].map(i=>Object.assign(eU(),(d.users||[])[i]||{}));n.screens=[0,1,2].map(i=>Object.assign({t:"",m:"",b:""},(d.screens||[])[i]||{}));
+    S=n;save();paint()},
+  hasWork,setField:(k,v)=>{S[k]=v;save();paint()}});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 7차시 · 사용자 분석과 UI/UX 서비스 기획",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("우리 모둠 UI/UX 서비스 기획안",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=240)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  newPage();
+  rows([["서비스 이름",T(S.svc)],["모둠원",T(S.members)]]);y+=10;
+  heading("1. 사용자 분석");[0,1].forEach(i=>{const u=S.users[i];rows([[`사용자 ${i+1}`,uLabel(i)],["생활 환경",T(u.env)],["디지털 활용",u.digital],["언제·어디서",T(u.when)],["원하는 도움",T(u.wish)]]);y+=6});
+  heading("2. 니즈와 문제 상황");rows([["겪는 문제",T(S.need)],["원하는 해결",T(S.want)],["서비스 가치",T(S.value)]]);y+=10;
+  heading("3. 사용자 시나리오");rows([["상황 설정",T(S.sSit)],["사용 과정",T(S.sUse)],["기대 결과",T(S.sResult)]]);y+=10;
+  heading("4. 화면 설계");SCR.forEach(([h],i)=>{const s=S.screens[i];rows([[h,`상단: ${T(s.t)||"-"}\n중심: ${T(s.m)||"-"}\n하단: ${T(s.b)||"-"}`]])});y+=10;
+  heading("5. 데이터 구조");rows([["공공데이터",T(S.dset)],["입력",T(S.din)],["처리",T(S.dproc)],["출력",T(S.dout)]].concat(S.noAI?[["참고","AI·API 없이 만드는 서비스"]]:[]));y+=10;
+  heading("6. 화면 흐름도");[0,1].forEach(f=>rows([[uLabel(f),S.flows[f].map(T).filter(Boolean).join(" → ")]]));rows([["오류·보완",T(S.errFlow)]]);y+=10;
+  heading("7. 최종 점검");rows(CHECKS.map((c,i)=>[S.checks[i]?"✓ 확인":"□ 미확인",c]),180);
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 7차시 · 우리 모둠 UI/UX 서비스 기획안",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("UIUX기획안_"+(T(S.group)||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 패들렛에 올려 공유해 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>

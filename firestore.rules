@@ -229,6 +229,36 @@ service cloud.firestore {
       allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
+    // 7차시: 우리 모둠 UI/UX 서비스 기획안 (모둠)
+    function validUx(d) {
+      return d.keys().hasOnly(['classCode','group','members','svc','users','need','want','value','sSit','sUse','sResult',
+                               'screens','dset','din','dproc','dout','noAI','flows','errFlow','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'svc',40) && sText(d,'need',200) && sText(d,'want',200) && sText(d,'value',200)
+        && sText(d,'sSit',200) && sText(d,'sUse',300) && sText(d,'sResult',200)
+        && sText(d,'dset',100) && sText(d,'din',200) && sText(d,'dproc',200) && sText(d,'dout',200) && sText(d,'errFlow',200)
+        && li(d.users, 2, 0) && li(d.screens, 3, 0) && li(d.flows, 2, 0)
+        && d.noAI is bool
+        && d.checks is list && d.checks.size() == 6
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /uxplans/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validUx(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validUx(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
+    }
+
     // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
     match /rosters/{cid} {
       allow read, write: if isTeacher();
