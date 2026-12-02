@@ -154,8 +154,8 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <h2><span class="n">1</span>현장 관찰하기</h2>
   <p class="desc">좋은 문제 정의는 관찰에서 시작해요. 우리가 실제로 본 장면을 골라 보세요. (여러 개 골라도 돼요)</p>
   <div class="obs">
-    <div class="bx" style="background:var(--tint)"><b>🏫 학교 안</b><div class="pills multi" id="obsSchool"></div></div>
-    <div class="bx" style="background:var(--soft)"><b>🏘️ 지역사회</b><div class="pills multi" id="obsLocal"></div></div>
+    <div class="bx" style="background:var(--tint)"><b>🏫 학교 안</b><div class="pills multi" id="obsSchool"></div><input type="text" id="etcS" maxlength="40" placeholder="기타: 우리가 본 다른 장면 (예: 쉬는 시간 화장실 혼잡)" hidden style="margin-top:8px"></div>
+    <div class="bx" style="background:var(--soft)"><b>🏘️ 지역사회</b><div class="pills multi" id="obsLocal"></div><input type="text" id="etcL" maxlength="40" placeholder="기타: 우리가 본 다른 장면 (예: 밤길 가로등이 어둡다)" hidden style="margin-top:8px"></div>
   </div>
   <label class="f">관찰한 장면을 한 문장으로 정리해요</label>
   <div class="sent">
@@ -246,7 +246,7 @@ import { setupGroup } from "./group.js";
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const OBS_S=["급식 대기","분리수거","안전한 이동","교실 환경","안내 정보 부족"],OBS_L=["교통","보행 안전","고령자 편의","쓰레기","공원 이용","공공시설 접근성"];
+const OBS_S=["급식 대기","분리수거","안전한 이동","교실 환경","안내 정보 부족","기타"],OBS_L=["교통","보행 안전","고령자 편의","쓰레기","공원 이용","공공시설 접근성","기타"];
 const CRIT=[["사회적 영향","실제 사용자에게 얼마나 도움이 되나요?"],["지속가능성","한 번으로 끝나지 않고 계속 도움이 되나요?"],["기술 활용 가능성","공공데이터·AI·시각화로 해결할 수 있나요?"]];
 const DOABLE=["네, 실천할 수 있어요","조금 줄이면 할 수 있어요","다른 주제를 찾을래요"];
 const ROLES=[["기획자","📋","문제 정의, 대상 사용자, 일정 관리, 기획서 구조"],["디자이너","🎨","서비스 화면, 발표 자료, 시각 자료, 사용자 흐름"],["프롬프트 엔지니어","🪄","AI에 넣을 질문 설계, 결과 비교·수정"],["테스터","🔍","사용자 입장에서 작동 확인, 개선 의견"]];
@@ -255,13 +255,13 @@ const DK=["기존 서비스에 없는 기능","더 쉬운 접근 방식","더 �
 const CHECKS=["우리 모둠이 해결하려는 문제가 누구에게 왜 중요한지 말할 수 있다.","모둠원 모두 역할과 책임이 정해졌다.","비슷한 서비스의 장점과 한계를 찾았다.","기획서 필수 항목 7가지를 모두 채웠다."];
 const BMF=[["name","서비스 이름",40,"예: ○○시 급식 정보 앱"],["url","주소(링크)",200,"https://"],["target","서비스 대상",60,"예: 학부모, 학생"],["func","제공 기능",120,"예: 오늘 메뉴, 알레르기 정보"],["good","장점 (참고할 점)",120,"예: 메뉴 사진이 커서 알아보기 쉽다"],["limit","한계 (아쉬운 점)",120,"예: 대기 인원이나 혼잡 정보는 없다"]];
 const eBm=()=>({name:"",url:"",target:"",func:"",good:"",limit:""});
-const blank=code=>({classCode:code||"",group:"",members:"",obsSchool:[],obsLocal:[],who:"",when:"",where:"",hard:"",crit:[0,0,0],doable:"",topic:"",du:"",ds:"",dc:"",dn:"",
+const blank=code=>({classCode:code||"",group:"",members:"",obsSchool:[],obsLocal:[],etcS:"",etcL:"",who:"",when:"",where:"",hard:"",crit:[0,0,0],doable:"",topic:"",du:"",ds:"",dc:"",dn:"",
   roles:ROLES.map(()=>({n:"",j:""})),promises:[false,false,false,false],myRule:"",bm:[eBm(),eBm()],dkinds:[],strat:"",tech:[],idea:"",effect:"",checks:[false,false,false,false]});
 let S=blank("");
 const KEY="ai-plan-worksheet-v1";
 try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const TEXT=["classCode","group","members","who","when","where","hard","topic","du","ds","dc","dn","myRule","strat","idea","effect"];
+const TEXT=["classCode","group","members","etcS","etcL","who","when","where","hard","topic","du","ds","dc","dn","myRule","strat","idea","effect"];
 
 // ---------- 화면 ----------
 const pills=(el,list,key)=>{$(el).innerHTML=list.map(v=>`<button type="button" class="pill" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join("")};
@@ -273,6 +273,9 @@ $("#bm").innerHTML=[0,1].map(b=>`<div class="card"><h3>서비스 ${b+1}${b?" <sm
 $("#checks").innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${c}</label></li>`).join("");
 
 const T=v=>String(v||"").trim();
+// '기타'를 고르면 쓴 내용과 함께 저장해요: "기타: 쓴 내용"
+const obsOut=(list,etc)=>list.map(v=>v==="기타"&&T(etc)?"기타: "+T(etc):v);
+const obsIn=list=>{let etc="";const l=(list||[]).map(v=>{const m=/^기타: ?(.*)$/.exec(v);if(m){etc=m[1];return "기타"}return v});return [l,etc]};
 const defText=()=>[T(S.du),T(S.ds),T(S.dc),T(S.dn)].filter(Boolean).join(" ");
 function plan(){
   const rl=S.roles.map((r,i)=>T(r.n)?`${ROLES[i][0]}: ${T(r.n)}${T(r.j)?` (${T(r.j)})`:""}`:"").filter(Boolean).join("\n");
@@ -292,6 +295,7 @@ function paint(){
   document.querySelectorAll("[data-bm]").forEach(el=>{el.value=S.bm[+el.dataset.bm][el.dataset.f]||""});
   document.querySelectorAll(".pill").forEach(p=>{const k=p.dataset.k,v=p.dataset.v;p.setAttribute("aria-pressed",String(Array.isArray(S[k])?S[k].includes(v):S[k]===v))});
   document.querySelectorAll("[data-crit]").forEach(b=>b.setAttribute("aria-pressed",String(S.crit[+b.dataset.crit]>=+b.dataset.n)));
+  $("#etcS").hidden=!S.obsSchool.includes("기타");$("#etcL").hidden=!S.obsLocal.includes("기타");
   S.promises.forEach((v,i)=>$("#pr"+i).checked=v);S.checks.forEach((v,i)=>$("#c"+i).checked=v);
   paintPlan();progress();
 }
@@ -302,7 +306,7 @@ TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;save()
 document.addEventListener("input",e=>{const r=e.target.closest("[data-role]"),b=e.target.closest("[data-bm]");
   if(r)S.roles[+r.dataset.role][r.dataset.f]=r.value;else if(b)S.bm[+b.dataset.bm][b.dataset.f]=b.value;else return;save();paintPlan();progress()});
 document.addEventListener("click",e=>{
-  const p=e.target.closest(".pill");if(p){const k=p.dataset.k,v=p.dataset.v;if(Array.isArray(S[k]))S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];else S[k]=S[k]===v?"":v;save();paint();return}
+  const p=e.target.closest(".pill");if(p){const k=p.dataset.k,v=p.dataset.v;if(Array.isArray(S[k]))S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];else S[k]=S[k]===v?"":v;save();paint();if(v==="기타"&&S[k].includes("기타"))$(k==="obsSchool"?"#etcS":"#etcL").focus();return}
   const c=e.target.closest("[data-crit]");if(c){const i=+c.dataset.crit,n=+c.dataset.n;S.crit[i]=S.crit[i]===n?0:n;save();paint()}});
 for(let i=0;i<4;i++){$("#pr"+i).addEventListener("change",e=>{S.promises[i]=e.target.checked;save();progress()});$("#c"+i).addEventListener("change",e=>{S.checks[i]=e.target.checked;save()})}
 const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
@@ -316,11 +320,13 @@ try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice
 
 // ---------- 모둠 저장·불러오기 ----------
 const payload=()=>{const o={};TEXT.forEach(k=>o[k]=T(S[k]));
-  return Object.assign(o,{obsSchool:S.obsSchool.slice(0,6),obsLocal:S.obsLocal.slice(0,6),crit:S.crit.map(x=>+x||0),doable:S.doable,
+  delete o.etcS;delete o.etcL;
+  return Object.assign(o,{obsSchool:obsOut(S.obsSchool,S.etcS).slice(0,8),obsLocal:obsOut(S.obsLocal,S.etcL).slice(0,8),crit:S.crit.map(x=>+x||0),doable:S.doable,
     roles:S.roles.map(r=>({n:T(r.n),j:T(r.j)})),promises:S.promises.slice(),bm:S.bm.map(b=>{const o2={};BMF.forEach(([k])=>o2[k]=T(b[k]));return o2}),
     dkinds:S.dkinds.slice(0,3),tech:S.tech.slice(0,5),checks:S.checks.slice(),progress:done()})};
 setupGroup({col:"plans",state:()=>S,payload,
-  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});S=n;save();paint()},
+  apply:d=>{const n=blank(d.classCode||S.classCode);Object.keys(n).forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});
+    [n.obsSchool,n.etcS]=obsIn(n.obsSchool);[n.obsLocal,n.etcL]=obsIn(n.obsLocal);S=n;save();paint()},
   hasWork,setField:(k,v)=>{S[k]=v;save();paint()}});
 
 // ---------- PDF ----------
@@ -342,7 +348,7 @@ function pages(){
   newPage();
   rows([["모둠원",T(S.members)]]);y+=10;
   heading("프로젝트 기획서 (필수 항목 7가지)");rows(plan());y+=10;
-  heading("문제를 찾은 과정");rows([["관찰한 장면",[...S.obsSchool,...S.obsLocal].join(", ")],["관찰 문장",[T(S.who),T(S.when),T(S.where),T(S.hard)].filter(Boolean).join(" ")],
+  heading("문제를 찾은 과정");rows([["관찰한 장면",[...obsOut(S.obsSchool,S.etcS),...obsOut(S.obsLocal,S.etcL)].join(", ")],["관찰 문장",[T(S.who),T(S.when),T(S.where),T(S.hard)].filter(Boolean).join(" ")],
     ["주제 기준",CRIT.map(([h],i)=>`${h} ${"★".repeat(S.crit[i])}${"☆".repeat(3-S.crit[i])}`).join("   ")],["실천 가능성",S.doable]]);y+=10;
   heading("협업 약속");rows([["약속",PROM.filter((_,i)=>S.promises[i]).concat(T(S.myRule)?[T(S.myRule)]:[]).join("\n")]]);y+=10;
   heading("벤치마킹 상세");S.bm.forEach((b,i)=>{if(i&&!T(b.name))return;rows(BMF.map(([k,l])=>[l,T(b[k])]));y+=6});
