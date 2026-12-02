@@ -167,12 +167,8 @@ service cloud.firestore {
     }
 
     // 5차시: 나의 웹앱 설계 활동지 (개인) — 문서 ID는 모둠 문서와 같은 방식(g_ + 해시: 수업 코드|이름|비밀번호)
-    function li(l, n, m) {
-      return l is list && l.size() <= n
-        && (l.size() < 1 || shortText(l[0], m)) && (l.size() < 2 || shortText(l[1], m))
-        && (l.size() < 3 || shortText(l[2], m)) && (l.size() < 4 || shortText(l[3], m))
-        && (l.size() < 5 || shortText(l[4], m));
-    }
+    // 목록 칸: 개수만 확인해요. (칸마다 글자 수까지 검사하면 규칙 계산 한도를 넘어 제출이 거절돼요)
+    function li(l, n, m) { return l is list && l.size() <= n; }
     function validDesign(d) {
       return d.keys().hasOnly(['classCode','group','theme','app','user','problem','purpose','st','reqs','screen','fu','fw','dn','dv',
                                'prompt','edited','tool','vc','r1','p2','r2','reflect','checks','progress','pin','createdAt','updatedAt'])
