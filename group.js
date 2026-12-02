@@ -68,6 +68,12 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
     <div class="row2"><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"><button type="button" class="btn ghost" id="gLoad">우리 모둠 활동지 불러오기</button></div>
     <p class="hint" id="gHint">수업 코드·모둠 이름·비밀번호가 같으면 다른 기기에서도 우리 모둠 활동지를 불러와 함께 고칠 수 있어요. 처음 제출할 때 정한 비밀번호를 모둠원 모두 기억해 두세요.</p>`;
   anchor.after(box);
+  const fbBox=document.createElement("div");fbBox.hidden=true;box.after(fbBox);
+  import("./details.js").then(m=>{const st2=document.createElement("style");st2.textContent=m.FB_CSS+".fbv{margin:12px 0 0}";document.head.appendChild(st2)}).catch(()=>{});
+  async function showFb(){
+    try{const m=await import("./details.js"),{db,F}=await connect(),fs=await F.getDoc(F.doc(db,"feedback",m.fbId(col,await key())));
+      const h=fs.exists()?m.fbHtml(fs.data()):"";fbBox.innerHTML=h;fbBox.hidden=!h}catch(err){fbBox.hidden=true}
+  }
   const pinEl=$("#pin");
   // 선생님이 모둠 명단을 만들었으면 모둠 이름 버튼을 보여 주고, 비밀번호를 미리 확인해요.
   const chips=document.createElement("div");chips.className="gchips";chips.hidden=true;$("#group").after(chips);
@@ -128,7 +134,7 @@ export function setupGroup({col,state,apply,payload,hasWork,setField}){
         const a=await ask("모둠 활동지를 불러올까요?",`${when(d.updatedAt)}에 제출된 우리 모둠 활동지로 바꿔요. 지금 화면에 쓴 내용은 사라져요.`,[["cancel","취소"],["load","불러오기",true]]);
         if(a!=="load"){msg("");return}
       }
-      apply(d);remember();mark(d);
+      apply(d);remember();mark(d);showFb();
       msg(`우리 모둠 활동지를 불러왔어요. (${when(d.updatedAt)} 제출)${d.members?" · 모둠원: "+d.members:""}`);
     }catch(err){console.error(err);msg("불러오지 못했어요. 인터넷 연결을 확인해 주세요.")}
   }

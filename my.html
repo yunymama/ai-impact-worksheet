@@ -59,7 +59,7 @@ dialog::backdrop{background:#0b1433aa}
 <header class="top"><div class="wrap">
   <div class="k">AI 라이프 해커스 · 학생용</div>
   <h1>📂 우리 모둠 활동지</h1>
-  <p>우리 모둠이 제출한 활동지를 차시별로 모아 볼 수 있어요. 눌러서 다시 보거나, 이어서 고칠 수 있어요.</p>
+  <p>우리 모둠이 제출한 활동지를 차시별로 모아 볼 수 있어요. 눌러서 다시 보거나, 이어서 고칠 수 있어요. 선생님 피드백도 여기서 확인해요.</p>
 </div></header>
 <main class="wrap">
   <div class="banner" id="banner" hidden></div>
@@ -75,7 +75,7 @@ dialog::backdrop{background:#0b1433aa}
 <dialog id="detail"><div class="dh"><h3 id="dTitle"></h3><p id="dSub"></p></div><div class="db" id="dBody"></div>
   <div class="df"><a class="btn" id="dEdit" href="#">이어서 고치기</a><button class="btn pri" id="dClose">닫기</button></div></dialog>
 <script type="module">
-import { DETAILS, esc, fmt } from "./details.js";
+import { DETAILS, esc, fmt, fbId, FB_CSS, fbHtml } from "./details.js";
 import { groupKey, loadGroup, saveGroup, connect, ready, pinOk, classId, pinCheck, norm } from "./group.js";
 import "./nav.js";
 {
@@ -86,6 +86,7 @@ const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=
 const banner=t=>{const b=$("#banner");b.hidden=!t;b.textContent=t||""};
 const link=(k,code)=>{const u=new URL(DETAILS[k].page,location.href);if(code){u.searchParams.set("class",code);u.searchParams.set("load","1")}return u.href};
 let items=[],who=null;
+{const st=document.createElement("style");st.textContent=FB_CSS+".fbnew{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px;background:#F2C94C;color:#3d2e00}";document.head.appendChild(st)}
 const g=loadGroup();
 try{const c=(new URLSearchParams(location.search).get("class")||"").trim();if(c&&c!==g.classCode){g.classCode=c;g.group="";g.pin=""}}catch(e){}
 $("#classCode").value=g.classCode||"";$("#group").value=g.group||"";$("#pin").value=g.pin||"";
@@ -100,11 +101,12 @@ function render(){
       <p class="sum">${esc(SUM[k](d))||"<span style='color:var(--muted);font-weight:400'>(아직 내용이 적어요)</span>"}</p>
       <p class="meta">${esc(d.members)||"모둠원 미입력"} · ${fmt(d.updatedAt)} 마지막 제출</p>
       <div class="prog"><span class="t"><i style="width:${p*10}%"></i></span>${p}/10</div>
+      ${fbHtml(x.f)}
       <div class="btns"><button type="button" class="btn pri" data-k="${k}">자세히 보기</button><a class="btn" href="${link(k,who.classCode)}">이어서 고치기</a></div></div>`}).join("")+`</div>`).join("");
 }
 $("#list").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const x=items.find(i=>i.k===b.dataset.k),D=DETAILS[x.k];
   $("#dTitle").textContent=D.title(x.d);$("#dSub").textContent=`${D.session} · ${D.name} · 수업 코드 ${x.d.classCode||"-"} · 마지막 제출 ${fmt(x.d.updatedAt)}`;
-  $("#dBody").innerHTML=D.detail(x.d);$("#dEdit").href=link(x.k,x.d.classCode||who.classCode);openD($("#detail"))});
+  $("#dBody").innerHTML=fbHtml(x.f)+D.detail(x.d);$("#dEdit").href=link(x.k,x.d.classCode||who.classCode);openD($("#detail"))});
 $("#dClose").addEventListener("click",()=>closeD($("#detail")));
 async function find(){
   const c=$("#classCode").value.trim(),gr=$("#group").value.trim(),pin=$("#pin").value;
@@ -117,7 +119,7 @@ async function find(){
     if(cs&&cs.exists()){const r=cs.data(),i=(r.groups||[]).findIndex(n=>norm(n)===norm(gr));
       if(i<0){$("#list").innerHTML=`<p class="banner">선생님이 만든 모둠 이름이 아니에요. 우리 반 모둠: ${(r.groups||[]).map(esc).join(", ")}</p>`;return}
       if(r.checks&&r.checks[i]&&r.checks[i]!==await pinCheck(c,gr,pin)){$("#list").innerHTML=`<p class="banner">모둠 비밀번호가 맞지 않아요. 선생님께 확인해 주세요.</p>`;return}}
-    const found=await Promise.all(ORDER.map(k=>F.getDoc(F.doc(db,DETAILS[k].col,key)).then(s=>s.exists()?{k,d:s.data()}:null).catch(err=>{console.error(err);return null})));
+    const found=await Promise.all(ORDER.map(k=>F.getDoc(F.doc(db,DETAILS[k].col,key)).then(async s=>{if(!s.exists())return null;let f=null;try{const fs=await F.getDoc(F.doc(db,"feedback",fbId(DETAILS[k].col,key)));if(fs.exists())f=fs.data()}catch(e){}return {k,d:s.data(),f}}).catch(err=>{console.error(err);return null})));
     items=found.filter(Boolean);who={classCode:c,group:gr};saveGroup({classCode:c,group:gr,pin});banner("");
     render();
     if(!items.length)$("#list").insertAdjacentHTML("afterbegin",`<p class="banner">이 수업 코드·모둠 이름·비밀번호로 제출한 활동지가 아직 없어요. 글자나 비밀번호가 맞는지 확인해 보세요.</p>`);

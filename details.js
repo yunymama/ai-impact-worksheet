@@ -28,3 +28,13 @@ export const DETAILS={
       `<div class="qa"><b>우리 팀 프롬프트${d.edited?" (직접 고침)":""}</b><p>${E(d.prompt)}</p></div>`+
       dl([["사용한 AI",d.tool],["핵심 패턴",d.patterns],["추가로 볼 데이터",d.aiMore],["의심스러운 점",d.verify]])+checks(d,["숫자·빈도·위치·시간·변화량으로 표현 확인","관련 데이터를 찾을 수 있는지 검토","의견뿐인 부분은 보완 질문 작성","정리 틀로 프롬프트 작성"])},
 };
+
+// ---------- 선생님 피드백 ----------
+// 피드백 문서: feedback/{컬렉션}__{활동지 문서 ID}  (교사만 쓰고, 그 활동지를 열 수 있는 모둠만 읽어요)
+export const fbId=(col,id)=>col+"__"+id;
+export const STAMPS=["👍 잘했어요","🌟 아주 훌륭해요","💡 좋은 아이디어예요","✏️ 조금 더 보완해요","🔍 근거를 더 찾아봐요","📊 데이터를 더 구체적으로"];
+export const FB_CSS=`.fbv{border-radius:14px;padding:12px 16px;background:light-dark(#FFF6D9,#3a3320);border:2px solid #F2C94C;margin:0 0 14px}
+.fbv b{display:block;color:light-dark(#7a5a00,#ffe08a);font-size:14px;margin-bottom:4px}
+.fbv .stp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fbv .stp span{background:#F2C94C;color:#3d2e00;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:800}
+.fbv p{margin:0;white-space:pre-wrap;font-weight:600}.fbv small{display:block;color:var(--muted);margin-top:6px;font-size:12.5px}`;
+export const fbHtml=f=>!f||(!f.text&&!(f.stamps||[]).length)?"":`<div class="fbv"><b>💬 선생님 피드백</b>${(f.stamps||[]).length?`<div class="stp">${f.stamps.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}${f.text?`<p>${esc(f.text)}</p>`:""}${f.updatedAt?`<small>${fmt(f.updatedAt)} 작성</small>`:""}</div>`;

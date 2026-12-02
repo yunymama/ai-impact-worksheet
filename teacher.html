@@ -62,6 +62,10 @@ dialog::backdrop{background:#0b1433aa}
 .db dt{font-weight:800;color:var(--orange)}.db dd{margin:0;white-space:pre-wrap}
 .qa{border-left:4px solid var(--line);padding:4px 0 4px 12px;margin-bottom:12px}
 .qa b{display:block}.qa p{margin:2px 0 0;white-space:pre-wrap}.qa small{color:var(--muted)}
+.fbe{border-top:2px dashed var(--line);padding-top:14px;margin-top:6px}.fbe h3{font:400 22px Jua,sans-serif;margin:0 0 8px}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.stamps button{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:38px;padding:0 12px;font:600 14px "Noto Sans KR",sans-serif;cursor:pointer}.stamps button[aria-pressed=true]{background:#F2C94C;border-color:#F2C94C;color:#3d2e00}
+.fbe textarea{width:100%;min-height:96px;font:16px/1.5 "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
+.fbe .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.fbtag{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;border-radius:99px;padding:0 8px;background:#FFF0B3;color:#6b4f00}
 .df{display:flex;justify-content:space-between;gap:10px;padding:14px 22px;border-top:1px solid var(--line)}
 @media(max-width:720px){.stats{grid-template-columns:minmax(0,1fr)}.hide-sm{display:none}.db dl{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -92,7 +96,7 @@ dialog::backdrop{background:#0b1433aa}
 <dialog id="confirm"><div class="db"><h2 style="font:400 24px Jua,sans-serif;margin:0 0 8px">삭제할까요?</h2><p id="cText"></p></div><div class="df"><button class="btn" id="cNo">취소</button><button class="btn danger" id="cYes">삭제</button></div></dialog>
 <script type="module">
 import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
-import { DETAILS as DT, E, dl } from "./details.js";
+import { DETAILS as DT, E, dl, fbId, STAMPS, FB_CSS, fbHtml } from "./details.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 {
 const $=s=>document.querySelector(s);
@@ -100,13 +104,15 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");
 if(!ready){$("#gateMsg").textContent="firebase-config.js에 Firebase 설정값을 먼저 넣어 주세요. (README 참고)";$("#login").hidden=true}
-let all=[],cur=null,unsub=null;
+let all=[],cur=null,unsub=null,fbs={},saveFb=null,delFb=null;
+{const st=document.createElement("style");st.textContent=FB_CSS;document.head.appendChild(st)}
 const fmt=ts=>ts&&ts.toDate?ts.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const vClass=v=>v==="찬성"?"v-찬성":v==="반대"?"v-반대":v?"v-조건부":"";
 const progCell=d=>`<td class="hide-sm"><span class="prog"><span class="t"><i style="width:${(d.progress||0)*10}%"></i></span>${d.progress||0}/10</span></td>`;
-const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small></td>`;
+const hasFb=d=>{const f=fbs[fbId(ACTS[act].col,d.id)];return f&&(f.text||(f.stamps||[]).length)};
+const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small>${hasFb(d)?'<br><span class="fbtag">💬 피드백 완료</span>':""}</td>`;
 const pct=(x,n)=>n?(x/n*100)+"%":"0";
-const statN=(list)=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0;return `<div class="stat"><b>${n}</b><span>제출한 모둠</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
+const statN=(list)=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0,f=list.filter(hasFb).length;return `<div class="stat"><b>${n}</b><span>제출한 모둠 · 피드백 ${f}/${n}</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
 const ACTS={
   impact:{name:"AI 의사결정의 영향",col:"worksheets",page:"index.html",
     head:`<th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
@@ -160,12 +166,23 @@ function show(id){
   const A=ACTS[act],d=all.find(x=>x.id===id);if(!d)return;cur=d;
   $("#dTitle").textContent=A.title(d);
   $("#dSub").textContent=`${A.name} · 수업 코드 ${d.classCode||"-"} · 모둠원 ${d.members||"-"} · 모둠 비밀번호 ${d.pin||"(기기 저장)"} · 제출 ${fmt(d.updatedAt)}`;
-  $("#dBody").innerHTML=A.detail(d);openD($("#detail"));
+  const f=fbs[fbId(A.col,d.id)]||{};
+  $("#dBody").innerHTML=A.detail(d)+`<div class="fbe"><h3>💬 선생님 피드백</h3><div class="stamps" id="fbSt">${STAMPS.map(t=>`<button type="button" aria-pressed="${(f.stamps||[]).includes(t)}">${esc(t)}</button>`).join("")}</div>
+    <textarea id="fbText" maxlength="500" placeholder="모둠에게 남길 말을 써 주세요. (예: 근거가 분명해요! Q2에서 불리한 사람을 한 명 더 찾아보면 좋겠어요.)">${esc(f.text||"")}</textarea>
+    <div class="row"><button type="button" class="btn pri" id="fbSave">피드백 저장</button>${f.text||(f.stamps||[]).length?'<button type="button" class="btn" id="fbDel">피드백 지우기</button>':""}<span class="msg" id="fbMsg" role="status">${f.updatedAt?"마지막 저장 "+fmt(f.updatedAt):"저장하면 학생들이 ‘우리 모둠 활동지’와 활동지 화면에서 바로 볼 수 있어요."}</span></div></div>`;
+  openD($("#detail"));
 }
 $("#rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)});
 $("#rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr[data-id]");if(tr)show(tr.dataset.id)}});
 $("#cls").addEventListener("change",render);
 $("#dClose").addEventListener("click",()=>closeD($("#detail")));
+$("#dBody").addEventListener("click",async e=>{
+  const sb=e.target.closest("#fbSt button");if(sb){sb.setAttribute("aria-pressed",String(sb.getAttribute("aria-pressed")!=="true"));return}
+  if(e.target.closest("#fbSave")&&saveFb){const stamps=[...document.querySelectorAll("#fbSt button[aria-pressed=true]")].map(b=>b.textContent),text=$("#fbText").value.trim();
+    if(!text&&!stamps.length){$("#fbMsg").textContent="도장을 고르거나 한 줄이라도 써 주세요.";return}
+    $("#fbMsg").textContent="저장하는 중…";try{await saveFb(cur,stamps,text);$("#fbMsg").textContent="저장했어요! 학생 화면에 바로 보여요."}catch(err){console.error(err);$("#fbMsg").textContent="저장하지 못했어요: "+(err.code||"")+" (firestore.rules를 확인하세요)"}}
+  if(e.target.closest("#fbDel")&&delFb){try{await delFb(cur);$("#fbText").value="";document.querySelectorAll("#fbSt button").forEach(b=>b.setAttribute("aria-pressed","false"));$("#fbMsg").textContent="피드백을 지웠어요."}catch(err){$("#fbMsg").textContent="지우지 못했어요: "+(err.code||"")}}
+});
 $("#dDel").addEventListener("click",()=>{$("#cText").textContent=`‘${cur.group||"이름 없는 모둠"}’의 ${ACTS[act].name} 활동지를 지우면 되돌릴 수 없어요.`;openD($("#confirm"))});
 $("#cNo").addEventListener("click",()=>closeD($("#confirm")));
 $("#copyLink").addEventListener("click",async()=>{
@@ -174,7 +191,8 @@ $("#copyLink").addEventListener("click",async()=>{
 });
 $("#csv").addEventListener("click",()=>{
   const A=ACTS[act],cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  const csv="﻿"+[A.csvHead,...filtered().map(A.csvRow)].map(r=>r.map(cell).join(",")).join("\r\n");
+  const fbCell=d=>{const f=fbs[fbId(A.col,d.id)]||{};return [(f.stamps||[]).join(" / "),f.text||""].filter(Boolean).join(" · ")};
+  const csv="﻿"+[[...A.csvHead,"선생님 피드백"],...filtered().map(d=>[...A.csvRow(d),fbCell(d)])].map(r=>r.map(cell).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`${A.name}_${$("#cls").value||"전체"}.csv`.replace(/[\\/:*?"<>|·]/g,"_");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
 let subscribe=()=>{};
@@ -185,12 +203,14 @@ if(ready)(async()=>{
   let A,U,F;
   try{[A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")])}
   catch(err){console.error(err);$("#gateMsg").textContent="Firebase에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.";$("#login").hidden=true;return}
-  const {initializeApp}=A,{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=U,{getFirestore,collection,onSnapshot,doc,deleteDoc}=F;
+  const {initializeApp}=A,{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=U,{getFirestore,collection,onSnapshot,doc,deleteDoc,setDoc,serverTimestamp}=F;
   const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
   $("#login").addEventListener("click",()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(err=>{console.error(err);$("#gateMsg").textContent="로그인하지 못했어요: "+(err.code||"")}));
   $("#logout").addEventListener("click",()=>signOut(auth));
   $("#cYes").addEventListener("click",async()=>{closeD($("#confirm"));try{await deleteDoc(doc(db,ACTS[act].col,cur.id));closeD($("#detail"));$("#msg").textContent="삭제했어요."}catch(err){$("#msg").textContent="삭제하지 못했어요: "+(err.code||"")}});
-  let ok=false;
+  saveFb=(d,stamps,text)=>setDoc(doc(db,"feedback",fbId(ACTS[act].col,d.id)),{col:ACTS[act].col,docId:d.id,classCode:d.classCode||"",group:d.group||"",stamps,text,updatedAt:serverTimestamp()});
+  delFb=d=>deleteDoc(doc(db,"feedback",fbId(ACTS[act].col,d.id)));
+  let ok=false,unsubFb=null;
   subscribe=()=>{if(unsub){unsub();unsub=null}if(!ok)return;
     unsub=onSnapshot(collection(db,ACTS[act].col),snap=>{all=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render()},
       err=>{console.error(err);$("#msg").textContent="결과를 불러오지 못했어요: "+(err.code||"")+" (firestore.rules를 확인하세요)"})};
@@ -199,6 +219,8 @@ if(ready)(async()=>{
     $("#who").textContent=u&&!u.isAnonymous?u.email:"";$("#logout").hidden=!(u&&!u.isAnonymous);
     $("#gate").hidden=!!ok;$("#app").hidden=!ok;
     if(u&&!u.isAnonymous&&!ok)$("#gateMsg").textContent=`${u.email} 계정은 교사 목록에 없어요. firebase-config.js와 firestore.rules의 이메일을 확인해 주세요.`;
+    if(ok&&!unsubFb)unsubFb=onSnapshot(collection(db,"feedback"),snap=>{fbs={};snap.docs.forEach(x=>fbs[x.id]=x.data());render()},err=>console.error(err));
+    if(!ok&&unsubFb){unsubFb();unsubFb=null}
     subscribe();
   });
 })();

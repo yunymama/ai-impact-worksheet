@@ -202,6 +202,15 @@ service cloud.firestore {
       allow read, write: if isTeacher();
     }
 
+    // 선생님 피드백: 문서 ID = "활동지 컬렉션__활동지 문서 ID"
+    // - 교사만 쓰고 지워요. 학생은 자기 모둠(또는 자기 기기) 활동지의 피드백 하나만 열어 볼 수 있어요.
+    match /feedback/{fid} {
+      allow get: if isTeacher()
+        || (request.auth != null && fid.matches('[a-z]+__g_[0-9a-f]{64}'))
+        || (request.auth != null && fid.matches('[a-z]+__' + request.auth.uid + '__.+'));
+      allow list, write: if isTeacher();
+    }
+
     // 그 밖의 모든 경로는 막아 둬요.
     match /{document=**} {
       allow read, write: if false;

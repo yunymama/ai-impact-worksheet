@@ -122,7 +122,9 @@ async function migrate(code,from,to){
   let n=0;
   for(const k of ORDER){const col=DETAILS[k].col,os=await F.getDoc(F.doc(db,col,a));if(!os.exists())continue;
     const ns=await F.getDoc(F.doc(db,col,b));if(ns.exists())throw new Error(`‘${to.name}’ 모둠의 ${DETAILS[k].name} 활동지가 이미 있어서 옮길 수 없어요.`);
-    await F.setDoc(F.doc(db,col,b),Object.assign({},os.data(),{group:to.name,pin:to.pin}));await F.deleteDoc(F.doc(db,col,a));n++}
+    await F.setDoc(F.doc(db,col,b),Object.assign({},os.data(),{group:to.name,pin:to.pin}));await F.deleteDoc(F.doc(db,col,a));n++
+    const fa=await F.getDoc(F.doc(db,"feedback",col+"__"+a)).catch(()=>null);
+    if(fa&&fa.exists()){await F.setDoc(F.doc(db,"feedback",col+"__"+b),Object.assign({},fa.data(),{docId:b,group:to.name}));await F.deleteDoc(F.doc(db,"feedback",col+"__"+a))}}
   return n;
 }
 // 이 수업 코드의 제출 현황 (모둠 문서만)
