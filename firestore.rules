@@ -321,6 +321,30 @@ service cloud.firestore {
       allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
+    // 10차시: UI/UX 상호평가 루브릭 (개인 · 1~8모둠 평가)
+    function validRubric(d) {
+      return d.keys().hasOnly(['classCode','group','myTeam','ev','best','bestWhy','learn','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'myTeam',10) && sText(d,'best',10) && sText(d,'bestWhy',200) && sText(d,'learn',250)
+        && li(d.ev, 8, 0)
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /rubrics/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validRubric(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validRubric(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+    }
+
     // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
     match /rosters/{cid} {
       allow read, write: if isTeacher();

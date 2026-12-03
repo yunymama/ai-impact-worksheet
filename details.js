@@ -89,6 +89,12 @@ export const DETAILS={
       dl([["공공데이터",[d.dName,d.dOrg].filter(Boolean).join(" · ")],["핵심 수치",d.keyNum],["시각 자료",(d.viz||[]).join(", ")],["해석 문장",d.interp]])+pe+
       dl([["즉시 수정",d.fNow],["추가 개선",d.fLater],["반영한 피드백",d.fApplied],["향후 발전",d.fFuture],["가장 큰 성장",d.grow]])+
       checks(d,["웹앱 링크 확인","포트폴리오 공유 권한","데이터 출처 기록","피드백 반영 정리"])}},
+  rubric:{session:"10차시",name:"UI/UX 상호평가(개인)",col:"rubrics",page:"rubric.html",key:"ai-rubric-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"}${d.myTeam?" · "+d.myTeam:""}`,
+    detail:d=>{const T=v=>String(v||"").trim(),RB=["명확성","사용 편의성","가독성","데이터 활용성","완성도"];
+      const ev=(d.ev||[]).map((e,i)=>{if(!e||`${i+1}모둠`===d.myTeam)return "";const s=(e.s||[]).filter(Boolean);if(!s.length&&!T(e.good)&&!T(e.sug))return "";
+        return `<div class="qa"><b>${i+1}모둠${T(e.app)?" · "+esc(e.app):""}${s.length?` · ${s.reduce((a,b)=>a+b,0)}/15점`:""}</b><p>${RB.map((h,j)=>`${h} ${(e.s||[])[j]?"★".repeat(e.s[j]):"-"}`).join("  ")}\n좋은 점: ${E(e.good)}\n개선 제안: ${E(e.sug)}</p></div>`}).join("");
+      return dl([["우리 모둠",d.myTeam]])+(ev||`<div class="qa"><p>${E("")}</p></div>`)+dl([["배울 점 많은 모둠",[d.best,d.bestWhy].filter(Boolean).join(" — ")],["반영하고 싶은 점",d.learn]])}},
 };
 
 // ---------- 선생님 피드백 ----------
