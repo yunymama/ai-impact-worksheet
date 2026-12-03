@@ -113,6 +113,11 @@ const hasFb=d=>{const f=fbs[fbId(ACTS[act].col,d.id)];return f&&(f.text||(f.stam
 const groupCell=d=>`<td><b>${esc(d.group)||"(이름 없음)"}</b><br><small style="color:var(--muted)">${esc(d.members)}</small>${hasFb(d)?'<br><span class="fbtag">💬 피드백 완료</span>':""}</td>`;
 const pct=(x,n)=>n?(x/n*100)+"%":"0";
 const statN=(list,unit="모둠")=>{const n=list.length,avg=n?Math.round(list.reduce((s,d)=>s+(d.progress||0),0)/n*10):0,f=list.filter(hasFb).length;return `<div class="stat"><b>${n}</b><span>제출한 ${unit} · 피드백 ${f}/${n}</span></div><div class="stat"><b>${avg}%</b><span>평균 작성 진행도</span></div>`};
+// 다른 모둠이 이 모둠을 평가한 점수(평가한 모둠 칸이 '3모둠 · …'처럼 모둠 이름으로 시작할 때)
+const peerGot=d=>{const nm=String(d.group||"").replace(/\s+/g,"");if(!nm)return {n:0,avg:0};let n=0,s=0;
+  all.forEach(o=>{if(o.id===d.id||o.classCode!==d.classCode)return;(o.peers||[]).forEach(p=>{if(!p)return;const t=String(p.team||"").replace(/\s+/g,""),sc=(p.s||[]).filter(Boolean);
+    if(sc.length===5&&t.startsWith(nm)&&!/[0-9]/.test(t.charAt(nm.length))){n++;s+=sc.reduce((a,b)=>a+b,0)}})});
+  return {n,avg:n?(s/n).toFixed(1):0}};
 const ACTS={
   impact:{name:"AI 의사결정의 영향",col:"worksheets",page:"index.html",
     head:`<th>모둠</th><th>사례 카드</th><th class="hide-sm">분야 · 역할</th><th>결론</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
@@ -192,7 +197,20 @@ const ACTS={
     title:DT.build.title,detail:DT.build.detail,
     csvHead:["수업 코드","모둠","모둠원","웹앱 이름","플랫폼","메인 화면","네비게이션","콘텐츠 영역","상호작용 요소","문제 소개","데이터 카드","해결 제안","행동 버튼","상단","하단","목적","사용자","디자인 조건","제작 프롬프트","결과 확인(/9)","잘된 점","고칠 점","화면 구조 테스트","버튼·메뉴 테스트","콘텐츠 테스트","사용자 경험 테스트","수정1","수정2","수정3","웹앱 링크","도움이 될 점","9차시 데이터","진행(/10)","제출 시각"],
     csvRow:d=>{const st=i=>(d.st||[])[i]||"",t=i=>{const x=(d.tests||[])[i]||{};return [x.r,x.m].filter(Boolean).join(" - ")},f=i=>{const x=(d.fixes||[])[i]||{};return [x.where,x.what,x.prompt].filter(Boolean).join(" / ")};
-      return [d.classCode,d.group,d.members,d.svc,d.tool,st(0),st(1),st(2),st(3),d.intro,d.noData?"없음":(d.cards||[]).map(c=>c&&c.t?`${c.t}: ${c.v||""}`:"").filter(Boolean).join(" / "),d.solve,d.btns,d.top,d.bottom,d.purpose,d.user,(d.dz||[]).concat(d.extra?[d.extra]:[]).join(" / "),d.prompt,(d.rc||[]).filter(Boolean).length,d.good,d.fixNeed,t(0),t(1),t(2),t(3),f(0),f(1),f(2),d.url,d.reflect,d.next,d.progress,fmt(d.updatedAt)]}}
+      return [d.classCode,d.group,d.members,d.svc,d.tool,st(0),st(1),st(2),st(3),d.intro,d.noData?"없음":(d.cards||[]).map(c=>c&&c.t?`${c.t}: ${c.v||""}`:"").filter(Boolean).join(" / "),d.solve,d.btns,d.top,d.bottom,d.purpose,d.user,(d.dz||[]).concat(d.extra?[d.extra]:[]).join(" / "),d.prompt,(d.rc||[]).filter(Boolean).length,d.good,d.fixNeed,t(0),t(1),t(2),t(3),f(0),f(1),f(2),d.url,d.reflect,d.next,d.progress,fmt(d.updatedAt)]}},
+  final:{name:"최종 점검·포트폴리오(10차시)",col:"finals",page:"final.html",
+    head:`<th>모둠</th><th>웹앱 · 포트폴리오</th><th class="hide-sm">테스트</th><th>받은 상호평가</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>{const ts=(d.tests||[]).filter(t=>t&&t.r),ok=ts.filter(t=>t.r==="통과").length,lk=(u,t)=>/^https?:\/\//.test(u||"")?` <a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`:"";
+      const got=peerGot(d);
+      return groupCell(d)+`<td>${E(d.svc)}${lk(d.url,"웹앱")}${lk(d.pfUrl,"포트폴리오")}</td><td class="hide-sm">${ts.length?`통과 ${ok} · 고칠 점 ${ts.length-ok}`:"-"}</td><td>${got.n?`${got.avg}/15점 (${got.n}건)`:"-"}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`},
+    stats:list=>{const RB=["명확성","사용 편의성","가독성","데이터 활용성","완성도"],sum=[0,0,0,0,0],cnt=[0,0,0,0,0];
+      list.forEach(d=>(d.peers||[]).forEach(p=>(p&&p.s||[]).forEach((v,j)=>{if(v){sum[j]+=v;cnt[j]++}})));
+      return statN(list)+`<div class="stat"><span>상호평가 기준별 평균 (3점 만점)</span><div class="tags">${RB.map((h,j)=>`<span>${h} ${cnt[j]?(sum[j]/cnt[j]).toFixed(1):"-"}</span>`).join("")}</div></div>`},
+    title:DT.final.title,detail:DT.final.detail,
+    csvHead:["수업 코드","모둠","모둠원","웹앱 이름","웹앱 링크","테스트한 사람","기능 테스트","사용성 테스트","UI 테스트","문제 해결 테스트","좋은 점","개선할 점","수정1","수정2","수정3","개선 효과","남은 과제","포트폴리오 형식","1쪽","2쪽","3쪽","4쪽","5쪽","6쪽","7쪽","8쪽","포트폴리오 링크","공공데이터","제공 기관","핵심 수치","시각 자료","해석 문장","평가1 모둠","평가1 점수","평가1 좋은 점","평가1 제안","평가2 모둠","평가2 점수","평가2 좋은 점","평가2 제안","받은 평균 점수","즉시 수정","추가 개선","반영한 피드백","향후 발전","가장 큰 성장","진행(/10)","제출 시각"],
+    csvRow:d=>{const t=i=>{const x=(d.tests||[])[i]||{};return [x.r,x.m].filter(Boolean).join(" - ")},f=i=>{const x=(d.fixes||[])[i]||{};return [x.k,x.prob,x.fix].filter(Boolean).join(" / ")},
+      p=i=>{const x=(d.peers||[])[i]||{};return [x.team,(x.s||[]).join("/"),x.good,x.sug]},pf=i=>(d.pf||[])[i]||"",g=peerGot(d);
+      return [d.classCode,d.group,d.members,d.svc,d.url,d.tester,t(0),t(1),t(2),t(3),d.good,d.better,f(0),f(1),f(2),d.effect,d.remain,d.pfType,pf(0),pf(1),pf(2),pf(3),pf(4),pf(5),pf(6),pf(7),d.pfUrl,d.dName,d.dOrg,d.keyNum,(d.viz||[]).join(" / "),d.interp,...p(0),...p(1),g.n?g.avg:"",d.fNow,d.fLater,d.fApplied,d.fFuture,d.grow,d.progress,fmt(d.updatedAt)]}}
 };
 let act=(()=>{try{return localStorage.getItem("teacher-act")||"impact"}catch(e){return "impact"}})();if(!ACTS[act])act="impact";
 $("#acts").innerHTML=Object.entries(ACTS).map(([k,a])=>`<button type="button" role="tab" data-act="${k}" aria-selected="${k===act}">${a.name}</button>`).join("");

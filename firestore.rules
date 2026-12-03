@@ -290,6 +290,37 @@ service cloud.firestore {
       allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
+    // 10차시: 우리 모둠 최종 점검과 포트폴리오 (모둠)
+    function validFinal(d) {
+      return d.keys().hasOnly(['classCode','group','members','svc','url','tester','tests','good','better','fixes','effect','remain',
+                               'pfType','pf','pfUrl','dName','dOrg','keyNum','viz','interp','peers','fNow','fLater','fApplied','fFuture',
+                               'grow','checks','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'svc',40) && sText(d,'url',300) && sText(d,'tester',40) && sText(d,'good',200) && sText(d,'better',200)
+        && sText(d,'effect',200) && sText(d,'remain',200) && sText(d,'pfType',20) && sText(d,'pfUrl',300) && sText(d,'dName',80) && sText(d,'dOrg',40)
+        && sText(d,'keyNum',60) && sText(d,'interp',200) && sText(d,'fNow',200) && sText(d,'fLater',200) && sText(d,'fApplied',200) && sText(d,'fFuture',200)
+        && sText(d,'grow',250)
+        && li(d.tests, 4, 0) && li(d.fixes, 3, 0) && li(d.pf, 8, 0) && li(d.viz, 6, 0) && li(d.peers, 2, 0)
+        && d.checks is list && d.checks.size() == 4
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /finals/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validFinal(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validFinal(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
+    }
+
     // 모둠 관리: 교사만 보는 명단(비밀번호 포함)과, 학생이 모둠 이름 버튼·비밀번호 확인에 쓰는 공개 명단
     match /rosters/{cid} {
       allow read, write: if isTeacher();

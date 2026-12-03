@@ -76,6 +76,19 @@ export const DETAILS={
         ["기능 테스트",TS.map((h,i)=>{const t=(d.tests||[])[i]||{};return `${h}: ${t.r||"미확인"}${T(t.m)?" — "+T(t.m):""}`}).join("\n")]])+fx+
       dl([["웹앱 링크",d.url],["도움이 될 점",d.reflect],["9차시 데이터",d.next]])+
       checks(d,["웹앱 기본 구조","메인 화면 초안","기본 기능 테스트 기록","수정·확장 프롬프트"])}},
+  final:{session:"10차시",name:"최종 점검과 포트폴리오",col:"finals",page:"final.html",key:"ai-final-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${d.svc||"웹앱 이름 미입력"}`,
+    detail:d=>{const T=v=>String(v||"").trim(),lk=u=>/^https?:\/\//.test(u||"")?` <a href="${esc(u)}" target="_blank" rel="noopener">열기 ↗</a>`:"";
+      const TS=["기능","사용성","UI","문제 해결"],RB=["명확성","사용 편의성","가독성","데이터 활용성","완성도"],PF=["제목·팀 소개","지역 문제 발견","데이터 수집·분석","해결 아이디어","제작 과정","결과·기대 효과","피드백·개선","팀 성찰"];
+      const fx=(d.fixes||[]).filter(f=>f&&(T(f.prob)||T(f.fix))).map((f,i)=>`${i+1}) ${f.k?"["+esc(f.k)+"] ":""}${esc(T(f.prob))||"-"} → ${esc(T(f.fix))||"-"}`).join("\n");
+      const pe=(d.peers||[]).filter(p=>p&&T(p.team)).map((p,i)=>{const s=(p.s||[]).filter(Boolean);return `<div class="qa"><b>상호평가 ${i+1}. ${esc(p.team)}${s.length?` · ${s.reduce((a,b)=>a+b,0)}/15점`:""}</b><p>${RB.map((h,j)=>`${h} ${(p.s||[])[j]?"★".repeat(p.s[j]):"-"}`).join("  ")}\n좋은 점: ${E(p.good)}\n개선 제안: ${E(p.sug)}</p></div>`}).join("");
+      return `<div class="qa"><b>${esc(d.svc)||"-"}${lk(d.url)}</b><p>포트폴리오: ${E(d.pfType)}${lk(d.pfUrl)}</p></div>`+
+      dl([["테스트한 사람",d.tester],["테스트 결과",TS.map((h,i)=>{const t=(d.tests||[])[i]||{};return `${h}: ${t.r||"미확인"}${T(t.m)?" — "+T(t.m):""}`}).join("\n")],["좋은 점",d.good],["개선할 점",d.better]])+
+      `<div class="qa"><b>오류 수정과 개선</b><p>${fx||E("")}</p><small>개선 효과: ${E(d.effect)} · 남은 과제: ${E(d.remain)}</small></div>`+
+      `<div class="qa"><b>포트폴리오 목차</b><p>${PF.map((h,i)=>`${i+1}쪽 ${h}: ${E((d.pf||[])[i])}`).join("\n")}</p></div>`+
+      dl([["공공데이터",[d.dName,d.dOrg].filter(Boolean).join(" · ")],["핵심 수치",d.keyNum],["시각 자료",(d.viz||[]).join(", ")],["해석 문장",d.interp]])+pe+
+      dl([["즉시 수정",d.fNow],["추가 개선",d.fLater],["반영한 피드백",d.fApplied],["향후 발전",d.fFuture],["가장 큰 성장",d.grow]])+
+      checks(d,["웹앱 링크 확인","포트폴리오 공유 권한","데이터 출처 기록","피드백 반영 정리"])}},
 };
 
 // ---------- 선생님 피드백 ----------
