@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 모둠 디지털 시민 다짐 (12차시)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#10162c);--paper:light-dark(#fff,#18213f);--ink:light-dark(#22283a,#eef1f8);--muted:light-dark(#5f6675,#a9b2c9);
+--line:light-dark(#dfe3ea,#2c3860);--navy:#1E2D5A;--orange:#EC6C1F;--soft:light-dark(#FFF1E6,#3a2a1e);--tint:light-dark(#eef2f9,#1f2a52);
+--q1:#1f9d63;--q2:#d64545;--q3:#3b7dd8;--q4:#8b5cf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,14px)}
+.wrap{max-width:960px;margin:0 auto}
+.top .k{color:var(--orange);font-weight:800;font-size:15px}
+h1{font:400 clamp(28px,4vw,40px)/1.15 Jua,sans-serif;margin:4px 0 6px}
+.top p{margin:0;color:#c9d2e8}
+main.wrap{padding:20px max(4vw,14px) 80px;width:100%}
+section.step{background:var(--paper);border-radius:18px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+h2{font:400 24px Jua,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.desc{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.picked{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.note{background:#FFF6CC;color:#22283a;padding:14px 16px;border-radius:4px 4px 16px 4px;box-shadow:0 5px 12px #0000001c;transform:rotate(-1deg);font-weight:800;font-size:18px;min-width:200px;max-width:320px}
+.note small{display:block;font-weight:600;font-size:13px;color:#6b5a1a;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{border-radius:14px;border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.q .qt{font-weight:800;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.q .qt b{color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.q .tip{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.q textarea{flex:1}
+.who{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.who input{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice .pill[aria-pressed=true][data-v="찬성"]{background:var(--q1);border-color:var(--q1)}
+.choice .pill[aria-pressed=true][data-v="반대"]{background:var(--q2);border-color:var(--q2)}
+.choice .pill[aria-pressed=true][data-v="조건부 찬성"]{background:var(--orange);border-color:var(--orange)}
+details.ex{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:16px}
+details.ex summary{cursor:pointer;font-weight:800;color:var(--orange);min-height:44px;display:flex;align-items:center}
+details.ex dl{display:grid;grid-template-columns:4.5em 1fr;gap:8px 12px;margin:4px 0 14px;font-size:15px}
+details.ex dt{font-weight:800}details.ex dd{margin:0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--tint);cursor:pointer;font-size:15.5px}
+.checks input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.bar{position:sticky;bottom:0;background:light-dark(#ffffffee,#18213fee);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,14px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.prog .fill{height:100%;background:var(--orange);width:0;transition:width .3s}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff}.btn.ghost{background:var(--tint);color:var(--ink)}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;color:light-dark(#8a3d0c,#ffd9bf)}
+.sub-state{font-size:14px;color:var(--muted)}
+.msg{font-size:14px;font-weight:600;color:var(--q1);width:100%}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(440px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1433aa}
+dialog h3{font:400 24px Jua,sans-serif;margin:0 0 8px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:700px){.grid2,.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog .fill{transition:none}}
+</style>
+<style>
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+.cmp th,.cmp td{padding:10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp th{font-size:14px;text-align:left;color:var(--muted);font-weight:600;width:7.5em}
+.cmp thead th{color:var(--ink);font-size:15px;background:var(--tint)}
+.cmp thead th:first-child{border-radius:12px 0 0 0}.cmp thead th:last-child{border-radius:0 12px 0 0}
+.cmp td .pills{gap:4px}.cmp td .pill{min-height:36px;padding:0 10px;font-size:14px}
+.cmp textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.hint2{font-size:14px;color:var(--muted);margin:6px 0 0}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid}.cmp th{width:auto;border:0;padding-bottom:0}.cmp td{border:0}.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}}
+</style>
+<style>
+.pills.multi .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.frame{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 14px;align-items:start;margin-top:6px}
+.frame label{font-weight:800;color:var(--navy);padding-top:10px}
+:root .frame label{color:light-dark(#1E2D5A,#ffd9bf)}
+.frame small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prompt{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.prompt .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .h b{color:var(--orange);font-size:16px}
+.prompt textarea{background:#ffffff14;color:#fff;border-color:#ffffff33;min-height:280px}
+.prompt .btn{min-height:40px;font-size:14px}
+.prompt .note2{color:#c9d2e8;font-size:13.5px;margin:8px 0 0}
+.imp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr)}.frame label{padding-top:4px}}
+</style>
+
+<style>
+.utype{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ucard{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.ucard h3{margin:0 0 6px;font:400 21px Jua,sans-serif}
+.ucard label{font-size:14px;margin:8px 0 4px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cols3 .c{border-radius:14px;padding:10px 12px;background:var(--tint)}
+.cols3 .c b{display:inline-block;color:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:6px;background:var(--navy)}
+.cols3 .c:nth-child(2) b{background:#3B7DD8}.cols3 .c:nth-child(3) b{background:var(--orange)}
+.cols3 .c small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.cols3 textarea{min-height:96px}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.scr{border:3px solid var(--navy);border-radius:22px;overflow:hidden;background:var(--paper)}
+.scr .h{background:var(--navy);color:#fff;font:400 19px Jua,sans-serif;padding:8px 12px}
+.scr .z{margin:8px;border:2px dashed var(--line);border-radius:10px;padding:6px 8px}
+.scr .z.mid{border-color:var(--orange);background:var(--soft)}
+.scr .z i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.scr .z textarea{min-height:46px;font-size:14.5px;border:0;padding:4px 2px;background:transparent}
+.scr .z.mid textarea{min-height:92px}
+.scr .sug{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 10px}
+.sug button,.fsug button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;font:600 13px "Noto Sans KR",sans-serif;padding:3px 9px;cursor:pointer;min-height:30px}
+.sug button:hover,.fsug button:hover{border-color:var(--orange)}
+.flow{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.flow h3{margin:0 0 8px;font:400 20px Jua,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.steps input{font-size:14px;padding:8px}
+.fpv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-height:34px}
+.fpv span{background:var(--navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:700;font-size:14px}
+.fpv em{color:var(--orange);font-style:normal;font-weight:800}
+.fsug{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.warnbox{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:600}
+@media(max-width:860px){.screens,.cols3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.utype{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.st4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st4 .c{border-radius:14px;padding:10px 14px;background:var(--tint)}
+.st4 .c b{display:inline-flex;gap:6px;align-items:center;color:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:4px;background:var(--navy)}
+.st4 .c small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.st4 textarea{min-height:70px}
+.area{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.area h3{margin:0 0 4px;font:400 20px Jua,sans-serif;display:flex;gap:8px;align-items:center}
+.area h3 i{font-style:normal;background:var(--orange);color:#fff;border-radius:8px;padding:0 8px;font-size:15px}
+.area .tip{color:var(--muted);font-size:14px;margin:0 0 8px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards3 .dc{border:2px dashed var(--line);border-radius:12px;padding:8px}
+.cards3 .dc input{margin-bottom:6px;font-size:15px;min-height:40px;padding:6px 10px}
+.cards3[aria-disabled=true]{opacity:.4;pointer-events:none}
+.mid2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.phone{border:9px solid #1E2D5A;border-radius:30px;overflow:hidden;background:#f6f8fc;color:#22283a;position:sticky;top:12px;font-size:13px;line-height:1.45}
+.phone .pt{background:#1E2D5A;color:#fff;padding:10px 12px}
+.phone .pt b{display:block;font:400 18px Jua,sans-serif}
+.phone .menu{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.phone .menu span{background:#ffffff22;border-radius:99px;padding:0 8px;font-size:11.5px}
+.phone .pb{padding:10px 12px;display:grid;gap:8px}
+.phone .intro{background:#fff;border-radius:10px;padding:8px 10px;font-weight:700}
+.phone .pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.phone .pc{background:#fff;border-radius:8px;padding:6px;text-align:center;border-top:3px solid #EC6C1F}
+.phone .pc b{display:block;font-size:11px;color:#5f6675}.phone .pc span{font-weight:800;font-size:12.5px}
+.phone .sol{background:#FFF1E6;border-radius:10px;padding:8px 10px}
+.phone .bts{display:grid;gap:5px}.phone .bts span{background:#EC6C1F;color:#fff;border-radius:10px;padding:7px;text-align:center;font-weight:800}
+.phone .pf{background:#e7ebf3;color:#5f6675;padding:8px 12px;font-size:11.5px}
+.phone .ph{color:#9aa1ad;font-weight:400}
+.rc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rc .g{border-radius:14px;background:var(--tint);padding:10px 12px}
+.rc .g h3{margin:0 0 6px;font:400 19px Jua,sans-serif}
+.rc label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}
+.rc input{width:20px;height:20px;accent-color:var(--orange);flex:none;margin-top:3px}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.tcard h3{margin:0;font:400 20px Jua,sans-serif}
+.tcard p{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.tcard .pill[aria-pressed=true][data-v="통과"]{background:var(--q1);border-color:var(--q1)}
+.tcard .pill[aria-pressed=true][data-v="고칠 점 있음"]{background:var(--q2);border-color:var(--q2)}
+.tcard textarea{min-height:60px;margin-top:8px}
+.fix{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.fix h3{margin:0 0 6px;font:400 20px Jua,sans-serif}
+.fix .sug{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.loop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-weight:700;font-size:14px}
+.loop span{background:var(--navy);color:#fff;border-radius:99px;padding:2px 12px}.loop em{color:var(--orange);font-style:normal}
+@media(max-width:860px){.mid2,.rc{grid-template-columns:minmax(0,1fr)}.phone{position:static;max-width:320px}}
+@media(max-width:700px){.st4,.cards3,.tests{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.fx{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.kinds .pill{min-height:36px;font-size:14px;padding:0 12px}
+.kinds .pill[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pf .r{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;align-items:start;background:var(--tint);border-radius:12px;padding:8px 10px}
+.pf .r b{background:var(--navy);color:#fff;border-radius:99px;text-align:center;font-size:13px;padding:3px 0;margin-top:6px}
+.pf .r:first-child b{background:var(--orange)}
+.pf .r small{display:block;font-weight:800;font-size:13.5px;margin-bottom:4px}
+.pf textarea{min-height:54px;font-size:14.5px}
+.peer{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.peer h3{margin:0 0 8px;font:400 20px Jua,sans-serif}
+.rub{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:6px}
+.rub th{font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+.rub th:first-child,.rub td:first-child{text-align:left}
+.rub td{background:var(--tint);padding:6px 10px;font-size:14.5px}
+.rub td:first-child{border-radius:10px 0 0 10px}.rub td:last-child{border-radius:0 10px 10px 0}
+.rub td b{display:block;font-size:15px}.rub td small{color:var(--muted)}
+.rub .st{display:flex;gap:4px;justify-content:flex-end}
+.rub .st button{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;min-width:58px;min-height:38px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.rub .st button[aria-pressed=true][data-v="3"]{background:var(--q1);border-color:var(--q1);color:#fff}
+.rub .st button[aria-pressed=true][data-v="2"]{background:#E0A100;border-color:#E0A100;color:#fff}
+.rub .st button[aria-pressed=true][data-v="1"]{background:var(--q2);border-color:var(--q2);color:#fff}
+.sum{font-weight:800;color:var(--orange);margin-top:6px}
+.col4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.col4 .c{border-radius:14px;padding:10px 12px;background:var(--tint)}
+.col4 .c b{display:inline-block;color:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:4px}
+.col4 .c small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.col4 textarea{min-height:70px}
+@media(max-width:700px){.pf,.col4{grid-template-columns:minmax(0,1fr)}.rub .st button{min-width:44px}}
+</style>
+<style>
+.cr .pill{min-width:96px}
+.cr .pill[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
+.crit3{display:grid;gap:12px;margin-top:12px}
+.cc{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.cc h3{margin:0 0 4px;font:400 21px Jua,sans-serif;color:var(--navy);display:flex;gap:8px;align-items:center}
+.cc h3 i{font-style:normal;background:var(--orange);color:#fff;border-radius:8px;padding:0 8px;font-size:15px}
+.cc .tip{color:var(--muted);font-size:13.5px;margin:0 0 6px}
+.reqs .pill{min-height:34px;font-size:13.5px;padding:0 10px}
+.reqs .pill[aria-pressed=true]{background:var(--q1);border-color:var(--q1)}
+.prom{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+.prom b{width:2.2em;height:2.2em;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center}
+.pcheck{font-size:13px;margin:4px 0 0 2.8em;color:var(--muted)}
+.pcheck.ok{color:var(--q1);font-weight:700}
+.sug{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.board{margin-top:14px;border-radius:16px;background:var(--navy);color:#fff;padding:16px 18px}
+.board h3{margin:0 0 6px;font:400 22px Jua,sans-serif;color:#FFD9BF}
+.board .k{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.board .k span{background:var(--orange);border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px}
+.board ol{margin:0;padding-left:1.3em;line-height:1.7;font-size:16px}
+.board .ph{color:#9fb0d6}
+.other{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.other h3{margin:0 0 8px;font:400 19px Jua,sans-serif}
+.mem{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:8px;margin-top:8px}
+.col4.col3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.col4.col3{grid-template-columns:minmax(0,1fr)}.mem{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k">AI 라이프 해커스 12차시 · AI와 디지털 윤리 · 모둠 활동</div>
+  <h1>🤝 우리 모둠 디지털 시민 다짐</h1>
+  <p>프로젝트 경험을 돌아보고, AI 윤리 핵심 기준 3가지와 팀 실천 약속을 정해 발표해요.</p>
+</div></header>
+
+<main class="wrap">
+<div class="banner" id="banner" hidden></div>
+<section class="step">
+  <h2><span class="n">0</span>우리 모둠</h2>
+  <label class="f" for="classCode" style="margin-top:0">수업 코드 <span style="font-weight:400;color:var(--muted)">(선생님이 알려 준 코드)</span></label>
+  <input type="text" id="classCode" maxlength="30" placeholder="예: 3-1반">
+  <div class="grid2">
+    <div><label class="f" for="group">모둠 이름</label><input type="text" id="group" maxlength="20" placeholder="예: 3모둠"></div>
+    <div><label class="f" for="members">모둠원</label><input type="text" id="members" maxlength="60" placeholder="예: 1번, 7번, 15번, 22번"></div>
+  </div>
+  <label class="f" for="svc">우리 프로젝트(웹앱) 이름</label>
+  <input type="text" id="svc" maxlength="40" placeholder="예: 안전한 등굣길">
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span>프로젝트 경험 떠올리기</h2>
+  <p class="desc">기준을 고른 이유는 <b>실제 경험</b>과 이어져야 해요. 프로젝트를 하며 겪은 순간을 짧게 적어요.</p>
+  <div class="col4 col3">
+    <div class="c"><b style="background:var(--q1)">👍 AI가 도움을 준 순간</b><textarea id="help" maxlength="200" placeholder="예: 공공데이터 표의 어려운 용어를 쉽게 풀어 주었어요."></textarea></div>
+    <div class="c"><b style="background:var(--q2)">❌ AI가 틀렸던 순간</b><textarea id="wrong" maxlength="200" placeholder="예: 사고 건수를 실제와 다르게 말해서 원자료를 다시 확인했어요."></textarea></div>
+    <div class="c"><b style="background:var(--navy)">🧑 우리가 직접 판단한 순간</b><textarea id="judge" maxlength="200" placeholder="예: 어떤 문제를 먼저 해결할지는 친구들 설문을 보고 우리가 정했어요."></textarea></div>
+  </div>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>우리 팀의 AI 윤리 핵심 기준 3가지</h2>
+  <p class="desc">다섯 가지 기준 중 우리 팀에 가장 중요한 <b>3가지</b>를 고르고, 고른 이유를 프로젝트 경험과 연결해 써요. 관련된 국가 AI 윤리기준 요건도 골라요.</p>
+  <div class="pills cr" id="crit"></div>
+  <p class="hint2" id="critMsg" style="margin-top:6px"></p>
+  <div class="crit3" id="crit3"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>우리 팀 실천 약속 3문장</h2>
+  <p class="desc">좋은 약속은 멋진 말보다 <b>실천할 수 있는 행동</b>으로 써요. “우리는 ~하겠습니다.”처럼 행동이 드러나게 끝맺어요.</p>
+  <div id="proms"></div>
+  <div class="sug" id="promSug"></div>
+  <div class="board" id="board" aria-live="polite"></div>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span>다른 팀 발표 듣고 보완하기</h2>
+  <p class="desc">다른 팀의 다짐을 들으며 <b>우리 팀 원칙에 보완할 점</b>을 찾아 적어요.</p>
+  <div id="others"></div>
+  <label class="f" for="improve">우리 팀 원칙에 이렇게 보완할래요</label>
+  <textarea id="improve" maxlength="200" placeholder="예: 2모둠처럼 ‘AI를 쓴 부분은 발표 자료에 표시하기’를 투명성 약속에 더할래요."></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>학급 공동 약속 제안</h2>
+  <p class="desc">발표를 듣고 <b>가장 실천하기 쉬운 약속 1가지</b>를 학급 공동 약속으로 제안해요.</p>
+  <label class="f" for="classP" style="margin-top:0">우리 반 모두가 지킬 약속</label>
+  <input type="text" id="classP" maxlength="100" placeholder="예: 우리는 AI 결과를 그대로 믿지 않고 반드시 검토하겠습니다.">
+  <label class="f" for="classWhy">이 약속을 제안하는 이유</label>
+  <textarea id="classWhy" maxlength="200" placeholder="예: 모든 모둠이 AI가 틀린 순간을 겪었고, 누구나 바로 실천할 수 있어서요."></textarea>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span>나의 한 줄 다짐</h2>
+  <p class="desc">모둠원마다 앞으로 AI를 사용할 때 <b>가장 먼저 떠올릴 기준</b>을 한 줄로 써요.</p>
+  <div id="mems"></div>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="progTxt">0 / 8 완료</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  <button class="btn ghost" id="reset">새로 쓰기</button>
+  <button class="btn ghost" id="pdf">PDF 저장</button>
+  <button class="btn pri" id="submit">제출하기</button>
+  <span class="msg" id="msg" role="status"></span>
+</div></div>
+
+<dialog id="confirm"><h3>새로 쓸까요?</h3><p>지금 쓴 내용이 모두 지워져요.</p><div class="row"><button class="btn ghost" id="cNo">취소</button><button class="btn pri" id="cYes">지우기</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module">
+import "./nav.js";
+import { setupGroup } from "./group.js";
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=v=>String(v||"").trim();
+const CRIT=[["신뢰성","✅","AI 결과는 데이터, 출처, 팀 토론으로 검증해요."],["공정성","⚖️","특정 집단에 치우치지 않았는지, 소외되는 사람은 없는지 살펴요."],["개인정보 보호","🔒","개인을 알아볼 수 있는 정보는 넣지 않고 익명화해요."],["책임성","🤝","최종 판단과 책임은 팀원 모두가 함께 가져요."],["투명성","👀","AI를 쓴 부분과 사람이 판단한 부분을 나눠 밝혀요."]];
+const REQ=["인권 보장","프라이버시 보호","다양성 존중","침해 금지","공공성","연대성","데이터 관리","책임성","안전성","투명성"];
+const PSUG=["우리는 AI가 만든 정보를 그대로 믿지 않고, 근거를 확인하겠습니다.","우리는 개인정보를 AI 도구에 입력하지 않겠습니다.","우리는 데이터가 특정 집단을 빠뜨리지 않았는지 살펴보겠습니다.","우리는 AI를 활용한 부분과 직접 판단한 부분을 구분해 설명하겠습니다.","우리는 최종 결정을 AI에게 맡기지 않고 팀이 함께 내리겠습니다."];
+const eC=()=>({k:"",why:"",req:[]});
+const blank=code=>({classCode:code||"",group:"",members:"",svc:"",help:"",wrong:"",judge:"",crit:[eC(),eC(),eC()],prom:["","",""],
+  others:[0,1,2].map(()=>({team:"",good:"",add:""})),improve:"",classP:"",classWhy:"",mem:[0,1,2,3,4].map(()=>({n:"",line:""}))});
+let S=blank("");
+const KEY="ai-pledge-worksheet-v1";
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TEXT=["classCode","group","members","svc","help","wrong","judge","improve","classP","classWhy"];
+const chosen=()=>S.crit.map(c=>c.k).filter(Boolean);
+const ends=t=>/(겠습니다|겠어요|하겠다|겠다)[.!]?$/.test(T(t));
+
+$("#crit").innerHTML=CRIT.map(([k,e])=>`<button type="button" class="pill" data-ck="${k}" aria-pressed="false">${e} ${k}</button>`).join("");
+$("#proms").innerHTML=[0,1,2].map(i=>`<div class="prom"><b>${i+1}</b><input type="text" data-pr="${i}" maxlength="100" placeholder="${["예: 우리는 AI가 만든 수치를 원자료와 꼭 비교하겠습니다.","예: 우리는 설문 결과에 이름과 연락처를 넣지 않겠습니다.","예: 우리는 발표 자료에 AI를 쓴 부분을 표시하겠습니다."][i]}" aria-label="실천 약속 ${i+1}"></div><p class="pcheck" id="pc${i}"></p>`).join("");
+$("#promSug").innerHTML=PSUG.map(t=>`<button type="button" data-ps="${esc(t)}">+ ${esc(t.replace(/^우리는 /,"").replace(/[.]$/,""))}</button>`).join("");
+$("#others").innerHTML=[0,1,2].map(i=>`<div class="other"><h3>다른 팀 ${i+1}</h3>
+  <div class="grid2"><div><label class="f" style="margin-top:0" for="ot${i}">모둠</label><input type="text" id="ot${i}" data-ot="${i}" data-k="team" maxlength="20" placeholder="예: 5모둠"></div>
+  <div><label class="f" style="margin-top:0" for="og${i}">배울 점 · 인상 깊은 약속</label><input type="text" id="og${i}" data-ot="${i}" data-k="good" maxlength="120" placeholder="예: AI를 쓴 부분을 발표 자료에 표시한다는 약속"></div></div>
+  <label class="f" for="oa${i}">우리 팀에 더하고 싶은 점</label><input type="text" id="oa${i}" data-ot="${i}" data-k="add" maxlength="120" placeholder="예: 우리도 투명성 약속을 더 구체적으로 쓰기"></div>`).join("");
+$("#mems").innerHTML=[0,1,2,3,4].map(i=>`<div class="mem"><input type="text" data-mm="${i}" data-k="n" maxlength="20" placeholder="${i<4?"예: 7 김민준":"(5번째 모둠원)"}" aria-label="모둠원 ${i+1} 이름"><input type="text" data-mm="${i}" data-k="line" maxlength="100" placeholder="예: 나는 AI 답을 쓰기 전에 출처부터 확인하겠습니다." aria-label="모둠원 ${i+1} 다짐"></div>`).join("");
+
+function paintCrit(){
+  const ch=chosen();
+  document.querySelectorAll("[data-ck]").forEach(p=>p.setAttribute("aria-pressed",String(ch.includes(p.dataset.ck))));
+  $("#critMsg").textContent=ch.length<3?`${3-ch.length}개 더 골라요.`:"3가지를 모두 골랐어요. 바꾸려면 고른 기준을 한 번 더 눌러 빼요.";
+  $("#crit3").innerHTML=S.crit.map((c,i)=>{if(!c.k)return "";const d=CRIT.find(x=>x[0]===c.k)||["","",""];
+    return `<div class="cc"><h3><i>${i+1}</i>${d[1]} ${esc(c.k)}</h3><p class="tip">${d[2]}</p>
+    <label class="f" style="margin-top:0" for="cw${i}">고른 이유 · 프로젝트 경험과 연결</label>
+    <textarea id="cw${i}" data-cw="${i}" maxlength="200" placeholder="예: AI가 사고 건수를 틀리게 말한 적이 있어서, 수치는 꼭 원자료와 비교해야 한다고 생각했어요.">${esc(c.why)}</textarea>
+    <label class="f">관련된 국가 AI 윤리기준 요건</label><div class="pills reqs">${REQ.map(r=>`<button type="button" class="pill" data-rq="${i}" data-v="${r}" aria-pressed="${(c.req||[]).includes(r)}">${r}</button>`).join("")}</div></div>`}).join("");
+}
+function paintBoard(){
+  const ch=chosen(),pr=S.prom.map(T);
+  $("#board").innerHTML=`<h3>📣 ${esc(T(S.group))||"우리 모둠"}의 디지털 시민 다짐</h3>
+    <div class="k">${ch.length?ch.map(k=>`<span>${esc(k)}</span>`).join(""):'<span style="background:#ffffff22">핵심 기준 3가지</span>'}</div>
+    <ol>${pr.map((p,i)=>`<li>${p?esc(p):`<span class="ph">실천 약속 ${i+1}</span>`}</li>`).join("")}</ol>`;
+  pr.forEach((p,i)=>{const el=$("#pc"+i);el.className="pcheck"+(p&&ends(p)?" ok":"");el.textContent=!p?"":ends(p)?"✓ 행동이 드러나는 약속이에요.":"‘~하겠습니다.’처럼 행동으로 끝맺어 보세요."});
+}
+function paint(){
+  TEXT.forEach(k=>{$("#"+k).value=S[k]??""});
+  document.querySelectorAll("[data-pr]").forEach(el=>el.value=S.prom[+el.dataset.pr]||"");
+  document.querySelectorAll("[data-ot]").forEach(el=>el.value=S.others[+el.dataset.ot][el.dataset.k]||"");
+  document.querySelectorAll("[data-mm]").forEach(el=>el.value=S.mem[+el.dataset.mm][el.dataset.k]||"");
+  paintCrit();paintBoard();progress();
+}
+const done=()=>[T(S.group)&&T(S.svc),[S.help,S.wrong,S.judge].filter(T).length>=2,chosen().length===3,S.crit.every(c=>c.k&&T(c.why)),S.crit.every(c=>c.k&&(c.req||[]).length),
+  S.prom.every(p=>T(p)),S.others.some(o=>T(o.team)&&(T(o.good)||T(o.add)))&&T(S.improve),T(S.classP)&&T(S.classWhy)].filter(Boolean).length;
+function progress(){const n=done();$("#progTxt").textContent=`${n} / 8 완료`;$("#progFill").style.width=n/8*100+"%"}
+TEXT.forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;save();if(k==="group")paintBoard();progress()}));
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.pr!==undefined){S.prom[+el.dataset.pr]=el.value;paintBoard()}
+  else if(el.dataset.cw!==undefined)S.crit[+el.dataset.cw].why=el.value;
+  else if(el.dataset.ot!==undefined)S.others[+el.dataset.ot][el.dataset.k]=el.value;
+  else if(el.dataset.mm!==undefined)S.mem[+el.dataset.mm][el.dataset.k]=el.value;
+  else return;save();progress()});
+document.addEventListener("click",e=>{let b;
+  if(b=e.target.closest("[data-ck]")){const k=b.dataset.ck,i=S.crit.findIndex(c=>c.k===k);
+    if(i>=0){if(T(S.crit[i].why)&&!confirm(`‘${k}’에 쓴 이유가 지워져요. 뺄까요?`))return;S.crit.splice(i,1);S.crit.push(eC())}
+    else{const j=S.crit.findIndex(c=>!c.k);if(j<0){$("#msg").textContent="기준은 3가지까지 고를 수 있어요. 하나를 먼저 빼 주세요.";return}S.crit[j]={k,why:"",req:[]}}
+    save();paintCrit();paintBoard();progress();return}
+  if(b=e.target.closest("[data-rq]")){const c=S.crit[+b.dataset.rq],v=b.dataset.v;c.req=(c.req||[]).includes(v)?c.req.filter(x=>x!==v):(c.req||[]).concat(v);b.setAttribute("aria-pressed",String(c.req.includes(v)));save();progress();return}
+  if(b=e.target.closest("[data-ps]")){const t=b.dataset.ps,i=S.prom.findIndex(p=>!T(p));if(i<0){$("#msg").textContent="약속 칸이 모두 찼어요. 바꾸려면 한 칸을 지우고 눌러요.";return}
+    S.prom[i]=t;document.querySelector(`[data-pr="${i}"]`).value=t;save();paintBoard();progress()}
+});
+const dlg=$("#confirm"),openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+$("#reset").addEventListener("click",()=>openD(dlg));$("#cNo").addEventListener("click",()=>closeD(dlg));
+$("#cYes").addEventListener("click",()=>{S=blank(S.classCode);save();paint();closeD(dlg);$("#msg").textContent="새 활동지를 시작해요."});
+paint();
+const hasWork=()=>!!(T(S.help)||T(S.wrong)||chosen().length||S.prom.some(T)||T(S.classP));
+try{const c=(new URLSearchParams(location.search).get("class")||"").trim().slice(0,30);
+  if(c&&c!==S.classCode){if(hasWork()&&S.classCode){S=blank(c);$("#msg").textContent=`수업 코드 ‘${c}’로 새 활동지를 시작해요.`}else S.classCode=c;save();paint()}
+}catch(e){}
+
+// ---------- 모둠 저장·불러오기 ----------
+const payload=()=>{const o={};TEXT.forEach(k=>o[k]=T(S[k]));
+  return Object.assign(o,{crit:S.crit.map(c=>({k:c.k||"",why:T(c.why),req:(c.req||[]).slice(0,10)})),prom:S.prom.map(T),
+    others:S.others.map(x=>({team:T(x.team),good:T(x.good),add:T(x.add)})),mem:S.mem.map(m=>({n:T(m.n),line:T(m.line)})),progress:Math.round(done()/8*10)})};
+setupGroup({col:"pledges",state:()=>S,payload,
+  apply:d=>{const n=blank(d.classCode||S.classCode);TEXT.forEach(k=>{if(d[k]!==undefined)n[k]=d[k]});
+    n.crit=[0,1,2].map(i=>Object.assign(eC(),(d.crit||[])[i]||{}));n.prom=[0,1,2].map(i=>(d.prom||[])[i]||"");
+    n.others=[0,1,2].map(i=>Object.assign({team:"",good:"",add:""},(d.others||[])[i]||{}));n.mem=[0,1,2,3,4].map(i=>Object.assign({n:"",line:""},(d.mem||[])[i]||{}));
+    S=n;save();paint()},
+  hasWork,setField:(k,v)=>{S[k]=v;save();paint()}});
+
+// ---------- PDF ----------
+const F='"Noto Sans KR",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);if(x.measureText(w).width<=maxW){line=w;continue}line="";for(const ch of w){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}}out.push(line)}return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pages(){
+  const W=1240,H=1754,M=80,CW=W-M*2,list=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);list.push(cv);
+    if(list.length===1){x.fillStyle="#1E2D5A";x.fillRect(0,0,W,170);x.fillStyle="#EC6C1F";x.font=`800 22px ${F}`;x.fillText("AI 라이프 해커스 12차시 · AI와 디지털 윤리",M,62);
+      x.fillStyle="#fff";x.font=`800 40px ${F}`;x.fillText("우리 모둠 디지털 시민 다짐",M,116);
+      x.textAlign="right";x.font=`800 28px ${F}`;x.fillText(S.group||"모둠",W-M,74);x.font=`400 20px ${F}`;x.fillStyle="#c9d2e8";const d=new Date();x.fillText(`${S.classCode||""}  ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`,W-M,112);x.textAlign="left";y=215}
+    else y=M};
+  const need=h=>{if(y+h>H-70)newPage()};
+  const heading=t=>{need(64);x.fillStyle="#1E2D5A";x.font=`800 28px ${F}`;x.fillText(t,M,y+28);y+=50};
+  const rows=(arr,lw=220)=>{for(const [k,v] of arr){x.font=`400 21px ${F}`;const ls=wrap(x,v||"(비어 있음)",CW-lw-20);const h=Math.max(1,ls.length)*32+16;need(h);
+    x.fillStyle="#f3f5f9";rr(x,M,y,CW,h,10);x.fill();x.fillStyle="#EC6C1F";x.font=`800 20px ${F}`;x.fillText(k,M+18,y+33);
+    x.font=`400 21px ${F}`;x.fillStyle=v?"#22283a":"#9aa1ad";ls.forEach((l,i)=>x.fillText(l,M+lw,y+33+i*32));y+=h+8}};
+  newPage();
+  rows([["프로젝트",T(S.svc)],["모둠원",T(S.members)]]);y+=10;
+  heading("1. 프로젝트 경험");rows([["AI가 도운 순간",T(S.help)],["AI가 틀린 순간",T(S.wrong)],["직접 판단한 순간",T(S.judge)]]);y+=10;
+  heading("2. AI 윤리 핵심 기준 3가지");S.crit.forEach((c,i)=>rows([[`${i+1}. ${c.k||"-"}`,`${T(c.why)||"-"}\n관련 요건: ${(c.req||[]).join(", ")||"-"}`]]));y+=10;
+  heading("3. 우리 팀 실천 약속");rows(S.prom.map((p,i)=>[`약속 ${i+1}`,T(p)]));y+=10;
+  heading("4. 다른 팀 발표 듣고 보완하기");S.others.forEach((o,i)=>{if(i&&!T(o.team))return;rows([[T(o.team)||`다른 팀 ${i+1}`,`배울 점: ${T(o.good)||"-"}\n더할 점: ${T(o.add)||"-"}`]])});rows([["보완할 점",T(S.improve)]]);y+=10;
+  heading("5. 학급 공동 약속 제안");rows([["제안",T(S.classP)],["이유",T(S.classWhy)]]);y+=10;
+  heading("6. 나의 한 줄 다짐");S.mem.forEach(m=>{if(T(m.n)||T(m.line))rows([[T(m.n)||"-",T(m.line)]])});
+  list.forEach((c,i)=>{const g=c.getContext("2d");g.fillStyle="#9aa1ad";g.font=`400 17px ${F}`;g.fillText("디지털새싹 · AI 라이프 해커스 12차시 · 우리 모둠 디지털 시민 다짐",M,H-34);g.textAlign="right";g.fillText(`${i+1} / ${list.length}`,W-M,H-34);g.textAlign="left"});
+  return list;
+}
+$("#pdf").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!window.jspdf){msg.textContent="PDF 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.";return}
+  $("#pdf").disabled=true;msg.textContent="PDF를 만들고 있어요…";
+  try{await Promise.all(["800 30px","400 22px"].map(f=>document.fonts.load(`${f} "Noto Sans KR"`)))}catch(e){}
+  try{const ps=pages(),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    ps.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297)});
+    pdf.save(("디지털시민다짐_"+(T(S.group)||"모둠")).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+".pdf");msg.textContent="PDF를 저장했어요! 발표할 때 화면에 띄워 보세요.";
+  }catch(err){console.error(err);msg.textContent="PDF를 만들지 못했어요. 다시 시도해 주세요."}
+  finally{$("#pdf").disabled=false}
+});
+}
+</script>
+</body>
+</html>

@@ -89,6 +89,16 @@ export const DETAILS={
       dl([["공공데이터",[d.dName,d.dOrg].filter(Boolean).join(" · ")],["핵심 수치",d.keyNum],["시각 자료",(d.viz||[]).join(", ")],["해석 문장",d.interp]])+pe+
       dl([["즉시 수정",d.fNow],["추가 개선",d.fLater],["반영한 피드백",d.fApplied],["향후 발전",d.fFuture],["가장 큰 성장",d.grow]])+
       checks(d,["웹앱 링크 확인","포트폴리오 공유 권한","데이터 출처 기록","피드백 반영 정리"])}},
+  pledge:{session:"12차시",name:"디지털 시민 다짐",col:"pledges",page:"pledge.html",key:"ai-pledge-worksheet-v1",
+    title:d=>`${d.group||"(이름 없음)"} · ${(d.crit||[]).map(c=>c&&c.k).filter(Boolean).join("·")||"기준 미선택"}`,
+    detail:d=>{const T=v=>String(v||"").trim();
+      const cr=(d.crit||[]).filter(c=>c&&c.k).map((c,i)=>`<div class="qa"><b>${i+1}. ${esc(c.k)}</b><p>${E(c.why)}</p><small>관련 요건: ${E((c.req||[]).join(", "))}</small></div>`).join("");
+      const ot=(d.others||[]).filter(o=>o&&T(o.team)).map(o=>`${esc(o.team)}: ${esc(T(o.good))||"-"} → ${esc(T(o.add))||"-"}`).join("\n");
+      const mm=(d.mem||[]).filter(m=>m&&(T(m.n)||T(m.line))).map(m=>`${esc(T(m.n))||"-"}: ${esc(T(m.line))||"-"}`).join("\n");
+      return dl([["프로젝트",d.svc],["AI가 도운 순간",d.help],["AI가 틀린 순간",d.wrong],["직접 판단한 순간",d.judge]])+(cr||`<div class="qa"><b>핵심 기준</b><p>${E("")}</p></div>`)+
+      `<div class="qa"><b>우리 팀 실천 약속</b><p>${(d.prom||[]).map((p,i)=>`${i+1}. ${E(p)}`).join("\n")}</p></div>`+
+      `<div class="qa"><b>다른 팀 발표 듣고 보완하기</b><p>${ot||E("")}</p><small>보완할 점: ${E(d.improve)}</small></div>`+
+      dl([["학급 공동 약속 제안",d.classP],["제안 이유",d.classWhy]])+`<div class="qa"><b>나의 한 줄 다짐</b><p>${mm||E("")}</p></div>`}},
   rubric:{session:"10차시",name:"UI/UX 상호평가(개인)",col:"rubrics",page:"rubric.html",key:"ai-rubric-worksheet-v1",
     title:d=>`${d.group||"(이름 없음)"}${d.myTeam?" · "+d.myTeam:""}`,
     detail:d=>{const T=v=>String(v||"").trim(),RB=["명확성","사용 편의성","가독성","데이터 활용성","완성도"];

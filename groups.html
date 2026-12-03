@@ -91,13 +91,13 @@ dialog label{display:block;font-weight:600;margin:10px 0 4px}
 <dialog id="ask"><h3 id="aTitle"></h3><p id="aText"></p><div class="rowb"><button class="btn" id="aNo">취소</button><button class="btn danger" id="aYes">확인</button></div></dialog>
 <script type="module">
 import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
-import { DETAILS } from "./details.js?v=1203b";
+import { DETAILS } from "./details.js?v=1203c";
 import { groupKey, classId, pinCheck, norm } from "./group.js";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ORDER=["impact","compare","search","measure","plan","ux","build","final"],SHORT={impact:"1·영향",compare:"1·비교",search:"2·검색",measure:"2·정리 틀",plan:"6·기획서",ux:"7·UX",build:"8·웹앱",final:"10·최종"};
+const ORDER=["impact","compare","search","measure","plan","ux","build","final","pledge"],SHORT={impact:"1·영향",compare:"1·비교",search:"2·검색",measure:"2·정리 틀",plan:"6·기획서",ux:"7·UX",build:"8·웹앱",final:"10·최종",pledge:"12·다짐"};
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}},closeD=d=>{try{d.close()}catch(e){d.removeAttribute("open")}};
 const msg=t=>{$("#msg").textContent=t||""};
 const ready=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("YOUR_");

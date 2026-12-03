@@ -79,9 +79,9 @@ export function setupGroup({col,state,apply,payload,hasWork,setField,solo=false}
     <p class="hint" id="gHint">수업 코드·모둠 이름·비밀번호가 같으면 다른 기기에서도 우리 모둠 활동지를 불러와 함께 고칠 수 있어요. 처음 제출할 때 정한 비밀번호를 모둠원 모두 기억해 두세요.</p>`);
   anchor.after(box);
   const fbBox=document.createElement("div");fbBox.hidden=true;box.after(fbBox);
-  import("./details.js?v=1203b").then(m=>{const st2=document.createElement("style");st2.textContent=m.FB_CSS+".fbv{margin:12px 0 0}";document.head.appendChild(st2)}).catch(()=>{});
+  import("./details.js?v=1203c").then(m=>{const st2=document.createElement("style");st2.textContent=m.FB_CSS+".fbv{margin:12px 0 0}";document.head.appendChild(st2)}).catch(()=>{});
   async function showFb(){
-    try{const m=await import("./details.js?v=1203b"),{db,F}=await connect(),fs=await F.getDoc(F.doc(db,"feedback",m.fbId(col,await key())));
+    try{const m=await import("./details.js?v=1203c"),{db,F}=await connect(),fs=await F.getDoc(F.doc(db,"feedback",m.fbId(col,await key())));
       const h=fs.exists()?m.fbHtml(fs.data()):"";fbBox.innerHTML=h;fbBox.hidden=!h}catch(err){fbBox.hidden=true}
   }
   const pinEl=$("#pin");

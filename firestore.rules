@@ -321,6 +321,33 @@ service cloud.firestore {
       allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
     }
 
+    // 12차시: 우리 모둠 디지털 시민 다짐 (모둠)
+    function validPledge(d) {
+      return d.keys().hasOnly(['classCode','group','members','svc','help','wrong','judge','crit','prom','others','improve',
+                               'classP','classWhy','mem','progress','pin','createdAt','updatedAt'])
+        && pinOk(d)
+        && shortText(d.classCode, 30) && d.classCode.size() > 0
+        && shortText(d.group, 20) && d.group.size() > 0
+        && sText(d,'members',60) && sText(d,'svc',40) && sText(d,'help',200) && sText(d,'wrong',200) && sText(d,'judge',200)
+        && sText(d,'improve',200) && sText(d,'classP',100) && sText(d,'classWhy',200)
+        && li(d.crit, 3, 0) && li(d.prom, 3, 0) && li(d.others, 3, 0) && li(d.mem, 5, 0)
+        && d.progress is int && d.progress >= 0 && d.progress <= 10
+        && d.updatedAt == request.time;
+    }
+
+    match /pledges/{docId} {
+      allow get: if isTeacher() || isOwner(docId) || isGroupDoc(docId);
+      allow list: if isTeacher();
+      allow create: if (isOwner(docId) || isGroupDoc(docId))
+        && validPledge(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isOwner(docId) || isGroupDoc(docId))
+        && validPledge(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isTeacher();
+      allow create, update: if isTeacher();   // 모둠 관리에서 이름·비밀번호를 바꿀 때 활동지를 옮겨요
+    }
+
     // 10차시: UI/UX 상호평가 루브릭 (개인 · 1~8모둠 평가)
     function validRubric(d) {
       return d.keys().hasOnly(['classCode','group','myTeam','ev','best','bestWhy','learn','progress','pin','createdAt','updatedAt'])

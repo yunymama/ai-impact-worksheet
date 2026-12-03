@@ -96,7 +96,7 @@ dialog::backdrop{background:#0b1433aa}
 <dialog id="confirm"><div class="db"><h2 style="font:400 24px Jua,sans-serif;margin:0 0 8px">삭제할까요?</h2><p id="cText"></p></div><div class="df"><button class="btn" id="cNo">취소</button><button class="btn danger" id="cYes">삭제</button></div></dialog>
 <script type="module">
 import { firebaseConfig, TEACHER_EMAILS } from "./firebase-config.js";
-import { DETAILS as DT, E, dl, fbId, STAMPS, FB_CSS, fbHtml } from "./details.js?v=1203b";
+import { DETAILS as DT, E, dl, fbId, STAMPS, FB_CSS, fbHtml } from "./details.js?v=1203c";
 const FB="https://www.gstatic.com/firebasejs/10.14.1/";
 {
 const $=s=>document.querySelector(s);
@@ -216,6 +216,17 @@ const ACTS={
     csvRow:d=>{const t=i=>{const x=(d.tests||[])[i]||{};return [x.r,x.m].filter(Boolean).join(" - ")},f=i=>{const x=(d.fixes||[])[i]||{};return [x.k,x.prob,x.fix].filter(Boolean).join(" / ")},
       p=i=>{const x=(d.peers||[])[i]||{};return [x.team,(x.s||[]).join("/"),x.good,x.sug]},pf=i=>(d.pf||[])[i]||"",g=peerGot(d);
       return [d.classCode,d.group,d.members,d.svc,d.url,d.tester,t(0),t(1),t(2),t(3),d.good,d.better,f(0),f(1),f(2),d.effect,d.remain,d.pfType,pf(0),pf(1),pf(2),pf(3),pf(4),pf(5),pf(6),pf(7),d.pfUrl,d.dName,d.dOrg,d.keyNum,(d.viz||[]).join(" / "),d.interp,...p(0),...p(1),g.n?g.avg:"",d.fNow,d.fLater,d.fApplied,d.fFuture,d.grow,d.progress,fmt(d.updatedAt)]}},
+  pledge:{name:"디지털 시민 다짐(12차시)",col:"pledges",page:"pledge.html",
+    head:`<th>모둠</th><th>핵심 기준 3가지</th><th>학급 공동 약속 제안</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
+    row:d=>groupCell(d)+`<td>${(d.crit||[]).filter(c=>c&&c.k).map(c=>`<span class="pill">${esc(c.k)}</span>`).join(" ")||"-"}</td><td>${E(d.classP)}</td>`+progCell(d)+`<td class="hide-sm">${fmt(d.updatedAt)}</td>`,
+    stats:list=>{const cnt={};list.forEach(d=>(d.crit||[]).forEach(c=>{if(c&&c.k)cnt[c.k]=(cnt[c.k]||0)+1}));
+      const ps=list.filter(d=>String(d.classP||"").trim());
+      return statN(list)+`<div class="stat"><span>모둠이 고른 핵심 기준</span><div class="tags">${["신뢰성","공정성","개인정보 보호","책임성","투명성"].map(k=>`<span>${k} ${cnt[k]||0}</span>`).join("")}</div></div>`+
+        `<div class="stat" style="grid-column:1/-1"><span>학급 공동 약속 후보 (${ps.length})</span><ol style="margin:6px 0 0;padding-left:1.3em;line-height:1.7">${ps.map(d=>`<li><b>${esc(d.classP)}</b> <small style="color:var(--muted)">— ${esc(d.group)}</small></li>`).join("")||"<li>-</li>"}</ol></div>`},
+    title:DT.pledge.title,detail:DT.pledge.detail,
+    csvHead:["수업 코드","모둠","모둠원","프로젝트","AI가 도운 순간","AI가 틀린 순간","직접 판단한 순간","기준1","기준1 이유","기준1 요건","기준2","기준2 이유","기준2 요건","기준3","기준3 이유","기준3 요건","약속1","약속2","약속3","다른 팀 메모","보완할 점","학급 공동 약속 제안","제안 이유","한 줄 다짐","진행(/10)","제출 시각"],
+    csvRow:d=>{const c=i=>{const x=(d.crit||[])[i]||{};return [x.k||"",x.why||"",(x.req||[]).join("/")]};
+      return [d.classCode,d.group,d.members,d.svc,d.help,d.wrong,d.judge,...c(0),...c(1),...c(2),...[0,1,2].map(i=>(d.prom||[])[i]||""),(d.others||[]).filter(o=>o&&o.team).map(o=>`${o.team}: ${o.good||""} / ${o.add||""}`).join(" | "),d.improve,d.classP,d.classWhy,(d.mem||[]).filter(m=>m&&(m.n||m.line)).map(m=>`${m.n}: ${m.line}`).join(" | "),d.progress,fmt(d.updatedAt)]}},
   rubric:{name:"상호평가 루브릭(10차시·개인)",col:"rubrics",page:"rubric.html",unit:"학생",
     head:`<th>학생</th><th>우리 모둠</th><th>평가한 모둠</th><th class="hide-sm">배울 점 많은 모둠</th><th class="hide-sm">진행</th><th class="hide-sm">제출 시각</th>`,
     row:d=>{const n=(d.ev||[]).filter((e,i)=>e&&`${i+1}모둠`!==d.myTeam&&(e.s||[]).filter(Boolean).length===5).length;
